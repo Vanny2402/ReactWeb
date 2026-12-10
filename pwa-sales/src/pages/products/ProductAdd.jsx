@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { createProduct } from "../../api/productApi";
-import StarIcon from '@mui/icons-material/Star';
 
 function parsePrice(value) {
   const trimmed = String(value ?? "").trim();
@@ -64,7 +63,7 @@ export default function ProductAdd() {
 
       <form className="space-y-3" onSubmit={handleSave}>
         <label className="block">
-          ឈ្មោះផលិតផល <StarIcon style={{ color: "red", fontSize: "0.7rem" }} />
+          ឈ្មោះផលិតផល <span aria-hidden="true" className="ml-0.5 text-xs text-red-600">*</span>
         </label>
         <input
           type="text"
@@ -77,7 +76,7 @@ export default function ProductAdd() {
 
         {/* ✅ Dropdown for productType */}
         <label className="block">
-          ប្រភេទផលិតផល <StarIcon style={{ color: "red", fontSize: "0.7rem" }} />
+          ប្រភេទផលិតផល <span aria-hidden="true" className="ml-0.5 text-xs text-red-600">*</span>
         </label>
         <select
           className="w-full border px-4 py-3 rounded-xl"
@@ -101,7 +100,7 @@ export default function ProductAdd() {
           <option value="ផ្សេងៗ">ផ្សេងៗ</option>
         </select>
         <label className="block">
-          តម្លៃទិញចូល <StarIcon style={{ color: "red", fontSize: "0.7rem" }} />
+          តម្លៃទិញចូល <span aria-hidden="true" className="ml-0.5 text-xs text-red-600">*</span>
         </label>
         <input
           type="number"
@@ -115,7 +114,7 @@ export default function ProductAdd() {
         />
 
         <label className="block">
-          តម្លៃលក់ចេញ <StarIcon style={{ color: "red", fontSize: "0.7rem" }} />
+          តម្លៃលក់ចេញ <span aria-hidden="true" className="ml-0.5 text-xs text-red-600">*</span>
         </label>
         <input
           type="number"

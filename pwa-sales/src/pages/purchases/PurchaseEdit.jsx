@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
 import { getAllProducts } from "../../api/productApi.js";
 import { getPurchaseById, updatePurchase } from "../../api/purchaseApi.js";
@@ -11,6 +12,7 @@ export default function PurchaseEdit() {
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const [form, setForm] = useState({
     supplier: "",
@@ -139,6 +141,7 @@ export default function PurchaseEdit() {
     setSaving(true);
     try {
       await updatePurchase(id, purchase);
+      await queryClient.invalidateQueries({ queryKey: ["products"] });
       alert("ការទិញបានកែប្រែដោយជោគជ័យ!");
       navigate("/purchases");
     } catch (err) {

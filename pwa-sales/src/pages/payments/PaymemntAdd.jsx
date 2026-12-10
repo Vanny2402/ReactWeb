@@ -1,11 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import customerApi from "../../api/customerApi";
 import paymentApi from "../../api/paymentApi";
 import "./PaymentList.css";
 import { useLocation } from "react-router-dom";
 import { formatDateForInput } from "../../utils/formatAmount";
-import StarIcon from '@mui/icons-material/Star';
 
 const FormGroup = ({ label, children }) => (
   <div className="form-group">
@@ -29,6 +28,7 @@ const PaymentAdd = () => {
     paymentDate: formatDateForInput(new Date()),
     remark: "",
   });
+  const initialCustomerId = useRef(formData.customerId);
 
   const fetchCustomerDebt = async (customerId) => {
     if (!customerId) return 0;
@@ -53,12 +53,12 @@ const PaymentAdd = () => {
         const customerList = Array.isArray(data) ? data : [];
         setCustomers(customerList);
         // If there's an initial customerId (from URL param or state), fetch their debt
-        if (formData.customerId) {
+        if (initialCustomerId.current) {
           const initialCustomer = customerList.find(
-            (c) => c.id === parseInt(formData.customerId, 10)
+            (c) => c.id === parseInt(initialCustomerId.current, 10)
           );
           if (initialCustomer) {
-            fetchCustomerDebt(formData.customerId).then((debt) =>
+            fetchCustomerDebt(initialCustomerId.current).then((debt) =>
               setFormData((prev) => ({ ...prev, amount: debt }))
             );
           }
@@ -126,7 +126,7 @@ const PaymentAdd = () => {
         <FormGroup
           label={
             <>
-              អតិថិជន  <StarIcon style={{ color: "red", fontSize: "0.6rem", verticalAlign: "middle" }} />
+              អតិថិជន <span aria-hidden="true" className="ml-0.5 align-middle text-xs text-red-600">*</span>
             </>
           }
         >
@@ -150,7 +150,7 @@ const PaymentAdd = () => {
 
           label={
             <>
-              ទឹកប្រាក់$  <StarIcon style={{ color: "red", fontSize: "0.6rem", verticalAlign: "middle" }} />
+              ទឹកប្រាក់$ <span aria-hidden="true" className="ml-0.5 align-middle text-xs text-red-600">*</span>
             </>
           }
         >

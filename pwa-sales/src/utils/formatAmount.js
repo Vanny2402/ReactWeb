@@ -21,14 +21,6 @@ export const formatUsdKhrLine = (usd) => {
   return `$${format2Digit(u)} | ៛${formatKHR(khrFromUsd(u))}`;
 };
 
-export function formatUsdKhrSplit(amount) {
-  const usd = Number(amount || 0);
-  const khr = usd * 4000;
-
-  return { usd, khr };
-}
-
-
 export const formatDateForInput = (date) => {
   const d = new Date(date);
   const pad = (n) => String(n).padStart(2, "0");

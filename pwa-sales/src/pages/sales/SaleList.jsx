@@ -4,7 +4,6 @@ import { FiLoader } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { formatUsdKhrLine } from "../../utils/formatAmount";
 import saleApi from "../../api/saleApi";
 import PageShell from "../../components/PageShell";
 
@@ -62,11 +61,6 @@ export default function SaleList() {
     staleTime: 30_000,
   });
 
-  /* ================= RESET PAGE ================= */
-  useEffect(() => {
-    setPage(0);
-  }, [startDate, endDate]);
-
   /* ================= PREFETCH NEXT PAGE ================= */
   useEffect(() => {
     queryClient.prefetchQuery({
@@ -117,6 +111,10 @@ export default function SaleList() {
   const deleteMutation = useMutation({
     mutationFn: saleApi.removeSale,
     onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["products"],
+      });
+
       queryClient.invalidateQueries({
         queryKey: ["sales"],
       });
@@ -182,7 +180,10 @@ export default function SaleList() {
         <input
           type="date"
           value={startDate}
-          onChange={(e) => setStartDate(e.target.value)}
+          onChange={(e) => {
+            setStartDate(e.target.value);
+            setPage(0);
+          }}
           className="border rounded-lg px-1 text-sm"
         />
 
@@ -191,7 +192,10 @@ export default function SaleList() {
         <input
           type="date"
           value={endDate}
-          onChange={(e) => setEndDate(e.target.value)}
+          onChange={(e) => {
+            setEndDate(e.target.value);
+            setPage(0);
+          }}
           className="border rounded-lg px-1 text-sm"
         />
       </div>

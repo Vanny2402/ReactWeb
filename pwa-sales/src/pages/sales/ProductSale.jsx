@@ -3,12 +3,10 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { ShoppingCartIcon } from "@heroicons/react/24/solid";
 import { FiLoader } from "react-icons/fi";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import StarIcon from "@mui/icons-material/Star";
 import saleApi from "../../api/saleApi";
 import { getAllProducts } from "../../api/productApi";
 import { getAllCustomers } from "../../api/customerApi";
 import { format2Digit, formatUsdKhrLine } from "../../utils/formatAmount";
-import { formatUsdKhrSplit } from "../../utils/formatAmount";
 export const USD_TO_KHR_RATE = 4000;
 
 /** When this customer is selected, payment amount tracks invoice (cart) total. */
@@ -69,7 +67,7 @@ export default function ProductSale() {
         }));
       });
     }
-  }, [defaultProductId, products]);
+  }, [defaultProductId, form.price, products]);
 
   /* ================= SELECTED CUSTOMER ================= */
   const selectedCustomer = customers.find(
@@ -114,41 +112,43 @@ export default function ProductSale() {
     if (qty > product.stock)
       return alert(`ចំនួនស្តុកមានត្រឹមតែ ${product.stock}`);
 
+    const lineTotal = qty * Number(form.price);
     setCartItems(prev => [
       ...prev,
       {
         product: { id: product.id, name: product.name },
         qty,
         price: Number(form.price),
-        lineTotal: qty * Number(form.price),
+        lineTotal,
       },
     ]);
 
     setCustomerLocked(true);
-    setForm(prev => ({ ...prev, qty: "" }));
+    setForm((prev) => ({
+      ...prev,
+      qty: "",
+      paidAmount: Number(prev.customerId) === AUTO_FILL_PAYMENT_CUSTOMER_ID
+        ? String(total + lineTotal)
+        : prev.paidAmount,
+    }));
   };
 
   const handleRemove = (index) => {
-    setCartItems(prev => {
-      const next = prev.filter((_, i) => i !== index);
-      if (next.length === 0) setCustomerLocked(false);
-      return next;
-    });
+    const removedItem = cartItems[index];
+    if (!removedItem) return;
+
+    const nextItems = cartItems.filter((_, itemIndex) => itemIndex !== index);
+    setCartItems(nextItems);
+    setCustomerLocked(nextItems.length > 0);
+
+    if (Number(form.customerId) === AUTO_FILL_PAYMENT_CUSTOMER_ID) {
+      const nextTotal = nextItems.reduce((sum, item) => sum + item.lineTotal, 0);
+      setForm((prev) => ({ ...prev, paidAmount: nextTotal > 0 ? String(nextTotal) : "" }));
+    }
   };
 
   /* ================= TOTALS ================= */
-  const total = useMemo(
-    () => cartItems.reduce((s, i) => s + i.lineTotal, 0),
-    [cartItems]
-  );
-
-  useEffect(() => {
-    if (Number(form.customerId) !== AUTO_FILL_PAYMENT_CUSTOMER_ID) return;
-    const nextPaid = total > 0 ? String(total) : "";
-    setForm((prev) =>
-      prev.paidAmount === nextPaid ? prev : { ...prev, paidAmount: nextPaid }
-    );
-  }, [form.customerId, total]);
+  const total = cartItems.reduce((sum, item) => sum + item.lineTotal, 0);
 
   const paid = Number(form.paidAmount || 0);
   const debt = total - paid;
@@ -157,6 +157,7 @@ export default function ProductSale() {
   const saveMutation = useMutation({
     mutationFn: saleApi.createSale,
     onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["products"] });
       await queryClient.invalidateQueries({
         queryKey: ["sales", "current-month"],
       });
@@ -199,17 +200,21 @@ export default function ProductSale() {
     <div className="p-4 max-w-lg mx-auto space-y-4">
 
       <SearchCustomer
-        label={<>អតិថិជន <StarIcon style={{ color: "red", fontSize: "0.7rem" }} /></>}
+        label={<>អតិថិជន <span aria-hidden="true" className="text-xs text-red-600">*</span></>}
         options={customers}
         value={form.customerId}
         disabled={customerLocked}
-        onChange={(value) =>
-          setForm(prev => ({ ...prev, customerId: value }))
-        }
+        onChange={(value) => setForm((prev) => ({
+          ...prev,
+          customerId: value,
+          paidAmount: Number(value) === AUTO_FILL_PAYMENT_CUSTOMER_ID
+            ? (total > 0 ? String(total) : "")
+            : prev.paidAmount,
+        }))}
       />
 
       <SearchProduct
-        label={<>ផលិតផល <StarIcon style={{ color: "red", fontSize: "0.7rem" }} /></>}
+        label={<>ផលិតផល <span aria-hidden="true" className="text-xs text-red-600">*</span></>}
         options={sortedProducts}
         value={form.productId}
         onChange={handleProductChange}
@@ -252,24 +257,27 @@ export default function ProductSale() {
 function SearchCustomer({ label, options, value, onChange, disabled }) {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    const selected = options.find(o => o.id === Number(value));
-    if (selected) setSearch(selected.name);
-  }, [value, options]);
-
-  const filtered = options.filter(o =>
-    o.name.toLowerCase().includes(search.toLowerCase())
+  const selected = options.find((option) => option.id === Number(value));
+  const filtered = useMemo(
+    () => options.filter((option) =>
+      option.name.toLowerCase().includes(search.toLowerCase())
+    ),
+    [options, search]
   );
 
   return (
     <SearchDropdown
       label={label}
       search={search}
+      selectedName={selected?.name}
       setSearch={setSearch}
       open={open}
       setOpen={setOpen}
       disabled={disabled}
+      onFocus={() => {
+        setSearch(selected?.name ?? "");
+        setOpen(true);
+      }}
       options={filtered}
       onSelect={(o) => onChange(o.id)}
     />
@@ -280,23 +288,26 @@ function SearchCustomer({ label, options, value, onChange, disabled }) {
 function SearchProduct({ label, options, value, onChange }) {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    const selected = options.find(o => o.id === Number(value));
-    if (selected) setSearch(selected.name);
-  }, [value, options]);
-
-  const filtered = options.filter(o =>
-    o.name.toLowerCase().includes(search.toLowerCase())
+  const selected = options.find((option) => option.id === Number(value));
+  const filtered = useMemo(
+    () => options.filter((option) =>
+      option.name.toLowerCase().includes(search.toLowerCase())
+    ),
+    [options, search]
   );
 
   return (
     <SearchDropdown
       label={label}
       search={search}
+      selectedName={selected?.name}
       setSearch={setSearch}
       open={open}
       setOpen={setOpen}
+      onFocus={() => {
+        setSearch(selected?.name ?? "");
+        setOpen(true);
+      }}
       options={filtered}
       renderItem={(o) => `${o.name} (${o.stock})`}
       onSelect={(o) => onChange(o.id)}
@@ -308,6 +319,7 @@ function SearchProduct({ label, options, value, onChange }) {
 function SearchDropdown({
   label,
   search,
+  selectedName,
   setSearch,
   open,
   setOpen,
@@ -315,19 +327,20 @@ function SearchDropdown({
   onSelect,
   renderItem,
   disabled,
+  onFocus,
 }) {
   return (
     <div className="flex gap-3 relative">
       <label className="w-32">{label}</label>
       <div className="flex-1 relative">
         <input
-          value={search}
+          value={open ? search : selectedName ?? search}
           disabled={disabled}
           onChange={(e) => {
             setSearch(e.target.value);
             setOpen(true);
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={onFocus}
           className="w-full border rounded px-3 py-2"
           placeholder="ស្វែងរក..."
         />

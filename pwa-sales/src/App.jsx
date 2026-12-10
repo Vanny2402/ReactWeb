@@ -1,48 +1,30 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { useEffect } from "react";
 
 import AppLayout from "./layouts/AppLayout";
-import Login from "./pages/Login";
-import Settings from "./pages/Settings";
 import ProtectedRoute from "./routes/ProtectedRoute";
 
-// Customers
-import CustomerList from "./pages/customers/CustomerList";
-import CustomerAdd from "./pages/customers/CustomerAdd";
-import CustomerEdit from "./pages/customers/CustomerEdit";
-import CustomerDetails from "./pages/customers/CustomerDetails";
-
-// Products
-import ProductList from "./pages/products/ProductList";
-import ProductAdd from "./pages/products/ProductAdd";
-import ProductEdit from "./pages/products/ProductEdit";
-
-// Sales
-import Sales from "./pages/Sales";
-import ProductSale from "./pages/sales/ProductSale";
-import SaleList from "./pages/sales/SaleList";
-import SaleDetails from "./pages/sales/SaleDetails";
-
-// Payments
-import PaymentList from "./pages/payments/PaymentList";
-import PaymentAdd from "./pages/payments/PaymemntAdd";
-import PaymentEdit from "./pages/payments/PaymemntEdit";
-import PaymentAddFC from "./pages/payments/PaymemntAdd";
-
-// Purchases
-import PurchaseList from "./pages/purchases/PurchaseList";
-import PurchaseAdd from "./pages/purchases/PurchaseAdd";
-import PurchaseEdit from "./pages/purchases/PurchaseEdit";
+const Login = lazy(() => import("./pages/Login"));
+const Settings = lazy(() => import("./pages/Settings"));
+const CustomerList = lazy(() => import("./pages/customers/CustomerList"));
+const CustomerAdd = lazy(() => import("./pages/customers/CustomerAdd"));
+const CustomerEdit = lazy(() => import("./pages/customers/CustomerEdit"));
+const CustomerDetails = lazy(() => import("./pages/customers/CustomerDetails"));
+const ProductList = lazy(() => import("./pages/products/ProductList"));
+const ProductAdd = lazy(() => import("./pages/products/ProductAdd"));
+const ProductEdit = lazy(() => import("./pages/products/ProductEdit"));
+const Sales = lazy(() => import("./pages/Sales"));
+const ProductSale = lazy(() => import("./pages/sales/ProductSale"));
+const SaleList = lazy(() => import("./pages/sales/SaleList"));
+const SaleDetails = lazy(() => import("./pages/sales/SaleDetails"));
+const PaymentList = lazy(() => import("./pages/payments/PaymentList"));
+const PaymentAdd = lazy(() => import("./pages/payments/PaymemntAdd"));
+const PaymentEdit = lazy(() => import("./pages/payments/PaymemntEdit"));
+const PurchaseList = lazy(() => import("./pages/purchases/PurchaseList"));
+const PurchaseAdd = lazy(() => import("./pages/purchases/PurchaseAdd"));
+const PurchaseEdit = lazy(() => import("./pages/purchases/PurchaseEdit"));
 
 export default function App() {
-  useEffect(() => {
-    const handleRefresh = () => {
-      localStorage.removeItem("isLoggedIn");
-    };
-    window.addEventListener("beforeunload", handleRefresh);
-    return () => window.removeEventListener("beforeunload", handleRefresh);
-  }, []);
-
   const customerRoutes = [
     { path: "customers", element: <CustomerList /> },
     { path: "customers/add", element: <CustomerAdd /> },
@@ -67,7 +49,7 @@ export default function App() {
     { path: "payments", element: <PaymentList /> },
     { path: "payments/add", element: <PaymentAdd /> },
     { path: "payments/edit/:id", element: <PaymentEdit /> },
-    { path: "payments/add/:id", element: <PaymentAddFC /> },
+    { path: "payments/add/:id", element: <PaymentAdd /> },
   ];
 
   const purchaseRoutes = [
@@ -78,22 +60,21 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <Routes>
-        {/* Public */}
-        <Route path="/" element={<Login />} />
-
-        {/* Protected */}
-        <Route element={<ProtectedRoute />}>
-          <Route element={<AppLayout />}>
-            {[...customerRoutes, ...productRoutes, ...salesRoutes, ...paymentRoutes, ...purchaseRoutes].map(
-              ({ path, element }, index) => (
-                <Route key={index} path={path} element={element} />
-              )
-            )}
-            <Route path="settings" element={<Settings />} />
+      <Suspense fallback={<div className="p-4 text-center">Loading...</div>}>
+        <Routes>
+          <Route path="/" element={<Login />} />
+          <Route element={<ProtectedRoute />}>
+            <Route element={<AppLayout />}>
+              {[...customerRoutes, ...productRoutes, ...salesRoutes, ...paymentRoutes, ...purchaseRoutes].map(
+                ({ path, element }) => (
+                  <Route key={path} path={path} element={element} />
+                )
+              )}
+              <Route path="settings" element={<Settings />} />
+            </Route>
           </Route>
-        </Route>
-      </Routes>
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

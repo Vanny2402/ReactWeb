@@ -1,43 +1,38 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import api, { refreshCsrfToken } from "../api/api";
 
 export default function Login() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const validUserHash =
-    "703fd2a32f3b8ff197cb703f5d7718804ecfd3aa18afc37fcc572c6eb981b6c4";
-  const validPassHash =
-    "703fd2a32f3b8ff197cb703f5d7718804ecfd3aa18afc37fcc572c6eb981b6c4";
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    setError("");
+    setIsSubmitting(true);
 
-  async function hashValue(value) {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(value);
-    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-    return Array.from(new Uint8Array(hashBuffer))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
-  }
-
-  const handleLogin = async (e) => {
-    e.preventDefault();
-
-    const userHash = await hashValue(username);
-    const passHash = await hashValue(password);
-
-    if (userHash === validUserHash && passHash === validPassHash) {
+    try {
+      await refreshCsrfToken();
+      await api.post("/auth/login", { username, password });
+      await refreshCsrfToken();
+      await queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
       setError("");
-
-      // ✅ 1️⃣ SAVE LOGIN STATE
-      localStorage.setItem("isLoggedIn", "true");
-
-      // ✅ 2️⃣ NAVIGATE (replace prevents back to login)
       navigate("customers", { replace: true });
-    } else {
-      setError("លេខកូដសម្ងាត់មិនត្រឹមត្រូវ!");
+    } catch (loginError) {
+      if (loginError.response?.status === 401) {
+        setError("ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ!");
+      } else {
+        console.error("Login request failed", loginError);
+        setError("មិនអាចភ្ជាប់ទៅម៉ាស៊ីនមេបានទេ!");
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -68,8 +63,12 @@ export default function Login() {
 
           {error && <p className="text-red-500 text-sm">{error}</p>}
 
-          <button className="w-full bg-indigo-600 text-white py-2 rounded-lg">
-            ចូលប្រើ
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full bg-indigo-600 text-white py-2 rounded-lg disabled:opacity-60"
+          >
+            {isSubmitting ? "កំពុងចូល..." : "ចូលប្រើ"}
           </button>
         </form>
       </div>

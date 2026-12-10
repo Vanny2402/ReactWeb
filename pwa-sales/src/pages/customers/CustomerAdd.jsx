@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createCustomer } from "../../api/customerApi.js";
-import StarIcon from '@mui/icons-material/Star';
 
 
 export default function CustomerAdd() {
@@ -41,7 +40,7 @@ export default function CustomerAdd() {
 
       <form className="space-y-3" onSubmit={handleSave}>
         <label className="block">
-          ឈ្មោះអតិថិជន <StarIcon style={{ color: "red", fontSize: "0.7rem" }} />
+          ឈ្មោះអតិថិជន <span aria-hidden="true" className="ml-0.5 text-xs text-red-600">*</span>
         </label>
         <input
           type="text"

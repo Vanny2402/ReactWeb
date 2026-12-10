@@ -17,7 +17,19 @@ export const updateProduct = async (id, data) => {
 
 export const getAllProducts = async () => {
   const res = await api.get("/products");
-  return res.data; // <-- FIXED
+  return res.data;
+};
+
+export const getProductsPage = async ({ page, size, search }) => {
+  const res = await api.get("/products/paged", {
+    params: { page, size, search },
+  });
+  return res.data;
+};
+
+export const getProductInventorySummary = async () => {
+  const res = await api.get("/products/summary");
+  return res.data;
 };
 
 export const removeProduct = async (id) => {
@@ -29,5 +41,7 @@ export default {
   getProductById,
   updateProduct,
   getAllProducts,
+  getProductsPage,
+  getProductInventorySummary,
   removeProduct,
 };

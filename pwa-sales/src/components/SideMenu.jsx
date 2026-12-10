@@ -1,13 +1,35 @@
-import { Link, NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   FiX,
   FiShoppingCart,
   FiShoppingBag,
   FiLogOut,
 } from "react-icons/fi";
+import api, { clearCsrfToken, refreshCsrfToken } from "../api/api";
 
 export default function SideMenu({ isOpen, onClose }) {
   const base = "flex items-center gap-3 text-gray-700";
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const handleLogout = async () => {
+    try {
+      await refreshCsrfToken();
+      await api.post("/auth/logout");
+    } catch (error) {
+      if (error.response?.status !== 401) {
+        console.error("Logout request failed", error);
+        alert("មិនអាចចាកចេញបានទេ។ សូមព្យាយាមម្ដងទៀត។");
+        return;
+      }
+    }
+
+    clearCsrfToken();
+    queryClient.clear();
+    onClose();
+    navigate("/", { replace: true });
+  };
 
   return (
     <div
@@ -48,12 +70,9 @@ export default function SideMenu({ isOpen, onClose }) {
             <FiShoppingCart size={18} /> ការលក់
           </NavLink>
 
-          {/* Spacer pushes logout to bottom */}
-          <div className="">
-            <Link to="/" onClick={onClose} className={base}>
-              <FiLogOut size={18} /> ចាកចេញ
-            </Link>
-          </div>
+          <button type="button" onClick={handleLogout} className={base}>
+            <FiLogOut size={18} /> ចាកចេញ
+          </button>
         </nav>
       </div>
     </div>

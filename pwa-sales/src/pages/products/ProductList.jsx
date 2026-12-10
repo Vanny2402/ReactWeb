@@ -1,24 +1,48 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, Link } from "react-router-dom";
-import { FiPlus, FiEdit, FiLoader } from "react-icons/fi"; // ✅ added FiLoader
-import { getAllProducts } from "../../api/productApi.js";
+import { FiPlus, FiEdit, FiLoader } from "react-icons/fi";
+import {
+  getProductInventorySummary,
+  getProductsPage,
+} from "../../api/productApi.js";
+
+const PAGE_SIZE = 24;
+const currencyFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 2,
+});
 
 export default function ProductList() {
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
 
   const nav = useNavigate();
 
   const {
-    data: products = [],
+    data: productPage,
     isLoading: loading,
     isError,
     error,
   } = useQuery({
-    queryKey: ["products"],
-    queryFn: getAllProducts,
+    queryKey: ["products", "paged", page, search.trim()],
+    queryFn: () => getProductsPage({ page, size: PAGE_SIZE, search: search.trim() }),
+    placeholderData: (previousData) => previousData,
     staleTime: 60_000,
   });
+
+  const {
+    data: inventorySummary,
+    isError: summaryError,
+  } = useQuery({
+    queryKey: ["products", "inventory-summary"],
+    queryFn: getProductInventorySummary,
+    staleTime: 60_000,
+  });
+
+  const products = productPage?.content ?? [];
+  const totalPages = productPage?.totalPages ?? 0;
 
   function handlePurchas(id) {
     nav(`/purchases/add?productId=${id}`);
@@ -29,12 +53,6 @@ export default function ProductList() {
   function handleSale(id) {
     nav(`/sales/ProductSale?productId=${id}`);
   }
-
-  // ✅ Filter by name OR type
-  const filteredProducts = products.filter((p) =>
-    (p.name || "").toLowerCase().includes(search.toLowerCase()) ||
-    (p.productType || "").toLowerCase().includes(search.toLowerCase())
-  );
 
   if (loading) {
     return (
@@ -58,41 +76,42 @@ export default function ProductList() {
 
   return (
     <div className="p-4 pb-24">
-      {/* ✅ Search Bar + Stock In/Out */}
+      {/* Search Bar + Stock In/Out */}
       <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
         <input
           type="text"
           placeholder="ស្វែងរកតាមឈ្មោះ ឬ ប្រភេទផលិតផល..."
           className="w-full md:w-1/2 border px-4 py-2 rounded-xl shadow-sm"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(0);
+          }}
         />
 
-        {/* ✅ Stock In / Stock Out */}
+        {/* Inventory totals stay global while the product rows are paged. */}
         <div className="flex gap-6 text-sm font-semibold text-gray-700">
           <span>
             តម្លៃទិញចូលសរុប:{" "}
             <span className="text-green-600">
-              {products.reduce(
-                (acc, p) => acc + (p.purchasePrice || 0) * (p.stock || 0),
-                0
-              ).toLocaleString()}
+              {inventorySummary
+                ? Number(inventorySummary.totalPurchaseValue).toLocaleString()
+                : summaryError ? "មិនអាចផ្ទុកបាន" : "កំពុងផ្ទុក..."}
             </span>
           </span>
           <span>
             តម្លៃលក់ចេញសរុប:{" "}
             <span className="text-red-600">
-              {products.reduce(
-                (acc, p) => acc + (p.price || 0) * (p.stock || 0),
-                0
-              ).toLocaleString()}
+              {inventorySummary
+                ? Number(inventorySummary.totalSalesValue).toLocaleString()
+                : summaryError ? "មិនអាចផ្ទុកបាន" : "កំពុងផ្ទុក..."}
             </span>
           </span>
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        {filteredProducts.map((p) => (
+        {products.map((p) => (
           <ProductCard
             key={p.id}
             product={p}
@@ -102,6 +121,30 @@ export default function ProductList() {
           />
         ))}
       </div>
+
+      {totalPages > 1 && (
+        <div className="mt-6 flex items-center justify-center gap-4">
+          <button
+            type="button"
+            onClick={() => setPage((current) => Math.max(0, current - 1))}
+            disabled={page === 0}
+            className="rounded border px-3 py-2 disabled:opacity-50"
+          >
+            Previous
+          </button>
+          <span>
+            Page {page + 1} of {totalPages}
+          </span>
+          <button
+            type="button"
+            onClick={() => setPage((current) => Math.min(totalPages - 1, current + 1))}
+            disabled={page >= totalPages - 1}
+            className="rounded border px-3 py-2 disabled:opacity-50"
+          >
+            Next
+          </button>
+        </div>
+      )}
 
       {/* ✅ Floating Add Button */}
       <Link
@@ -116,13 +159,6 @@ export default function ProductList() {
 }
 
 function ProductCard({ product, Purchase, Sale ,onEdit}) {
-  const formatPrice = (price) =>
-    new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD", // change to "KHR" if you want Riel
-      minimumFractionDigits: 2,
-    }).format(price);
-
   return (
     <div className="bg-white shadow-md rounded-xl p-4 hover:shadow-lg transition border relative">
       {/* Edit Icon */}
@@ -151,7 +187,7 @@ function ProductCard({ product, Purchase, Sale ,onEdit}) {
             {product.stock}
           </span>
           <span className="ml-40 font-semibold">
-            {formatPrice(product.price)}
+            {currencyFormatter.format(product.price)}
           </span>
         </p>
       </div>

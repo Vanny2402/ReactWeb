@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, useMemo } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useLocation } from "react-router-dom";
 import { createPurchase } from "../../api/purchaseApi.js";
 import { getAllProducts } from "../../api/productApi.js";
@@ -15,6 +16,7 @@ export default function PurchaseAdd() {
 
   const navigate = useNavigate();
   const location = useLocation();
+  const queryClient = useQueryClient();
   const initialProductSet = useRef(false);
 
   const [form, setForm] = useState({
@@ -189,6 +191,7 @@ export default function PurchaseAdd() {
     setSaving(true);
     try {
       await createPurchase(buildPurchasePayload());
+      await queryClient.invalidateQueries({ queryKey: ["products"] });
       navigate("/purchases");
     } catch (err) {
       console.error("Save failed", err);

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useParams, useNavigate } from "react-router-dom";
 import { getProductById, updateProduct } from "../../api/productApi";
 import { FiLoader } from "react-icons/fi";
@@ -6,6 +7,7 @@ import { FiLoader } from "react-icons/fi";
 export default function ProductModify() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const [form, setForm] = useState({
     name: "",
@@ -20,11 +22,7 @@ export default function ProductModify() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    fetchProduct();
-  }, [id]);
-
-  async function fetchProduct() {
+  const fetchProduct = useCallback(async () => {
     try {
       const res = await getProductById(id);
       setForm(res); // <-- FIXED
@@ -35,7 +33,11 @@ export default function ProductModify() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [id, navigate]);
+
+  useEffect(() => {
+    fetchProduct();
+  }, [fetchProduct]);
 
 
   function handleChange(e) {
@@ -52,6 +54,7 @@ export default function ProductModify() {
     setSaving(true);
     try {
       await updateProduct(id, form);
+      await queryClient.invalidateQueries({ queryKey: ["products"] });
       navigate("/products");
     } catch (err) {
       console.error(err);
