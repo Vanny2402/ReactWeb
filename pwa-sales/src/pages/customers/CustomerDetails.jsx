@@ -135,6 +135,23 @@ export default function CustomerDetails() {
             ))}
           </div>
 
+          {/* ================= ACTION ================= */}
+          <button
+            onClick={() =>
+              navigate(
+                activeTab === "payment"
+                  ? `/payments/add/${customer?.id}`
+                  : `/sales/ProductSale?customerId=${customer?.id}`,
+                { state: { customer } }
+              )
+            }
+            className="w-full bg-indigo-600 text-white py-3 rounded-xl font-semibold"
+          >
+            {activeTab === "payment"
+              ? "បង់ប្រាក់បន្ថែម"
+              : "លក់បន្ថែម"}
+          </button>
+
           {/* ================= LOADING ================= */}
           {activeHistoryLoading && (
             <div className="flex flex-col items-center py-10 text-gray-500">
@@ -184,23 +201,6 @@ export default function CustomerDetails() {
               ))}
             </ul>
           )}
-
-          {/* ================= ACTION ================= */}
-          <button
-            onClick={() =>
-              navigate(
-                activeTab === "payment"
-                  ? `/payments/add/${customer?.id}`
-                  : `/sales/ProductSale?customerId=${customer?.id}`,
-                { state: { customer } }
-              )
-            }
-            className="w-full bg-indigo-600 text-white py-3 rounded-xl font-semibold"
-          >
-            {activeTab === "payment"
-              ? "បង់ប្រាក់បន្ថែម"
-              : "លក់បន្ថែម"}
-          </button>
 
         </div>
       </div>
