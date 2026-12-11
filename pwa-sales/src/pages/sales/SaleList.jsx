@@ -40,7 +40,6 @@ export default function SaleList() {
       return res.data;
     },
     keepPreviousData: true,
-    refetchOnMount: "always",
   });
 
   /* ================= SUMMARY QUERY ================= */
@@ -62,7 +61,11 @@ export default function SaleList() {
   });
 
   /* ================= PREFETCH NEXT PAGE ================= */
+  const hasNextPage = page + 1 < (data?.totalPages ?? 0);
+
   useEffect(() => {
+    if (!hasNextPage) return;
+
     queryClient.prefetchQuery({
       queryKey: ["sales", startDate, endDate, page + 1],
       queryFn: async () => {
@@ -76,7 +79,7 @@ export default function SaleList() {
         return res.data;
       },
     });
-  }, [page, startDate, endDate, queryClient]);
+  }, [hasNextPage, page, startDate, endDate, queryClient]);
 
   /* ================= DERIVED ================= */
   const sales = useMemo(() => data?.content ?? [], [data]);
