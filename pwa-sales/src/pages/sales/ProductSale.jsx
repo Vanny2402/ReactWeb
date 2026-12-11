@@ -2,6 +2,7 @@ import { useState, useCallback, useMemo, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { ShoppingCartIcon } from "@heroicons/react/24/solid";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import NumericKeypadInput from "../../components/NumericKeypadInput";
 import saleApi from "../../api/saleApi";
 import { getAllProducts } from "../../api/productApi";
 import { getAllCustomers } from "../../api/customerApi";
@@ -378,10 +379,22 @@ function SearchDropdown({
 
 /* ================= REUSABLE ================= */
 function InputRow({ label, type = "text", inputMode = "text", lang = "km", ...props }) {
+  const inputProps = {
+    type,
+    inputMode,
+    lang,
+    ...props,
+    className: "flex-1 border rounded px-3 py-2",
+  };
+
   return (
     <div className="flex gap-3">
       <label className="w-32">{label}</label>
-      <input type={type} inputMode={inputMode} lang={lang} {...props} className="flex-1 border rounded px-3 py-2" />
+      {type === "number" ? (
+        <NumericKeypadInput {...inputProps} />
+      ) : (
+        <input {...inputProps} />
+      )}
     </div>
   );
 }

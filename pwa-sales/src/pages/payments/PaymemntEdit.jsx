@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
+import NumericKeypadInput from "../../components/NumericKeypadInput";
 import paymentApi from "../../api/paymentApi";
 import { FiLoader, FiUser, FiDollarSign, FiCalendar, FiFileText } from "react-icons/fi";
 import {formdateForm} from "../../utils/formatAmount";
@@ -93,7 +94,7 @@ const PaymentEdit = () => {
           <label className="flex items-center text-gray-600 mb-1">
             <FiUser className="mr-2" /> អតិថិជន
           </label>
-          <input
+          <NumericKeypadInput
             type="text"
             lang="km"
             value={payment.customer?.name || ""}

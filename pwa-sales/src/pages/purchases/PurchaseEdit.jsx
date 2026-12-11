@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
+import NumericKeypadInput from "../../components/NumericKeypadInput";
 import { getAllProducts } from "../../api/productApi.js";
 import { getPurchaseById, updatePurchase } from "../../api/purchaseApi.js";
 import moment from "moment-timezone";
@@ -211,7 +212,7 @@ export default function PurchaseEdit() {
             </option>
           ))}
         </select>
-        <input
+        <NumericKeypadInput
           name="quantity"
           value={form.quantity}
           onChange={handleChange}
@@ -221,7 +222,7 @@ export default function PurchaseEdit() {
           placeholder="ចំនួន"
           className="border rounded px-4 py-4 text-lg w-full"
         />
-        <input
+        <NumericKeypadInput
           name="price"
           value={form.price}
           onChange={handleChange}

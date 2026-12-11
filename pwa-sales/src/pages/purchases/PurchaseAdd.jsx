@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useLocation } from "react-router-dom";
+import NumericKeypadInput from "../../components/NumericKeypadInput";
 import { createPurchase } from "../../api/purchaseApi.js";
 import { getAllProducts } from "../../api/productApi.js";
 import moment from "moment-timezone";
@@ -294,7 +295,7 @@ export default function PurchaseAdd() {
 
       {/* Quantity & Price */}
       <div className="flex gap-4">
-        <input
+        <NumericKeypadInput
           name="quantity"
           value={form.quantity}
           onChange={handleChange}
@@ -304,7 +305,7 @@ export default function PurchaseAdd() {
           placeholder="ចំនួន"
           className="flex-1 border rounded px-3 py-2"
         />
-        <input
+        <NumericKeypadInput
           name="price"
           value={form.price}
           onChange={handleChange}

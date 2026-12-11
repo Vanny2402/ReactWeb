@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
+import NumericKeypadInput from "../../components/NumericKeypadInput";
 import customerApi from "../../api/customerApi";
 import paymentApi from "../../api/paymentApi";
 import "./PaymentList.css";
@@ -175,7 +176,7 @@ const PaymentAdd = () => {
             </>
           }
         >
-          <input className="w-full border rounded-xl pl-4 pr-3 py-2"
+          <NumericKeypadInput className="w-full border rounded-xl pl-4 pr-3 py-2"
             type="number"
             lang="en"
             inputMode="decimal"
