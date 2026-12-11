@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { FiLoader } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
@@ -59,27 +59,6 @@ export default function SaleList() {
     },
     staleTime: 30_000,
   });
-
-  /* ================= PREFETCH NEXT PAGE ================= */
-  const hasNextPage = page + 1 < (data?.totalPages ?? 0);
-
-  useEffect(() => {
-    if (!hasNextPage) return;
-
-    queryClient.prefetchQuery({
-      queryKey: ["sales", startDate, endDate, page + 1],
-      queryFn: async () => {
-        const res = await saleApi.getSalesByDate({
-          startDate,
-          endDate,
-          page: page + 1,
-          size: PAGE_SIZE,
-        });
-
-        return res.data;
-      },
-    });
-  }, [hasNextPage, page, startDate, endDate, queryClient]);
 
   /* ================= DERIVED ================= */
   const sales = useMemo(() => data?.content ?? [], [data]);
@@ -254,7 +233,7 @@ export default function SaleList() {
                 <ul className="text-xs text-gray-500 mt-1">
                   {s.items.map((item, idx) => (
                     <li key={idx}>
-                      • {item.product?.name || "Unnamed Item"}
+                      • {item.product?.name || item.productName || "Unnamed Item"}
                     </li>
                   ))}
                 </ul>

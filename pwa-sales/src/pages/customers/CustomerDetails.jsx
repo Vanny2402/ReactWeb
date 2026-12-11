@@ -36,23 +36,22 @@ export default function CustomerDetails() {
   const paymentsQuery = useQuery({
     queryKey: ["customer-payments", id],
     queryFn: () => customerApi.getPaymentsByCustomerId(id),
-    enabled: !!id,
+    enabled: !!id && activeTab === "payment",
     staleTime: 60_000,
   });
 
   const salesQuery = useQuery({
     queryKey: ["customer-sales", id],
     queryFn: () => customerApi.getSalesByCustomerId(id),
-    enabled: !!id,
+    enabled: !!id && activeTab === "sale",
     staleTime: 60_000,
   });
 
   const customer = customerQuery.data;
-
-  const loading =
-    customerQuery.isPending ||
-    paymentsQuery.isPending ||
-    salesQuery.isPending;
+  const activeHistoryLoading =
+    activeTab === "payment"
+      ? paymentsQuery.isLoading
+      : salesQuery.isLoading;
 
   /* ================= MEMO DATA ================= */
   const customerPayments = useMemo(() => {
@@ -70,6 +69,15 @@ export default function CustomerDetails() {
   const formatAmount = (val) => Number(val || 0).toFixed(2);
 
   /* ================= UI ================= */
+  if (customerQuery.isLoading && !customer) {
+    return (
+      <div className="flex justify-center items-center h-screen text-gray-500">
+        <FiLoader className="animate-spin mr-2" size={20} />
+        កំពុងផ្ទុក...
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 flex justify-center pb-6 pt-0">
       <div className="w-full max-w-md bg-white rounded-xl shadow-sm overflow-x-hidden">
@@ -128,7 +136,7 @@ export default function CustomerDetails() {
           </div>
 
           {/* ================= LOADING ================= */}
-          {loading && (
+          {activeHistoryLoading && (
             <div className="flex flex-col items-center py-10 text-gray-500">
               <FiLoader className="animate-spin" size={20} />
               <p>កំពុងផ្ទុក...</p>
@@ -136,7 +144,7 @@ export default function CustomerDetails() {
           )}
 
           {/* ================= PAYMENT ================= */}
-          {!loading && activeTab === "payment" && (
+          {!activeHistoryLoading && activeTab === "payment" && (
             <ul className="text-sm space-y-2">
               {customerPayments.map((p) => (
                 <li key={p.id} className="flex justify-between">
@@ -156,7 +164,7 @@ export default function CustomerDetails() {
           )}
 
           {/* ================= SALE ================= */}
-          {!loading && activeTab === "sale" && (
+          {!activeHistoryLoading && activeTab === "sale" && (
             <ul className="text-sm space-y-1">
               {customerSales.map((s) => (
                 <li key={s.id} className="flex justify-between">
@@ -183,7 +191,8 @@ export default function CustomerDetails() {
               navigate(
                 activeTab === "payment"
                   ? `/payments/add/${customer?.id}`
-                  : `/sales/ProductSale?customerId=${customer?.id}`
+                  : `/sales/ProductSale?customerId=${customer?.id}`,
+                { state: { customer } }
               )
             }
             className="w-full bg-indigo-600 text-white py-3 rounded-xl font-semibold"

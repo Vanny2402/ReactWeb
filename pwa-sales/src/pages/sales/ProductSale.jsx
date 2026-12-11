@@ -1,7 +1,6 @@
 import { useState, useCallback, useMemo, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { ShoppingCartIcon } from "@heroicons/react/24/solid";
-import { FiLoader } from "react-icons/fi";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import saleApi from "../../api/saleApi";
 import { getAllProducts } from "../../api/productApi";
@@ -21,6 +20,7 @@ export default function ProductSale() {
   const params = new URLSearchParams(location.search);
   const defaultProductId = params.get("productId") || "";
   const defaultCustomerId = params.get("customerId") || "";
+  const customerFromNav = location.state?.customer;
 
   /* ================= STATE ================= */
   const [cartItems, setCartItems] = useState([]);
@@ -41,12 +41,10 @@ export default function ProductSale() {
     queryFn: getAllProducts,
   });
 
-  const { data: customers = [], isLoading: loadingCustomers } = useQuery({
+  const { data: customers = [] } = useQuery({
     queryKey: ["customers"],
     queryFn: getAllCustomers,
   });
-
-  const loading = loadingProducts || loadingCustomers;
 
   /* ================= SORT PRODUCTS ================= */
   const sortedProducts = useMemo(() => {
@@ -70,9 +68,16 @@ export default function ProductSale() {
   }, [defaultProductId, form.price, products]);
 
   /* ================= SELECTED CUSTOMER ================= */
-  const selectedCustomer = customers.find(
-    c => c.id === Number(form.customerId)
-  );
+  const selectedCustomer =
+    customers.find(c => c.id === Number(form.customerId)) ??
+    (customerFromNav?.id === Number(form.customerId)
+      ? customerFromNav
+      : undefined);
+  const customerOptions = customers.length > 0
+    ? customers
+    : customerFromNav
+      ? [customerFromNav]
+      : [];
   const totalDebt = selectedCustomer?.totalDebt || 0;
 
   /* ================= FORM HANDLERS ================= */
@@ -187,21 +192,12 @@ export default function ProductSale() {
   };
 
   /* ================= UI ================= */
-  if (loading) {
-    return (
-      <div className="flex justify-center py-10 text-gray-500">
-        <FiLoader className="animate-spin mr-2" />
-        កំពុងផ្ទុក...
-      </div>
-    );
-  }
-
   return (
     <div className="p-4 max-w-lg mx-auto space-y-4">
 
       <SearchCustomer
         label={<>អតិថិជន <span aria-hidden="true" className="text-xs text-red-600">*</span></>}
-        options={customers}
+        options={customerOptions}
         value={form.customerId}
         disabled={customerLocked}
         onChange={(value) => setForm((prev) => ({
@@ -225,8 +221,12 @@ export default function ProductSale() {
         <p className="text-xs text-red-600 pt-1 border-t border-gray-200">
         អត្រាប្ដូរប្រាក់: 1$ = {USD_TO_KHR_RATE.toLocaleString()}៛
         </p>
+      {loadingProducts && (
+        <p className="text-sm text-gray-500">កំពុងផ្ទុកផលិតផល...</p>
+      )}
       <button
         onClick={handleAddToCart}
+        disabled={loadingProducts}
         className="w-full flex justify-center items-center gap-2 bg-blue-600 text-white py-2 rounded"
       >
         <ShoppingCartIcon className="h-5 w-5" />

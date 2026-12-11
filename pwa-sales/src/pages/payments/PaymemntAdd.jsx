@@ -18,13 +18,16 @@ const PaymentAdd = () => {
   const { id } = useParams();
 
   const { state } = useLocation();
-  const [customers, setCustomers] = useState([]);
+  const customerFromState = state?.customer;
+  const [customers, setCustomers] = useState(
+    () => customerFromState ? [customerFromState] : []
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const [formData, setFormData] = useState({
     customerId: id || "",
-    amount: state?.amount ?? "",
+    amount: state?.amount ?? customerFromState?.totalDebt ?? "",
     paymentDate: formatDateForInput(new Date()),
     remark: "",
   });
@@ -45,27 +48,39 @@ const PaymentAdd = () => {
   };
 
   const [totalDebt, setTotalDebt] = useState(0);
-  // Fetch customers
+  // Load only the selected customer for customer-specific payments.
   useEffect(() => {
-    customerApi
-      .getAllCustomers()
-      .then((data) => {
-        const customerList = Array.isArray(data) ? data : [];
-        setCustomers(customerList);
-        // If there's an initial customerId (from URL param or state), fetch their debt
+    let active = true;
+
+    async function loadCustomers() {
+      try {
         if (initialCustomerId.current) {
-          const initialCustomer = customerList.find(
-            (c) => c.id === parseInt(initialCustomerId.current, 10)
-          );
-          if (initialCustomer) {
-            fetchCustomerDebt(initialCustomerId.current).then((debt) =>
-              setFormData((prev) => ({ ...prev, amount: debt }))
-            );
-          }
+          const selectedCustomer =
+            customerFromState?.id === Number(initialCustomerId.current)
+              ? customerFromState
+              : await customerApi.getCustomerById(initialCustomerId.current);
+
+          if (!active) return;
+          setCustomers([selectedCustomer]);
+          const debt = Number(selectedCustomer.totalDebt || 0);
+          setTotalDebt(debt);
+          setFormData((prev) => ({ ...prev, amount: String(debt) }));
+          return;
         }
-      })
-      .catch(() => setError("មិនអាចទាញយកអតិថិជនបានទេ!"));
-  }, []);
+
+        const data = await customerApi.getAllCustomers();
+        if (active) setCustomers(Array.isArray(data) ? data : []);
+      } catch (loadError) {
+        console.error("Failed to load payment customer", loadError);
+        if (active) setError("មិនអាចទាញយកអតិថិជនបានទេ!");
+      }
+    }
+
+    loadCustomers();
+    return () => {
+      active = false;
+    };
+  }, [customerFromState]);
 
   // Handle input changes
   const handleChange = ({ target: { name, value } }) => {
