@@ -80,43 +80,43 @@ export default function CustomerDetails() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex justify-center pb-6 pt-0">
-      <div className="w-full max-w-md bg-white rounded-xl shadow-sm overflow-x-hidden">
+      <div className="w-full max-w-md bg-white rounded-xl shadow-sm overflow-x-clip">
 
         <div className="p-4 space-y-5">
 
-          <div className="flex items-center gap-2">
-            {/* ================= BACK BUTTON (FIXED NAV FLOW) ================= */}
-            <button
-              type="button"
-              onClick={() =>
-                listRestore
-                  ? navigate("/customers", { state: { listRestore } })
-                  : navigate(-1)
-              }
-              className="shrink-0 text-sm font-semibold flex items-center gap-1 rounded-lg bg-indigo-600 text-white px-3 py-2 shadow-sm hover:bg-indigo-700 active:bg-indigo-800 transition-colors"
-            >
-              ← ត្រឡប់ក្រោយ
-            </button>
+          <div className="sticky top-0 z-30 -mx-4 px-4 pt-4 pb-2 space-y-3 bg-white">
+            <div className="flex items-center gap-2">
+              {/* ================= BACK BUTTON (FIXED NAV FLOW) ================= */}
+              <button
+                type="button"
+                onClick={() =>
+                  listRestore
+                    ? navigate("/customers", { state: { listRestore } })
+                    : navigate(-1)
+                }
+                className="shrink-0 text-sm font-semibold flex items-center gap-1 rounded-lg bg-indigo-600 text-white px-3 py-2 shadow-sm hover:bg-indigo-700 active:bg-indigo-800 transition-colors"
+              >
+                ← ត្រឡប់ក្រោយ
+              </button>
 
-            <button
-              onClick={() =>
-                navigate(
-                  activeTab === "payment"
-                    ? `/payments/add/${customer?.id}`
-                    : `/sales/ProductSale?customerId=${customer?.id}`,
-                  { state: { customer } }
-                )
-              }
-              className="flex-1 min-w-0 bg-indigo-600 text-white py-2 px-2 rounded-xl font-semibold text-sm text-center"
-            >
-              {activeTab === "payment"
-                ? "បង់ប្រាក់បន្ថែម"
-                : "លក់បន្ថែម"}
-            </button>
-          </div>
+              <button
+                onClick={() =>
+                  navigate(
+                    activeTab === "payment"
+                      ? `/payments/add/${customer?.id}`
+                      : `/sales/ProductSale?customerId=${customer?.id}`,
+                    { state: { customer } }
+                  )
+                }
+                className="flex-1 min-w-0 bg-indigo-600 text-white py-2 px-2 rounded-xl font-semibold text-sm text-center"
+              >
+                {activeTab === "payment"
+                  ? "បង់ប្រាក់បន្ថែម"
+                  : "លក់បន្ថែម"}
+              </button>
+            </div>
 
-          {/* ================= HEADER (sticky: name / phone / debt row) ================= */}
-          <div className="sticky top-0 z-20 -mx-4 px-4 pt-0 bg-gray-50 pb-1">
+            {/* ================= CUSTOMER HEADER ================= */}
             <div className="bg-indigo-700 rounded-xl flex items-center text-white shadow-sm">
               <div className="flex-1 flex flex-col gap-0.5 px-2 py-2 min-w-0">
                 <p className="font-semibold truncate">{customer?.name}</p>
@@ -131,26 +131,26 @@ export default function CustomerDetails() {
                 </p>
               </div>
             </div>
-          </div>
 
-          {/* ================= TABS ================= */}
-          <div className="flex bg-gray-100 rounded-lg p-1">
-            {[
-              { id: "payment", label: "ការបង់ប្រាក់" },
-              { id: "sale", label: "ការលក់" },
-            ].map((t) => (
-              <button
-                key={t.id}
-                onClick={() => setActiveTab(t.id)}
-                className={`flex-1 py-2 text-sm font-medium rounded-md ${
-                  activeTab === t.id
-                    ? "bg-white text-indigo-600 shadow"
-                    : "text-gray-500"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
+            {/* ================= TABS ================= */}
+            <div className="flex bg-gray-100 rounded-lg p-1">
+              {[
+                { id: "payment", label: "ការបង់ប្រាក់" },
+                { id: "sale", label: "ការលក់" },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => setActiveTab(t.id)}
+                  className={`flex-1 py-2 text-sm font-medium rounded-md ${
+                    activeTab === t.id
+                      ? "bg-white text-indigo-600 shadow"
+                      : "text-gray-500"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* ================= LOADING ================= */}
