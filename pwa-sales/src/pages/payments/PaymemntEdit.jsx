@@ -89,6 +89,7 @@ const PaymentEdit = () => {
           </label>
           <input
             type="text"
+            lang="km"
             value={payment.customer?.name || ""}
             readOnly
             className="w-full border rounded px-3 py-2 bg-gray-100 text-gray-700 cursor-not-allowed"
@@ -103,6 +104,8 @@ const PaymentEdit = () => {
           </label>
           <input
             type="number"
+            lang="en"
+            inputMode="decimal"
             name="amount"
             value={form.amount}
             onChange={handleChange}
@@ -118,6 +121,8 @@ const PaymentEdit = () => {
           </label>
           <input
             type="text"
+            lang="km"
+            inputMode="text"
             name="remark"
             value={form.remark}
             onChange={handleChange}
@@ -133,6 +138,7 @@ const PaymentEdit = () => {
   </label>
 <input
   type="datetime-local"
+  lang="en"
   name="paymentDate"
   value={form.paymentDate}
   onChange={handleChange}

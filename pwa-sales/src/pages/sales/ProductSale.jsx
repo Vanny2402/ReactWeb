@@ -216,8 +216,8 @@ export default function ProductSale() {
         onChange={handleProductChange}
       />
 
-      <InputRow label="ចំនួន" name="qty" value={form.qty} onChange={handleChange} />
-      <InputRow label="តម្លៃ $" name="price" value={form.price} onChange={handleChange} />
+      <InputRow label="ចំនួន" name="qty" value={form.qty} onChange={handleChange} type="number" inputMode="numeric" lang="en" />
+      <InputRow label="តម្លៃ $" name="price" value={form.price} onChange={handleChange} type="number" inputMode="decimal" lang="en" />
         <p className="text-xs text-red-600 pt-1 border-t border-gray-200">
         អត្រាប្ដូរប្រាក់: 1$ = {USD_TO_KHR_RATE.toLocaleString()}៛
         </p>
@@ -237,7 +237,7 @@ export default function ProductSale() {
         <CartTable items={cartItems} onRemove={handleRemove} total={total} debt={debt} />
       )}
 
-      <InputRow label="ទឹកប្រាក់បង់ $" name="paidAmount" value={form.paidAmount} onChange={handleChange} />
+      <InputRow label="ទឹកប្រាក់បង់ $" name="paidAmount" value={form.paidAmount} onChange={handleChange} type="number" inputMode="decimal" lang="en" />
       <InputRow label="ចំណាំ" name="remark" value={form.remark} onChange={handleChange} />
 
       <button
@@ -335,6 +335,8 @@ function SearchDropdown({
       <div className="flex-1 relative">
         <input
           value={open ? search : selectedName ?? search}
+          lang="km"
+          inputMode="text"
           disabled={disabled}
           onChange={(e) => {
             setSearch(e.target.value);
@@ -371,11 +373,11 @@ function SearchDropdown({
 }
 
 /* ================= REUSABLE ================= */
-function InputRow({ label, ...props }) {
+function InputRow({ label, type = "text", inputMode = "text", lang = "km", ...props }) {
   return (
     <div className="flex gap-3">
       <label className="w-32">{label}</label>
-      <input {...props} className="flex-1 border rounded px-3 py-2" />
+      <input type={type} inputMode={inputMode} lang={lang} {...props} className="flex-1 border rounded px-3 py-2" />
     </div>
   );
 }

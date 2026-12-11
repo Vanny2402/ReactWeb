@@ -217,6 +217,9 @@ export default function PurchaseAdd() {
 
       {/* Supplier */}
       <input
+        type="text"
+        lang="km"
+        inputMode="text"
         name="supplier"
         value={form.supplier}
         onChange={handleChange}
@@ -228,6 +231,7 @@ export default function PurchaseAdd() {
       <div className="flex gap-4">
         <input
           type="date"
+          lang="en"
           name="purchaseDate"
           value={form.purchaseDate}
           onChange={handleChange}
@@ -235,6 +239,7 @@ export default function PurchaseAdd() {
         />
         <input
           type="time"
+          lang="en"
           name="purchaseTime"
           value={form.purchaseTime}
           onChange={handleChange}
@@ -246,6 +251,8 @@ export default function PurchaseAdd() {
       <div className="relative product-combobox">
         <input
           type="text"
+          lang="km"
+          inputMode="text"
           placeholder="ស្វែងរកផលិតផល..."
           value={searchTerm}
           onChange={(e) => {
@@ -292,6 +299,8 @@ export default function PurchaseAdd() {
           value={form.quantity}
           onChange={handleChange}
           type="number"
+          lang="en"
+          inputMode="numeric"
           placeholder="ចំនួន"
           className="flex-1 border rounded px-3 py-2"
         />
@@ -300,6 +309,8 @@ export default function PurchaseAdd() {
           value={form.price}
           onChange={handleChange}
           type="number"
+          lang="en"
+          inputMode="decimal"
           placeholder="តម្លៃ"
           className="flex-1 border rounded px-3 py-2"
         />
@@ -359,6 +370,9 @@ export default function PurchaseAdd() {
 
       {/* Remark */}
       <input
+        type="text"
+        lang="km"
+        inputMode="text"
         name="remark"
         value={form.remark}
         onChange={handleChange}

@@ -167,6 +167,9 @@ export default function PurchaseEdit() {
       {/* Supplier + Date/Time */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <input
+          type="text"
+          lang="km"
+          inputMode="text"
           name="supplier"
           value={form.supplier}
           onChange={handleChange}
@@ -176,6 +179,7 @@ export default function PurchaseEdit() {
         <div className="grid grid-cols-2 gap-4">
           <input
             type="date"
+            lang="en"
             name="purchaseDate"
             value={form.purchaseDate}
             onChange={handleChange}
@@ -183,6 +187,7 @@ export default function PurchaseEdit() {
           />
           <input
             type="time"
+            lang="en"
             name="purchaseTime"
             value={form.purchaseTime}
             onChange={handleChange}
@@ -211,6 +216,8 @@ export default function PurchaseEdit() {
           value={form.quantity}
           onChange={handleChange}
           type="number"
+          lang="en"
+          inputMode="numeric"
           placeholder="ចំនួន"
           className="border rounded px-4 py-4 text-lg w-full"
         />
@@ -219,6 +226,8 @@ export default function PurchaseEdit() {
           value={form.price}
           onChange={handleChange}
           type="number"
+          lang="en"
+          inputMode="decimal"
           placeholder="តម្លៃ"
           className="border rounded px-4 py-4 text-lg w-full"
         />
@@ -279,6 +288,9 @@ export default function PurchaseEdit() {
 
       {/* Remark */}
       <input
+        type="text"
+        lang="km"
+        inputMode="text"
         name="remark"
         value={form.remark}
         onChange={handleChange}

@@ -171,6 +171,8 @@ const PaymentAdd = () => {
         >
           <input className="w-full border rounded-xl pl-4 pr-3 py-2"
             type="number"
+            lang="en"
+            inputMode="decimal"
             name="amount"
             value={formData.amount}
             onChange={handleChange}
@@ -184,6 +186,7 @@ const PaymentAdd = () => {
           <FormGroup label="កាលបរិច្ឆេទ">
             <input className="w-full border rounded-xl pl-4 pr-3 py-2"
               type="datetime-local"
+              lang="en"
               name="paymentDate"
               value={formData.paymentDate}
               onChange={handleChange}
@@ -192,6 +195,8 @@ const PaymentAdd = () => {
           <FormGroup label="ចំណាំ">
             <input className="w-full border rounded-xl pl-4 pr-3 py-2"
               type="text"
+              lang="km"
+              inputMode="text"
               name="remark"
               value={formData.remark}
               onChange={handleChange}
