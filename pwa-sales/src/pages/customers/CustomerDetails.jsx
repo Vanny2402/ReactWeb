@@ -84,18 +84,36 @@ export default function CustomerDetails() {
 
         <div className="p-4 space-y-5">
 
-          {/* ================= BACK BUTTON (FIXED NAV FLOW) ================= */}
-          <button
-            type="button"
-            onClick={() =>
-              listRestore
-                ? navigate("/customers", { state: { listRestore } })
-                : navigate(-1)
-            }
-            className="text-sm font-semibold flex items-center gap-1 rounded-lg bg-indigo-600 text-white px-3 py-2 shadow-sm hover:bg-indigo-700 active:bg-indigo-800 transition-colors"
-          >
-            ← ត្រឡប់ក្រោយ
-          </button>
+          <div className="flex items-center gap-2">
+            {/* ================= BACK BUTTON (FIXED NAV FLOW) ================= */}
+            <button
+              type="button"
+              onClick={() =>
+                listRestore
+                  ? navigate("/customers", { state: { listRestore } })
+                  : navigate(-1)
+              }
+              className="shrink-0 text-sm font-semibold flex items-center gap-1 rounded-lg bg-indigo-600 text-white px-3 py-2 shadow-sm hover:bg-indigo-700 active:bg-indigo-800 transition-colors"
+            >
+              ← ត្រឡប់ក្រោយ
+            </button>
+
+            <button
+              onClick={() =>
+                navigate(
+                  activeTab === "payment"
+                    ? `/payments/add/${customer?.id}`
+                    : `/sales/ProductSale?customerId=${customer?.id}`,
+                  { state: { customer } }
+                )
+              }
+              className="flex-1 min-w-0 bg-indigo-600 text-white py-2 px-2 rounded-xl font-semibold text-sm text-center"
+            >
+              {activeTab === "payment"
+                ? "បង់ប្រាក់បន្ថែម"
+                : "លក់បន្ថែម"}
+            </button>
+          </div>
 
           {/* ================= HEADER (sticky: name / phone / debt row) ================= */}
           <div className="sticky top-0 z-20 -mx-4 px-4 pt-0 bg-gray-50 pb-1">
@@ -134,23 +152,6 @@ export default function CustomerDetails() {
               </button>
             ))}
           </div>
-
-          {/* ================= ACTION ================= */}
-          <button
-            onClick={() =>
-              navigate(
-                activeTab === "payment"
-                  ? `/payments/add/${customer?.id}`
-                  : `/sales/ProductSale?customerId=${customer?.id}`,
-                { state: { customer } }
-              )
-            }
-            className="w-full bg-indigo-600 text-white py-3 rounded-xl font-semibold"
-          >
-            {activeTab === "payment"
-              ? "បង់ប្រាក់បន្ថែម"
-              : "លក់បន្ថែម"}
-          </button>
 
           {/* ================= LOADING ================= */}
           {activeHistoryLoading && (
