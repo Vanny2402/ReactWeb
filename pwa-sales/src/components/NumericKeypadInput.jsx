@@ -16,7 +16,6 @@ export default function NumericKeypadInput({
   const inputRef = useRef(null);
   const [isOpen, setIsOpen] = useState(false);
   const [position, setPosition] = useState({ top: 8, left: 8 });
-  const allowDecimal = inputMode === "decimal";
 
   const updatePosition = (input) => {
     const bounds = input.getBoundingClientRect();
@@ -41,7 +40,7 @@ export default function NumericKeypadInput({
   const appendDigit = (digit) => {
     const currentValue = String(value ?? "");
 
-    if (digit === "." && (!allowDecimal || currentValue.includes("."))) return;
+    if (digit === "." && currentValue.includes(".")) return;
     const nextValue =
       currentValue === "0" && digit !== "."
         ? digit
@@ -122,11 +121,9 @@ export default function NumericKeypadInput({
                 {digit}
               </button>
             ))}
-            {allowDecimal && (
-              <button {...keypadButtonProps} onClick={() => appendDigit(".")}>
-                .
-              </button>
-            )}
+            <button {...keypadButtonProps} onClick={() => appendDigit(".")}>
+              .
+            </button>
             <button {...keypadButtonProps} onClick={() => appendDigit("0")}>
               0
             </button>

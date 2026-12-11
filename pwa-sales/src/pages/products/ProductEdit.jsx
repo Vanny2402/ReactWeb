@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useParams, useNavigate } from "react-router-dom";
 import { getProductById, updateProduct } from "../../api/productApi";
+import NumericKeypadInput from "../../components/NumericKeypadInput";
 import { FiLoader } from "react-icons/fi";
 
 export default function ProductModify() {
@@ -157,7 +158,7 @@ export default function ProductModify() {
 
         <div className="flex items-center gap-3">
           <label htmlFor="stock" className="w-32 text-sm font-medium">ស្តុក</label>
-          <input
+          <NumericKeypadInput
             id="stock"
             className="flex-1 border rounded px-3 py-2"
             name="stock"
@@ -165,6 +166,9 @@ export default function ProductModify() {
             onChange={handleChange}
             placeholder="ចំនួនស្តុក"
             type="number"
+            step="any"
+            lang="en"
+            inputMode="decimal"
           />
         </div>
 

@@ -96,14 +96,21 @@ export default function PurchaseEdit() {
       return;
     }
 
-    const lineTotal = Number(form.quantity) * Number(form.price);
+    const quantity = Number(form.quantity);
+    const price = Number(form.price);
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      alert("ចំនួនត្រូវតែធំជាងសូន្យ");
+      return;
+    }
+
+    const lineTotal = quantity * price;
 
     setCartItems((prev) => [
       ...prev,
       {
         product: { id: product.id, name: product.name },
-        quantity: Number(form.quantity),
-        price: Number(form.price),
+        quantity,
+        price,
         lineTotal,
       },
     ]);
@@ -217,8 +224,9 @@ export default function PurchaseEdit() {
           value={form.quantity}
           onChange={handleChange}
           type="number"
+          step="any"
           lang="en"
-          inputMode="numeric"
+          inputMode="decimal"
           placeholder="ចំនួន"
           className="border rounded px-4 py-4 text-lg w-full"
         />
@@ -227,6 +235,7 @@ export default function PurchaseEdit() {
           value={form.price}
           onChange={handleChange}
           type="number"
+          step="0.01"
           lang="en"
           inputMode="decimal"
           placeholder="តម្លៃ"

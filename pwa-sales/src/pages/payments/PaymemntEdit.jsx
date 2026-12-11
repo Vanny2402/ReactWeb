@@ -116,6 +116,7 @@ const PaymentEdit = () => {
             name="amount"
             value={form.amount}
             onChange={handleChange}
+            step="0.01"
             className="w-full border rounded px-3 py-2 focus:ring focus:ring-blue-300"
             required
           />

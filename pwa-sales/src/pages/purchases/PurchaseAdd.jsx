@@ -119,8 +119,14 @@ export default function PurchaseAdd() {
       return;
     }
 
-    const lineTotal =
-      Number(form.quantity) * Number(form.price);
+    const quantity = Number(form.quantity);
+    const price = Number(form.price);
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      alert("ចំនួនត្រូវតែធំជាងសូន្យ");
+      return;
+    }
+
+    const lineTotal = quantity * price;
 
     setCartItems(prev => {
       const existingIndex = prev.findIndex(
@@ -129,7 +135,9 @@ export default function PurchaseAdd() {
 
       if (existingIndex >= 0) {
         const updated = [...prev];
-        updated[existingIndex].quantity += Number(form.quantity);
+        updated[existingIndex].quantity = Number(
+          (updated[existingIndex].quantity + quantity).toPrecision(15)
+        );
         updated[existingIndex].lineTotal =
           updated[existingIndex].quantity *
           updated[existingIndex].price;
@@ -140,8 +148,8 @@ export default function PurchaseAdd() {
         ...prev,
         {
           product: { id: product.id, name: product.name },
-          quantity: Number(form.quantity),
-          price: Number(form.price),
+          quantity,
+          price,
           lineTotal,
         },
       ];
@@ -300,8 +308,9 @@ export default function PurchaseAdd() {
           value={form.quantity}
           onChange={handleChange}
           type="number"
+          step="any"
           lang="en"
-          inputMode="numeric"
+          inputMode="decimal"
           placeholder="ចំនួន"
           className="flex-1 border rounded px-3 py-2"
         />
@@ -310,6 +319,7 @@ export default function PurchaseAdd() {
           value={form.price}
           onChange={handleChange}
           type="number"
+          step="0.01"
           lang="en"
           inputMode="decimal"
           placeholder="តម្លៃ"

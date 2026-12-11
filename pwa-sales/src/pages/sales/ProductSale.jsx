@@ -106,17 +106,18 @@ export default function ProductSale() {
     if (!form.productId || !form.qty || !form.price)
       return alert("សូមបញ្ចូល ផលិតផល ចំនួន និង តម្លៃ!");
 
-    if (!/^\d+$/.test(form.qty)) {
-      return alert("ចំនួន ត្រូវតែជាលេខប៉ុណ្ណោះ");
-  }    
     const product = products.find(p => p.id === Number(form.productId));
     if (!product) return;
 
     const qty = Number(form.qty);
-    if (product.stock === 0)
+    if (!Number.isFinite(qty) || qty <= 0)
+      return alert("ចំនួន ត្រូវតែធំជាងសូន្យ");
+
+    const availableStock = Number(product.stock || 0);
+    if (availableStock <= 0)
       return alert(`ផលិតផល "${product.name}" អស់ពីស្តុកហើយ!`);
-    if (qty > product.stock)
-      return alert(`ចំនួនស្តុកមានត្រឹមតែ ${product.stock}`);
+    if (qty > availableStock)
+      return alert(`ចំនួនស្តុកមានត្រឹមតែ ${availableStock}`);
 
     const lineTotal = qty * Number(form.price);
     setCartItems(prev => [
@@ -221,8 +222,8 @@ export default function ProductSale() {
         onChange={handleProductChange}
       />
 
-      <InputRow label="ចំនួន" name="qty" value={form.qty} onChange={handleChange} type="number" inputMode="numeric" lang="en" />
-      <InputRow label="តម្លៃ $" name="price" value={form.price} onChange={handleChange} type="number" inputMode="decimal" lang="en" />
+      <InputRow label="ចំនួន" name="qty" value={form.qty} onChange={handleChange} type="number" step="any" inputMode="decimal" lang="en" />
+      <InputRow label="តម្លៃ $" name="price" value={form.price} onChange={handleChange} type="number" step="0.01" inputMode="decimal" lang="en" />
         <p className="text-xs text-red-600 pt-1 border-t border-gray-200">
         អត្រាប្ដូរប្រាក់: 1$ = {USD_TO_KHR_RATE.toLocaleString()}៛
         </p>
@@ -242,7 +243,7 @@ export default function ProductSale() {
         <CartTable items={cartItems} onRemove={handleRemove} total={total} debt={debt} />
       )}
 
-      <InputRow label="ទឹកប្រាក់បង់ $" name="paidAmount" value={form.paidAmount} onChange={handleChange} type="number" inputMode="decimal" lang="en" />
+      <InputRow label="ទឹកប្រាក់បង់ $" name="paidAmount" value={form.paidAmount} onChange={handleChange} type="number" step="0.01" inputMode="decimal" lang="en" />
       <InputRow label="ចំណាំ" name="remark" value={form.remark} onChange={handleChange} />
 
       <button
