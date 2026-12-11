@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import paymentApi from "../../api/paymentApi";
 import { FiLoader, FiUser, FiDollarSign, FiCalendar, FiFileText } from "react-icons/fi";
 import {formdateForm} from "../../utils/formatAmount";
@@ -8,6 +9,7 @@ import {formdateForm} from "../../utils/formatAmount";
 const PaymentEdit = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const [payment, setPayment] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -58,6 +60,10 @@ const PaymentEdit = () => {
         // paymentDate: new Date(form.paymentDate).toISOString(),
         customerId: payment.customer?.id,
 
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ["customers"],
+        refetchType: "none",
       });
 
       // alert("✅ ការកែប្រែជោគជ័យ!");

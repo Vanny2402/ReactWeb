@@ -164,6 +164,10 @@ export default function ProductSale() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["products"] });
       await queryClient.invalidateQueries({
+        queryKey: ["customers"],
+        refetchType: "none",
+      });
+      await queryClient.invalidateQueries({
         queryKey: ["sales", "current-month"],
       });
       navigate("/sales/list", { replace: true });

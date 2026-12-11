@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import customerApi from "../../api/customerApi";
 import paymentApi from "../../api/paymentApi";
 import "./PaymentList.css";
@@ -15,6 +16,7 @@ const FormGroup = ({ label, children }) => (
 
 const PaymentAdd = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { id } = useParams();
 
   const { state } = useLocation();
@@ -124,6 +126,10 @@ const PaymentAdd = () => {
       };
 
       await paymentApi.createPayment(payload);
+      await queryClient.invalidateQueries({
+        queryKey: ["customers"],
+        refetchType: "none",
+      });
       // alert("ការបង់ប្រាក់បានបន្ថែមដោយជោគជ័យ!");
       navigate("/payments");
     } catch (err) {

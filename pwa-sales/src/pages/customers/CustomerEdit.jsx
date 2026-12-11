@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { getCustomerById, updateCustomer } from "../../api/customerApi";
 import { FiLoader } from "react-icons/fi";
 
@@ -7,6 +8,7 @@ import { FiLoader } from "react-icons/fi";
 export default function CustomerEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const customerId = Number(id);
 
   const [customer, setCustomer] = useState(null);
@@ -59,6 +61,10 @@ export default function CustomerEdit() {
     try {
       setSaving(true);
       await updateCustomer(customerId, form);
+      await queryClient.invalidateQueries({
+        queryKey: ["customers"],
+        refetchType: "none",
+      });
       alert("✅ កែប្រែជោគជ័យ!");
       navigate("/customers");
     } catch (err) {

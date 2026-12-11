@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { createCustomer } from "../../api/customerApi.js";
 
 
 export default function CustomerAdd() {
   const nav = useNavigate();
+  const queryClient = useQueryClient();
 
   const [form, setForm] = useState({
     name: "",
@@ -24,7 +26,11 @@ export default function CustomerAdd() {
     setLoading(true);
 
     try {
-      await createCustomer(form); // ✅ use named export
+      await createCustomer(form);
+      await queryClient.invalidateQueries({
+        queryKey: ["customers"],
+        refetchType: "none",
+      });
       nav("/customers");
     } catch (err) {
       console.error(err);

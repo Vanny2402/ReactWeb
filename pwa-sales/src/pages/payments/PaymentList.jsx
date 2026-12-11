@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { FiLoader, FiEdit, FiTrash2, FiPlus } from "react-icons/fi";
+import { useQueryClient } from "@tanstack/react-query";
 
 import paymentApi from "../../api/paymentApi";
 import { format2Digit, formatDateAMPM } from "../../utils/formatAmount";
@@ -17,6 +18,7 @@ const toCambodiaDate = (dateStr) =>
 /* ===================== COMPONENT ===================== */
 const PaymentList = () => {
   const now = new Date();
+  const queryClient = useQueryClient();
 
   /* ===================== STATE ===================== */
   const [payments, setPayments] = useState([]);
@@ -101,6 +103,10 @@ const PaymentList = () => {
     try {
       setLoading(true);
       await paymentApi.removePayment(id);
+      await queryClient.invalidateQueries({
+        queryKey: ["customers"],
+        refetchType: "none",
+      });
       setPayments((prev) => prev.filter((p) => p.id !== id));
     } catch (err) {
       console.error(err);
@@ -108,7 +114,7 @@ const PaymentList = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [queryClient]);
 
   /* ===================== UI ===================== */
   return (

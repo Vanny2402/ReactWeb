@@ -98,6 +98,11 @@ export default function SaleList() {
       });
 
       queryClient.invalidateQueries({
+        queryKey: ["customers"],
+        refetchType: "none",
+      });
+
+      queryClient.invalidateQueries({
         queryKey: ["sales"],
       });
 
