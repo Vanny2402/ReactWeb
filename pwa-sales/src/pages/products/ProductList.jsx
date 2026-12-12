@@ -69,7 +69,7 @@ export default function ProductList() {
     console.error(error);
     return (
       <div className="p-4 pb-24">
-        <p className="text-red-600">មិនអាចទាញទិន្នន័យផលិតផលបានទេ!</p>
+        <p className="text-red-600">មានបញ្ហាទាញយកទីន្នន័ផលិតផល!</p>
       </div>
     );
   }
