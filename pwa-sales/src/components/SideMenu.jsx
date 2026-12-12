@@ -79,7 +79,7 @@ export default function SideMenu({ isOpen, onClose }) {
             }
           >
             <FiFileText size={18} />
-            Customer Debt Export
+            បោះពុម្ពបញ្ជីអតិថិជនដែលមានបំណុល
           </NavLink>
 
           <button type="button" onClick={handleLogout} className={base}>
