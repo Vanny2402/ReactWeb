@@ -193,7 +193,7 @@ export default function CustomerDetails() {
                       {new Date(p.paymentDate)
                         .toLocaleDateString("en-GB")
                         .replace(/\//g, "-")}{" "}
-                      <span className="text-gray-400">#{p.id}</span>
+                      <span className="text-red-500">#{p.id}</span>
                     </p>
                     {p.remark && (
                       <p className="truncate text-xs text-gray-500">
