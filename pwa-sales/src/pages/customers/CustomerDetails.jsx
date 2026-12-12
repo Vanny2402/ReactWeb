@@ -29,7 +29,7 @@ export default function CustomerDetails() {
     queryKey: ["customer", id],
     queryFn: () => customerApi.getCustomerById(id),
     enabled: !!id,
-    placeholderData: customerFromNav,
+    initialData: customerFromNav,
     staleTime: 60_000,
   });
 
@@ -132,11 +132,10 @@ export default function CustomerDetails() {
                 <button
                   key={t.id}
                   onClick={() => setActiveTab(t.id)}
-                  className={`flex-1 py-2 text-sm font-medium rounded-md ${
-                    activeTab === t.id
+                  className={`flex-1 py-2 text-sm font-medium rounded-md ${activeTab === t.id
                       ? "bg-white text-indigo-600 shadow"
                       : "text-gray-500"
-                  }`}
+                    }`}
                 >
                   {t.label}
                 </button>
@@ -156,17 +155,17 @@ export default function CustomerDetails() {
           {!activeHistoryLoading &&
             activeHistoryQuery.isError &&
             !activeHistoryQuery.data && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-center text-sm text-red-700">
-              <p>មិនអាចផ្ទុកប្រវត្តិបានទេ</p>
-              <button
-                type="button"
-                onClick={() => activeHistoryQuery.refetch()}
-                className="mt-2 font-semibold underline"
-              >
-                ព្យាយាមម្តងទៀត
-              </button>
-            </div>
-          )}
+              <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-center text-sm text-red-700">
+                <p>មិនអាចផ្ទុកប្រវត្តិបានទេ</p>
+                <button
+                  type="button"
+                  onClick={() => activeHistoryQuery.refetch()}
+                  className="mt-2 font-semibold underline"
+                >
+                  ព្យាយាមម្តងទៀត
+                </button>
+              </div>
+            )}
 
           {!activeHistoryLoading &&
             (!activeHistoryQuery.isError || activeHistoryQuery.data) &&
@@ -182,68 +181,70 @@ export default function CustomerDetails() {
             (!activeHistoryQuery.isError || activeHistoryQuery.data) &&
             activeTab === "payment" &&
             customerPayments.length > 0 && (
-            <ul className="text-sm space-y-2">
-              {customerPayments.map((p) => (
-                <li
-                  key={p.id}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-gray-100 bg-gray-50 p-3"
-                >
-                  <div className="min-w-0">
-                    <p className="font-medium text-gray-500">
-                      {new Date(p.paymentDate)
-                        .toLocaleDateString("en-GB")
-                        .replace(/\//g, "-")}{" "}
-                      <span className="text-gray-500">#{p.id}</span>
-                    </p>
-                    {p.remark && (
-                      <p className="truncate text-xs text-gray-500">
-                        {p.remark}
+              <ul className="text-sm space-y-2">
+                {customerPayments.map((p) => (
+                  <li
+                    key={p.id}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-gray-100 bg-gray-50 p-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-medium text-gray-500">
+                        {new Date(p.paymentDate)
+                          .toLocaleDateString("en-GB")
+                          .replace(/\//g, "-")}{" "}
+                        <span className="text-gray-500">#{p.id}</span>
                       </p>
-                    )}
-                  </div>
-                  <span className="shrink-0 font-semibold text-gray-800">
-                    ${formatAmount(p.amount)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
+                      {p.remark && (
+                        <p className="truncate text-xs text-gray-500">
+                          {p.remark}
+                        </p>
+                      )}
+                    </div>
+                    <span className="shrink-0 font-semibold text-gray-800">
+                      ${formatAmount(p.amount)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
 
           {!activeHistoryLoading &&
             (!activeHistoryQuery.isError || activeHistoryQuery.data) &&
             activeTab === "sale" &&
             customerSales.length > 0 && (
-            <ul className="text-sm space-y-1">
-              {customerSales.map((s) => (
-                <li key={s.id}>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      navigate(`/sales/SaleDetails/${s.id}`, {
-                        state: { customer },
-                      })
-                    }
-                    className="flex w-full items-center justify-between gap-3 rounded px-1 py-1 text-left transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              <ul className="space-y-2 text-sm">
+                {customerSales.map((s) => (
+                  <li
+                    key={s.id}
+                    className="rounded-lg border border-gray-100 bg-gray-50 transition-colors hover:bg-gray-100/70"
                   >
-                    <span className="min-w-0 flex-1 break-words">
-                      {new Date(s.createdAt)
-                        .toLocaleDateString("en-GB")
-                        .replace(/\//g, ".")}{" "}
-                      #{s.id}
-                      {s.itemNames?.length > 0 && (
-                        <span className="ml-1 text-xs text-red-500">
-                          {s.itemNames.join(" | ")}
-                        </span>
-                      )}
-                    </span>
-                    <span className="shrink-0 font-medium">
-                      ${formatAmount(s.totalPrice)}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate(`/sales/SaleDetails/${s.id}`, {
+                          state: { customer },
+                        })
+                      }
+                      className="flex w-full items-center justify-between gap-3 rounded-lg p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    >
+                      <span className="min-w-0 flex-1 break-words">
+                        {new Date(s.createdAt)
+                          .toLocaleDateString("en-GB")
+                          .replace(/\//g, ".")}{" "}
+                        {s.itemNames?.length > 0 && (
+                          <span className="ml-1 text-xs font-bold text-gray-500">
+                            {s.itemNames.join(",")}
+                          </span>
+                        )}
+                      </span>
+                      <span className="shrink-0 font-medium">
+                        ${formatAmount(s.totalPrice)}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
 
           {!activeHistoryLoading && loadedHistoryCount > 0 && (
             <div className="space-y-3 pb-2 text-center">

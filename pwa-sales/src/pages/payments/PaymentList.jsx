@@ -1,19 +1,11 @@
-import React, { useEffect, useState, useMemo, useCallback } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { FiLoader, FiEdit, FiTrash2, FiPlus } from "react-icons/fi";
-import { useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import paymentApi from "../../api/paymentApi";
 import { format2Digit, formatDateAMPM } from "../../utils/formatAmount";
 import "./PaymentList.css";
-
-/* ===================== DATE UTILS ===================== */
-const toCambodiaDate = (dateStr) =>
-  new Date(
-    new Date(dateStr).toLocaleString("en-US", {
-      timeZone: "Asia/Phnom_Penh",
-    })
-  );
 
 /* ===================== COMPONENT ===================== */
 const PaymentList = () => {
@@ -21,9 +13,10 @@ const PaymentList = () => {
   const queryClient = useQueryClient();
 
   /* ===================== STATE ===================== */
-  const [payments, setPayments] = useState([]);
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [page, setPage] = useState(0);
+  const [deleting, setDeleting] = useState(false);
 
   /* Default = current year & month */
   const [filterYear, setFilterYear] = useState(now.getFullYear());
@@ -31,100 +24,75 @@ const PaymentList = () => {
 
   /* ===================== LOAD DATA ===================== */
   useEffect(() => {
-    const loadPayments = async () => {
-      try {
-        setLoading(true);
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+      setPage(0);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
 
-        const res = await paymentApi.getAllPaymentForReport();
+  const {
+    data: paymentPage,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["payment-report-page", filterYear, filterMonth, debouncedSearch, page],
+    queryFn: async () => {
+      const response = await paymentApi.getPaymentReportPage({
+        year: filterYear,
+        month: filterMonth,
+        search: debouncedSearch,
+        page,
+        size: 25,
+      });
+      return response.data;
+    },
+    placeholderData: keepPreviousData,
+  });
 
-        const normalized = (res.data || [])
-          .map((p) => ({
-            ...p,
-            tzDate: toCambodiaDate(p.paymentDate),
-          }))
-          .sort((a, b) => b.tzDate - a.tzDate);
-
-        setPayments(normalized);
-      } catch (err) {
-        console.error(err);
-        alert("❌ មិនអាចទាញយកការបង់ប្រាក់បានទេ!");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadPayments();
-  }, []);
-
-  /* ===================== FILTER ===================== */
-  const filteredPayments = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
-
-    return payments.filter((p) => {
-      const d = p.tzDate;
-
-      /* Year & Month (#) filter */
-      if (
-        d.getFullYear() !== filterYear ||
-        d.getMonth() + 1 !== filterMonth
-      ) {
-        return false;
-      }
-
-      /* Search filter */
-      if (!keyword) return true;
-
-      return (
-        p.customer?.name?.toLowerCase().includes(keyword) ||
-        p.remark?.toLowerCase().includes(keyword) ||
-        p.id?.toString().includes(keyword)
-      );
-    });
-  }, [payments, search, filterYear, filterMonth]);
-
-  /* ===================== TOTAL ===================== */
-  const totalAmount = useMemo(
-    () =>
-      filteredPayments.reduce(
-        (sum, p) => sum + Number(p.amount || 0),
-        0
-      ),
-    [filteredPayments]
-  );
+  const payments = paymentPage?.content ?? [];
+  const totalAmount = Number(paymentPage?.totalAmount ?? 0);
+  const totalPages = paymentPage?.totalPages ?? 0;
+  const totalElements = paymentPage?.totalElements ?? 0;
 
   /* ===================== ACTIONS ===================== */
-  const handleSearch = useCallback((e) => {
-    setSearch(e.target.value);
-  }, []);
-
-  const handleDelete = useCallback(async (id) => {
+  const handleDelete = async (id) => {
     if (!window.confirm("តើអ្នកពិតជាចង់លុបការបង់ប្រាក់នេះមែនទេ?")) return;
 
     try {
-      setLoading(true);
+      setDeleting(true);
       await paymentApi.removePayment(id);
       await queryClient.invalidateQueries({
         queryKey: ["customers"],
         refetchType: "none",
       });
-      setPayments((prev) => prev.filter((p) => p.id !== id));
+      await queryClient.invalidateQueries({ queryKey: ["customer"] });
+      await queryClient.invalidateQueries({ queryKey: ["customer-payments"] });
+      await queryClient.invalidateQueries({ queryKey: ["payment-report-page"] });
     } catch (err) {
       console.error(err);
       alert("❌ មិនអាចលុបការបង់ប្រាក់បានទេ!");
     } finally {
-      setLoading(false);
+      setDeleting(false);
     }
-  }, [queryClient]);
+  };
 
   /* ===================== UI ===================== */
   return (
     <div className="payment-list">
       {/* LOADING */}
-      {loading && (
+      {(isLoading || deleting) && (
         <div className="fixed inset-0 flex justify-center items-center bg-white bg-opacity-80 z-50">
           <FiLoader className="animate-spin mr-2 text-gray-600" size={24} />
           <span className="text-gray-700">កំពុងដំណើរការ...</span>
         </div>
+      )}
+      {isFetching && !isLoading && !deleting && (
+        <p role="status" className="text-right text-xs text-gray-500">
+          កំពុងធ្វើបច្ចុប្បន្នភាព...
+        </p>
       )}
 
       {/* FILTER BAR */}
@@ -134,14 +102,17 @@ const PaymentList = () => {
           type="text"
           placeholder="ស្វែងរកតាមឈ្មោះ, ចំណាំ ឬ លេខទូទាត់"
           value={search}
-          onChange={handleSearch}
+          onChange={(event) => setSearch(event.target.value)}
           className="search-bar"
         />
 
         {/* YEAR SELECT */}
         <select
           value={filterYear}
-          onChange={(e) => setFilterYear(Number(e.target.value))}
+          onChange={(e) => {
+            setFilterYear(Number(e.target.value));
+            setPage(0);
+          }}
           className="search-bar"
         >
           {Array.from({ length: 5 }, (_, i) => {
@@ -157,7 +128,10 @@ const PaymentList = () => {
         {/* MONTH SELECT (#) */}
         <select
           value={filterMonth}
-          onChange={(e) => setFilterMonth(Number(e.target.value))}
+          onChange={(e) => {
+            setFilterMonth(Number(e.target.value));
+            setPage(0);
+          }}
           className="search-bar"
         >
           {Array.from({ length: 12 }, (_, i) => (
@@ -171,17 +145,27 @@ const PaymentList = () => {
       {/* TOTAL */}
       <div className="monthly-total mt-2">
         <strong>ប្រាក់បានទទួលសរុប: ${totalAmount.toFixed(2)}</strong>
+        <span className="ml-2 text-xs text-gray-500">
+          ({totalElements} កំណត់ត្រា)
+        </span>
       </div>
 
       {/* LIST */}
-      {filteredPayments.length === 0 ? (
+      {isError && !paymentPage ? (
+        <div role="alert" className="empty-state">
+          <p>❌ មិនអាចទាញយកការបង់ប្រាក់បានទេ!</p>
+          <button type="button" onClick={() => refetch()}>
+            ព្យាយាមម្តងទៀត
+          </button>
+        </div>
+      ) : !isLoading && payments.length === 0 ? (
         <div className="empty-state">
           <div className="empty-icon">📭</div>
           <p>មិនមានការបង់ប្រាក់ទេ</p>
         </div>
       ) : (
         <div className="card-list mt-1">
-          {filteredPayments.map((p) => {
+          {payments.map((p) => {
             const isAutoPayment =
               p.remark?.startsWith("បង់ជាមួយការទិញ#");
 
@@ -245,6 +229,30 @@ const PaymentList = () => {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {totalPages > 1 && (
+        <div className="mt-4 flex items-center justify-center gap-4 pb-20">
+          <button
+            type="button"
+            onClick={() => setPage((current) => Math.max(0, current - 1))}
+            disabled={page === 0 || isFetching}
+            className="rounded border px-3 py-2 disabled:opacity-50"
+          >
+            មុន
+          </button>
+          <span className="text-sm text-gray-600">
+            {page + 1} / {totalPages}
+          </span>
+          <button
+            type="button"
+            onClick={() => setPage((current) => Math.min(totalPages - 1, current + 1))}
+            disabled={page >= totalPages - 1 || isFetching}
+            className="rounded border px-3 py-2 disabled:opacity-50"
+          >
+            បន្ទាប់
+          </button>
         </div>
       )}
 

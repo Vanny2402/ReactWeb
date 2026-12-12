@@ -2,7 +2,12 @@ import { useState, useMemo, useCallback } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { FiLoader } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useQuery,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import saleApi from "../../api/saleApi";
 import PageShell from "../../components/PageShell";
@@ -30,7 +35,7 @@ export default function SaleList() {
   } = useQuery({
     queryKey: ["sales", startDate, endDate, page],
     queryFn: async () => {
-      const res = await saleApi.getSalesByDate({
+      const res = await saleApi.getSalesListByDate({
         startDate,
         endDate,
         page,
@@ -39,7 +44,7 @@ export default function SaleList() {
 
       return res.data;
     },
-    keepPreviousData: true,
+    placeholderData: keepPreviousData,
   });
 
   /* ================= SUMMARY QUERY ================= */
@@ -73,7 +78,6 @@ export default function SaleList() {
     return sales.filter((s) => {
       return (
         String(s.id).includes(keyword) ||
-        s.customer?.name?.toLowerCase().includes(keyword) ||
         s.customerName?.toLowerCase().includes(keyword)
       );
     });
@@ -155,10 +159,13 @@ export default function SaleList() {
   /* ================= UI ================= */
   return (
     <PageShell>
-      {/* Loading Overlay */}
-      {isFetching && (
-        <div className="absolute inset-0 bg-white/70 z-40 flex justify-center pt-24">
-          <FiLoader className="animate-spin" size={22} />
+      {isFetching && !isLoading && (
+        <div
+          role="status"
+          className="flex items-center justify-end gap-1 px-4 pt-2 text-xs text-gray-500"
+        >
+          <FiLoader className="animate-spin" size={14} />
+          កំពុងធ្វើបច្ចុប្បន្នភាព...
         </div>
       )}
 
@@ -225,7 +232,7 @@ export default function SaleList() {
           >
             <div>
               <p className="font-semibold text-sm">
-                #{s.id} / {s.customer?.name}
+                #{s.id} / {s.customerName}
               </p>
 
               <p className="text-xs text-gray-400">
@@ -234,12 +241,10 @@ export default function SaleList() {
                   : "No Date"}
               </p>
 
-              {s.items?.length > 0 ? (
+              {s.itemNames?.length > 0 ? (
                 <ul className="text-xs text-gray-500 mt-1">
-                  {s.items.map((item, idx) => (
-                    <li key={idx}>
-                      • {item.product?.name || item.productName || "Unnamed Item"}
-                    </li>
+                  {s.itemNames.map((itemName, idx) => (
+                    <li key={`${s.id}-${idx}`}>• {itemName}</li>
                   ))}
                 </ul>
               ) : (
