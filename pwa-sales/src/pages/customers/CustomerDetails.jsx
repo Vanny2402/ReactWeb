@@ -189,11 +189,11 @@ export default function CustomerDetails() {
                   className="flex items-center justify-between gap-3 rounded-lg border border-gray-100 bg-gray-50 p-3"
                 >
                   <div className="min-w-0">
-                    <p className="font-medium text-gray-800">
+                    <p className="font-medium text-gray-500">
                       {new Date(p.paymentDate)
                         .toLocaleDateString("en-GB")
                         .replace(/\//g, "-")}{" "}
-                      <span className="text-red-500">#{p.id}</span>
+                      <span className="text-gray-500">#{p.id}</span>
                     </p>
                     {p.remark && (
                       <p className="truncate text-xs text-gray-500">
@@ -263,7 +263,7 @@ export default function CustomerDetails() {
                 </button>
               )}
               {activeHistoryQuery.isFetchNextPageError && (
-                <p className="text-sm text-red-600">
+                <p className="text-sm text-gray-600">
                   មិនអាចផ្ទុកទំព័របន្ទាប់បានទេ
                 </p>
               )}
