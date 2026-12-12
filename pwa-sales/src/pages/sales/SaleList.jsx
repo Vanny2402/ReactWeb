@@ -11,6 +11,7 @@ import {
 
 import saleApi from "../../api/saleApi";
 import PageShell from "../../components/PageShell";
+import TransactionDraftCard from "../../components/TransactionDraftCard";
 
 export default function SaleList() {
   /* ================= CONSTANTS ================= */
@@ -163,6 +164,12 @@ export default function SaleList() {
   /* ================= UI ================= */
   return (
     <PageShell>
+      <TransactionDraftCard
+        storageKey="myinvoice.sale-draft"
+        title="សេចក្តីព្រាងការលក់"
+        to="/sales/ProductSale"
+      />
+
       {isFetching && !isLoading && (
         <div
           role="status"

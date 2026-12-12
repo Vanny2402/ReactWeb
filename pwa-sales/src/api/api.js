@@ -3,6 +3,7 @@ import axios from "axios";
 const baseURL =
   import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") ||
   (import.meta.env.DEV ? "/api" : "https://myinvoice-hskf.onrender.com/api");
+  // (import.meta.env.DEV ? "/api" : "https://myinvoice-hskf.onrender.com/api");
 
 const api = axios.create({
   baseURL,

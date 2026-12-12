@@ -4,23 +4,47 @@ import { useNavigate, useLocation } from "react-router-dom";
 import NumericKeypadInput from "../../components/NumericKeypadInput";
 import { createPurchase } from "../../api/purchaseApi.js";
 import { getAllProducts } from "../../api/productApi.js";
+import {
+  clearTransactionDraft,
+  readTransactionDraft,
+  writeTransactionDraft,
+} from "../../utils/transactionDraft";
 import moment from "moment-timezone";
 
+const PURCHASE_DRAFT_KEY = "myinvoice.purchase-draft";
+
 export default function PurchaseAdd() {
-  const [products, setProducts] = useState([]);
-  const [cartItems, setCartItems] = useState([]);
-  const [saving, setSaving] = useState(false);
-
-  // ✅ Search states
-  const [searchTerm, setSearchTerm] = useState("");
-  const [showDropdown, setShowDropdown] = useState(false);
-
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
-  const initialProductSet = useRef(false);
 
-  const [form, setForm] = useState({
+  const [draftLoad] = useState(() => {
+    try {
+      return { draft: readTransactionDraft(PURCHASE_DRAFT_KEY), error: "" };
+    } catch (error) {
+      console.error("Could not load purchase draft", error);
+      return { draft: null, error: "មិនអាចផ្ទុកសេចក្តីព្រាងការទិញបានទេ" };
+    }
+  });
+  const [products, setProducts] = useState([]);
+  const [cartItems, setCartItems] = useState(() => draftLoad.draft?.cartItems ?? []);
+  const [saving, setSaving] = useState(false);
+  const [draftEnabled, setDraftEnabled] = useState(Boolean(draftLoad.draft));
+  const [draftMessage, setDraftMessage] = useState(
+    draftLoad.draft ? "បានស្ដារសេចក្តីព្រាងដែលបានរក្សាទុក" : ""
+  );
+  const [draftError, setDraftError] = useState(draftLoad.error);
+  const productNotice = location.state?.createdProductId
+    ? "ផលិតផលថ្មីត្រូវបានបង្កើត។ អ្នកអាចជ្រើសរើសវាពីបញ្ជីផលិតផលបាន។"
+    : "";
+
+  // ✅ Search states
+  const [searchTerm, setSearchTerm] = useState(() => draftLoad.draft?.searchTerm ?? "");
+  const [showDropdown, setShowDropdown] = useState(false);
+
+  const initialProductSet = useRef(Boolean(draftLoad.draft));
+
+  const [form, setForm] = useState(() => ({
     supplier: "",
     productId: "",
     quantity: "",
@@ -28,7 +52,63 @@ export default function PurchaseAdd() {
     remark: "",
     purchaseDate: moment().tz("Asia/Phnom_Penh").format("YYYY-MM-DD"),
     purchaseTime: moment().tz("Asia/Phnom_Penh").format("HH:mm"),
-  });
+    ...draftLoad.draft?.form,
+  }));
+
+  const saveDraft = () => {
+    try {
+      writeTransactionDraft(PURCHASE_DRAFT_KEY, { form, cartItems, searchTerm });
+      setDraftEnabled(true);
+      setDraftError("");
+      setDraftMessage("សេចក្តីព្រាងត្រូវបានរក្សាទុកនៅលើឧបករណ៍នេះ");
+      return true;
+    } catch (error) {
+      console.error("Could not save purchase draft", error);
+      setDraftError("មិនអាចរក្សាទុកសេចក្តីព្រាងការទិញបានទេ");
+      return false;
+    }
+  };
+
+  useEffect(() => {
+    if (!draftEnabled) return undefined;
+
+    const timer = setTimeout(() => {
+      try {
+        writeTransactionDraft(PURCHASE_DRAFT_KEY, { form, cartItems, searchTerm });
+        setDraftError("");
+      } catch (error) {
+        console.error("Could not autosave purchase draft", error);
+        setDraftError("មិនអាចរក្សាទុកសេចក្តីព្រាងការទិញបានទេ");
+      }
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [draftEnabled, form, cartItems, searchTerm]);
+
+  const discardDraft = () => {
+    if (!window.confirm("តើអ្នកចង់លុបសេចក្តីព្រាងការទិញនេះមែនទេ?")) return;
+
+    try {
+      clearTransactionDraft(PURCHASE_DRAFT_KEY);
+      setDraftEnabled(false);
+      setCartItems([]);
+      setSearchTerm("");
+      setForm({
+        supplier: "",
+        productId: "",
+        quantity: "",
+        price: "",
+        remark: "",
+        purchaseDate: moment().tz("Asia/Phnom_Penh").format("YYYY-MM-DD"),
+        purchaseTime: moment().tz("Asia/Phnom_Penh").format("HH:mm"),
+      });
+      setDraftMessage("សេចក្តីព្រាងត្រូវបានលុប");
+      setDraftError("");
+    } catch (error) {
+      console.error("Could not discard purchase draft", error);
+      setDraftError("មិនអាចលុបសេចក្តីព្រាងការទិញបានទេ");
+    }
+  };
 
   // ================= LOAD PRODUCTS =================
   useEffect(() => {
@@ -162,6 +242,11 @@ export default function PurchaseAdd() {
     setCartItems(prev => prev.filter((_, i) => i !== index));
   };
 
+  const handleCreateProduct = () => {
+    if (!saveDraft()) return;
+    navigate("/products/add", { state: { returnToPurchase: true } });
+  };
+
   // ================= BUILD PAYLOAD =================
   const buildPurchasePayload = () => {
     const totalPrice = cartItems.reduce(
@@ -200,6 +285,13 @@ export default function PurchaseAdd() {
     setSaving(true);
     try {
       await createPurchase(buildPurchasePayload());
+      try {
+        clearTransactionDraft(PURCHASE_DRAFT_KEY);
+      } catch (draftClearError) {
+        console.error("Purchase saved, but draft could not be cleared", draftClearError);
+        window.alert("ការទិញបានរក្សាទុក ប៉ុន្តែមិនអាចលុបសេចក្តីព្រាងបានទេ");
+      }
+      setDraftEnabled(false);
       await queryClient.invalidateQueries({ queryKey: ["products"] });
       queryClient.invalidateQueries({
         queryKey: ["product-sales-history"],
@@ -227,6 +319,21 @@ export default function PurchaseAdd() {
   // ================= UI =================
   return (
     <div className="p-6 max-w-3xl mx-auto space-y-4">
+      {draftMessage && (
+        <p role="status" className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">
+          {draftMessage}
+        </p>
+      )}
+      {draftError && (
+        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          {draftError}
+        </p>
+      )}
+      {productNotice && (
+        <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-800">
+          {productNotice}
+        </p>
+      )}
 
       {/* Supplier */}
       <input
@@ -304,6 +411,13 @@ export default function PurchaseAdd() {
           </ul>
         )}
       </div>
+      <button
+        type="button"
+        onClick={handleCreateProduct}
+        className="text-sm font-semibold text-indigo-700 underline"
+      >
+        + បង្កើតផលិតផលថ្មី
+      </button>
 
       {/* Quantity & Price */}
       <div className="flex gap-4">
@@ -397,6 +511,22 @@ export default function PurchaseAdd() {
 
       {/* Save / Back */}
       <div className="flex justify-end gap-3 mt-4">
+        {draftEnabled && (
+          <button
+            type="button"
+            onClick={discardDraft}
+            className="bg-red-100 text-red-700 px-4 py-2 rounded"
+          >
+            លុបសេចក្តីព្រាង
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={saveDraft}
+          className="bg-blue-100 text-blue-800 px-4 py-2 rounded"
+        >
+          រក្សាទុកសេចក្តីព្រាង
+        </button>
         <button
           onClick={() => navigate(-1)}
           className="bg-gray-300 text-gray-800 px-4 py-2 rounded"

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { FiLoader } from "react-icons/fi";
 import purchaseApi from "../../api/purchaseApi";
+import TransactionDraftCard from "../../components/TransactionDraftCard";
 
 // =======================
 // Khmer Months
@@ -126,6 +127,11 @@ export default function PurchaseList() {
 
   return (
     <div className="p-4 max-w-6xl mx-auto">
+      <TransactionDraftCard
+        storageKey="myinvoice.purchase-draft"
+        title="សេចក្តីព្រាងការទិញ"
+        to="/purchases/add"
+      />
 
       <table className="table-auto border w-full">
         <thead>

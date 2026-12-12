@@ -8,10 +8,16 @@ import { getAllProducts } from "../../api/productApi";
 import { getAllCustomers } from "../../api/customerApi";
 import { format2Digit, formatUsdKhrLine } from "../../utils/formatAmount";
 import { applyCustomerDebtChange } from "../../utils/customerCache";
+import {
+  clearTransactionDraft,
+  readTransactionDraft,
+  writeTransactionDraft,
+} from "../../utils/transactionDraft";
 export const USD_TO_KHR_RATE = 4000;
 
 /** When this customer is selected, payment amount tracks invoice (cart) total. */
 const AUTO_FILL_PAYMENT_CUSTOMER_ID = 39;
+const SALE_DRAFT_KEY = "myinvoice.sale-draft";
 
 export default function ProductSale() {
   const navigate = useNavigate();
@@ -25,17 +31,91 @@ export default function ProductSale() {
   const customerFromNav = location.state?.customer;
 
   /* ================= STATE ================= */
-  const [cartItems, setCartItems] = useState([]);
-  const [customerLocked, setCustomerLocked] = useState(false);
+  const [draftLoad] = useState(() => {
+    try {
+      return { draft: readTransactionDraft(SALE_DRAFT_KEY), error: "" };
+    } catch (error) {
+      console.error("Could not load sale draft", error);
+      return { draft: null, error: "មិនអាចផ្ទុកសេចក្តីព្រាងការលក់បានទេ" };
+    }
+  });
+  const [cartItems, setCartItems] = useState(() => draftLoad.draft?.cartItems ?? []);
+  const [customerLocked, setCustomerLocked] = useState(
+    () => Boolean(draftLoad.draft?.cartItems?.length)
+  );
+  const [draftEnabled, setDraftEnabled] = useState(Boolean(draftLoad.draft));
+  const [draftMessage, setDraftMessage] = useState(
+    draftLoad.draft ? "បានស្ដារសេចក្តីព្រាងដែលបានរក្សាទុក" : ""
+  );
+  const [draftError, setDraftError] = useState(draftLoad.error);
+  const [skipProductAutofill, setSkipProductAutofill] = useState(
+    Boolean(draftLoad.draft)
+  );
 
-  const [form, setForm] = useState({
+  const [form, setForm] = useState(() => ({
     productId: defaultProductId,
     customerId: defaultCustomerId,
     qty: "",
     price: "",
     paidAmount: "",
     remark: "",
-  });
+    ...draftLoad.draft?.form,
+  }));
+
+  const saveDraft = () => {
+    try {
+      writeTransactionDraft(SALE_DRAFT_KEY, { form, cartItems });
+      setDraftEnabled(true);
+      setDraftError("");
+      setDraftMessage("សេចក្តីព្រាងត្រូវបានរក្សាទុកនៅលើឧបករណ៍នេះ");
+      return true;
+    } catch (error) {
+      console.error("Could not save sale draft", error);
+      setDraftError("មិនអាចរក្សាទុកសេចក្តីព្រាងការលក់បានទេ");
+      return false;
+    }
+  };
+
+  useEffect(() => {
+    if (!draftEnabled) return undefined;
+
+    const timer = setTimeout(() => {
+      try {
+        writeTransactionDraft(SALE_DRAFT_KEY, { form, cartItems });
+        setDraftError("");
+      } catch (error) {
+        console.error("Could not autosave sale draft", error);
+        setDraftError("មិនអាចរក្សាទុកសេចក្តីព្រាងការលក់បានទេ");
+      }
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [draftEnabled, form, cartItems]);
+
+  const discardDraft = () => {
+    if (!window.confirm("តើអ្នកចង់លុបសេចក្តីព្រាងការលក់នេះមែនទេ?")) return;
+
+    try {
+      clearTransactionDraft(SALE_DRAFT_KEY);
+      setDraftEnabled(false);
+      setCartItems([]);
+      setCustomerLocked(false);
+      setForm({
+        productId: defaultProductId,
+        customerId: defaultCustomerId,
+        qty: "",
+        price: "",
+        paidAmount: "",
+        remark: "",
+      });
+      setSkipProductAutofill(false);
+      setDraftMessage("សេចក្តីព្រាងត្រូវបានលុប");
+      setDraftError("");
+    } catch (error) {
+      console.error("Could not discard sale draft", error);
+      setDraftError("មិនអាចលុបសេចក្តីព្រាងការលក់បានទេ");
+    }
+  };
 
   /* ================= QUERIES ================= */
   const { data: products = [], isLoading: loadingProducts } = useQuery({
@@ -55,6 +135,7 @@ export default function ProductSale() {
 
   /* ================= AUTO-FILL PRODUCT ================= */
   useEffect(() => {
+    if (skipProductAutofill) return;
     if (!defaultProductId || products.length === 0) return;
 
     const product = products.find(p => p.id === Number(defaultProductId));
@@ -67,7 +148,7 @@ export default function ProductSale() {
         }));
       });
     }
-  }, [defaultProductId, form.price, products]);
+  }, [defaultProductId, form.price, products, skipProductAutofill]);
 
   /* ================= SELECTED CUSTOMER ================= */
   const selectedCustomer =
@@ -165,6 +246,13 @@ export default function ProductSale() {
   const saveMutation = useMutation({
     mutationFn: saleApi.createSale,
     onSuccess: (response) => {
+      try {
+        clearTransactionDraft(SALE_DRAFT_KEY);
+      } catch (error) {
+        console.error("Sale saved, but draft could not be cleared", error);
+        window.alert("ការលក់បានរក្សាទុក ប៉ុន្តែមិនអាចលុបសេចក្តីព្រាងបានទេ");
+      }
+      setDraftEnabled(false);
       const customerId = Number(form.customerId);
       const debtChange = Number(response.data?.debt ?? total - paid);
 
@@ -212,6 +300,16 @@ export default function ProductSale() {
   /* ================= UI ================= */
   return (
     <div className="p-4 max-w-lg mx-auto space-y-4">
+      {draftMessage && (
+        <p role="status" className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">
+          {draftMessage}
+        </p>
+      )}
+      {draftError && (
+        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          {draftError}
+        </p>
+      )}
 
       <SearchCustomer
         label={<>អតិថិជន <span aria-hidden="true" className="text-xs text-red-600">*</span></>}
@@ -258,6 +356,24 @@ export default function ProductSale() {
       <InputRow label="ទឹកប្រាក់បង់ $" name="paidAmount" value={form.paidAmount} onChange={handleChange} type="number" step="0.01" inputMode="decimal" lang="en" />
       <InputRow label="ចំណាំ" name="remark" value={form.remark} onChange={handleChange} />
 
+      <div className="flex gap-2">
+        {draftEnabled && (
+          <button
+            type="button"
+            onClick={discardDraft}
+            className="flex-1 bg-red-100 text-red-700 py-2 rounded"
+          >
+            លុបសេចក្តីព្រាង
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={saveDraft}
+          className="flex-1 bg-blue-100 text-blue-800 py-2 rounded"
+        >
+          រក្សាទុកសេចក្តីព្រាង
+        </button>
+      </div>
       <button
         onClick={handleSave}
         disabled={saveMutation.isPending}

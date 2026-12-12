@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { createProduct } from "../../api/productApi";
 
@@ -12,6 +12,7 @@ function parsePrice(value) {
 
 export default function ProductAdd() {
   const nav = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
 
   const [name, setName] = useState("");
@@ -38,7 +39,7 @@ export default function ProductAdd() {
 
     setLoading(true);
     try {
-      await createProduct({
+      const createdProduct = await createProduct({
         name,
         productColor,
         productType,
@@ -48,7 +49,14 @@ export default function ProductAdd() {
       });
 
       await queryClient.invalidateQueries({ queryKey: ["products"] });
-      nav("/products");
+      if (location.state?.returnToPurchase) {
+        nav("/purchases/add", {
+          replace: true,
+          state: { createdProductId: createdProduct?.id },
+        });
+      } else {
+        nav("/products");
+      }
     } catch (err) {
       console.error(err);
       alert("មិនអាចបញ្ចូលទំនិញបានទេ!");

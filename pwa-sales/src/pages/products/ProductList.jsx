@@ -93,7 +93,7 @@ export default function ProductList() {
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap gap-6 text-sm font-semibold text-gray-700">
             <span>
-              តម្លៃទិញចូលស្តុកនៅសល់ (FIFO):{" "}
+              តម្លៃទិញ:{" "}
               <span className="text-green-600">
                 {inventorySummary
                   ? currencyFormatter.format(Number(inventorySummary.totalPurchaseValue))
@@ -101,7 +101,7 @@ export default function ProductList() {
               </span>
             </span>
             <span>
-              តម្លៃលក់ប៉ាន់ស្មានស្តុកបច្ចុប្បន្ន:{" "}
+              ការលក់:{" "}
               <span className="text-red-600">
                 {inventorySummary
                   ? currencyFormatter.format(Number(inventorySummary.totalSalesValue))
@@ -109,12 +109,6 @@ export default function ProductList() {
               </span>
             </span>
           </div>
-          {Number(inventorySummary?.productsWithUnpricedStock ?? 0) > 0 && (
-            <p className="text-xs font-normal text-amber-700">
-              ស្តុកនៅសល់របស់ផលិតផល {inventorySummary.productsWithUnpricedStock} មុខ
-              មិនមានប្រវត្តិទិញចូល ដូច្នេះមិនបានរាប់ក្នុងតម្លៃទិញចូលទេ។
-            </p>
-          )}
         </div>
       </div>
 
