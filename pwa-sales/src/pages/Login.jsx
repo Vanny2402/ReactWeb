@@ -11,26 +11,52 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [debugInfo, setDebugInfo] = useState(null);
+  const debugEnabled =
+    new URLSearchParams(window.location.search).get("debugLogin") === "1";
 
   const handleLogin = async (event) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const submittedUsername = String(formData.get("username") ?? "").trim();
     const submittedPassword = String(formData.get("password") ?? "");
+    if (debugEnabled) {
+      setDebugInfo({
+        username: submittedUsername,
+        usernameType: typeof submittedUsername,
+        password: "[redacted]",
+        passwordType: typeof submittedPassword,
+        passwordLength: submittedPassword.length,
+        apiBaseURL: api.defaults.baseURL,
+        responseStatus: "pending",
+      });
+    }
     setError("");
     setIsSubmitting(true);
 
     try {
       await refreshCsrfToken();
-      await api.post("/auth/login", {
+      const response = await api.post("/auth/login", {
         username: submittedUsername,
         password: submittedPassword,
       });
+      if (debugEnabled) {
+        setDebugInfo((current) => ({
+          ...current,
+          responseStatus: response.status,
+        }));
+      }
       await refreshCsrfToken();
       await queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
       setError("");
       navigate("customers", { replace: true });
     } catch (loginError) {
+      if (debugEnabled) {
+        setDebugInfo((current) => ({
+          ...current,
+          responseStatus: loginError.response?.status ?? "network error",
+        }));
+      }
       if (loginError.response?.status === 401) {
         setError("ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ!");
       } else {
@@ -89,6 +115,12 @@ export default function Login() {
             {isSubmitting ? "កំពុងចូល..." : "ចូលប្រើ"}
           </button>
         </form>
+
+        {debugEnabled && debugInfo && (
+          <pre className="mt-4 overflow-x-auto rounded bg-gray-100 p-3 text-xs">
+            {JSON.stringify(debugInfo, null, 2)}
+          </pre>
+        )}
       </div>
     </div>
   );
