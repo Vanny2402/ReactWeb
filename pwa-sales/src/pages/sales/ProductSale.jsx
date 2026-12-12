@@ -163,15 +163,54 @@ export default function ProductSale() {
   /* ================= SAVE ================= */
   const saveMutation = useMutation({
     mutationFn: saleApi.createSale,
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["products"] });
-      await queryClient.invalidateQueries({
+    onSuccess: (response) => {
+      const customerId = Number(form.customerId);
+      const customerKey = String(customerId);
+      const debtChange = Number(response.data?.debt ?? total - paid);
+
+      queryClient.setQueryData(["customer", customerKey], (customer) =>
+        customer
+          ? {
+              ...customer,
+              totalDebt: Number(customer.totalDebt || 0) + debtChange,
+            }
+          : customer
+      );
+      queryClient.setQueryData(["customers"], (customerList) =>
+        Array.isArray(customerList)
+          ? customerList.map((customer) =>
+              customer.id === customerId
+                ? {
+                    ...customer,
+                    totalDebt: Number(customer.totalDebt || 0) + debtChange,
+                  }
+                : customer
+            )
+          : customerList
+      );
+
+      queryClient.invalidateQueries({
+        queryKey: ["products"],
+        refetchType: "none",
+      });
+      queryClient.invalidateQueries({
         queryKey: ["customers"],
         refetchType: "none",
       });
-      await queryClient.invalidateQueries({
-        queryKey: ["sales", "current-month"],
+      queryClient.invalidateQueries({
+        queryKey: ["customer", customerKey],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["customer-payments", customerKey],
+        refetchType: "none",
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["customer-sales", customerKey],
+        refetchType: "none",
+      });
+      queryClient.invalidateQueries({ queryKey: ["payment-report-page"] });
+      queryClient.invalidateQueries({ queryKey: ["sales"] });
+      queryClient.invalidateQueries({ queryKey: ["sales-summary"] });
       navigate("/sales/list", { replace: true });
     },
     onError: () => alert("បរាជ័យ"),
