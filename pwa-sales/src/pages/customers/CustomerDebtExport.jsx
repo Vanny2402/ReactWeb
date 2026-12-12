@@ -7,6 +7,39 @@ import { createCustomerDebtWorkbook } from "../../utils/customerDebtWorkbook";
 
 const columns = ["រោងចក្រ", "ឈ្មោះ", "សរុប(USD)", "សរុប (KHR)", "ចំណាំ"];
 
+const khmerMonths = [
+  "មករា",
+  "កុម្ភៈ",
+  "មីនា",
+  "មេសា",
+  "ឧសភា",
+  "មិថុនា",
+  "កក្កដា",
+  "សីហា",
+  "កញ្ញា",
+  "តុលា",
+  "វិច្ឆិកា",
+  "ធ្នូ",
+];
+
+function getPrintExportBaseName(date = new Date()) {
+  const monthName = khmerMonths[date.getMonth()];
+  const year = date.getFullYear();
+  return `បោះពុម្ព ${monthName} ${year}`;
+}
+
+function getMobileShareContext() {
+  const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+  const isWebView =
+    typeof window !== "undefined" &&
+    (/\bwv\b|WebView/i.test(ua) ||
+      (/iPhone|iPad|iPod/i.test(ua) && !/Safari/i.test(ua)) ||
+      window.ReactNativeWebView !== undefined);
+
+  return { isMobile, isWebView };
+}
+
 function normalized(value) {
   return String(value || "").trim();
 }
@@ -27,7 +60,7 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
-function buildPrintableReport(companyGroups) {
+function buildPrintableReport(companyGroups, reportTitle = getPrintExportBaseName()) {
   const sections = companyGroups.map(({ name, customers }, index) => {
     const rows = customers.map((customer) => {
       const debt = Number(customer.totalDebt);
@@ -62,7 +95,7 @@ function buildPrintableReport(companyGroups) {
     <html>
       <head>
         <meta charset="utf-8">
-        <title>បោះពុម្ព</title>
+        <title>${escapeHtml(reportTitle)}</title>
         <style>
           @font-face {
             font-family: "Noto Sans Khmer";
@@ -219,33 +252,58 @@ export default function CustomerDebtExport() {
   const exportCustomers = companyGroups.flatMap((group) => group.customers);
 
   const exportExcel = () => {
+    const baseName = getPrintExportBaseName();
     const workbook = createCustomerDebtWorkbook(exportCustomers);
     downloadFile(
       workbook,
-      "customers-with-outstanding-debt.xlsx",
+      `${baseName}.xlsx`,
       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     );
   };
 
   const exportPdf = () => {
     setPdfExportError("");
+    const reportTitle = getPrintExportBaseName();
+    const { isMobile, isWebView } = getMobileShareContext();
+    const previousTitle = document.title;
+
+    const restoreTitle = () => {
+      document.title = previousTitle;
+    };
+
     let printWindow;
     try {
+      document.title = reportTitle;
       printWindow = window.open("", "_blank");
       if (!printWindow) {
         throw new Error("The browser blocked the print window");
       }
       printWindow.document.open();
-      printWindow.document.write(buildPrintableReport(companyGroups));
+      printWindow.document.write(buildPrintableReport(companyGroups, reportTitle));
+      printWindow.document.title = reportTitle;
       printWindow.document.close();
-      printWindow.addEventListener("afterprint", () => printWindow.close(), { once: true });
+
+      printWindow.addEventListener(
+        "afterprint",
+        () => {
+          restoreTitle();
+          printWindow.close();
+        },
+        { once: true }
+      );
 
       const printWhenReady = () => {
         printWindow.document.fonts.ready.then(() => {
-          if (printWindow.closed) return;
+          if (printWindow.closed) {
+            restoreTitle();
+            return;
+          }
+          printWindow.document.title = reportTitle;
           printWindow.focus();
           printWindow.print();
+          window.setTimeout(restoreTitle, 1500);
         }).catch((error) => {
+          restoreTitle();
           console.error("Could not load Khmer font for customer debt PDF", error);
           printWindow.close();
           setPdfExportError("Could not load the Khmer font. Please try again.");
@@ -258,9 +316,14 @@ export default function CustomerDebtExport() {
         printWindow.addEventListener("load", printWhenReady, { once: true });
       }
     } catch (error) {
+      restoreTitle();
       printWindow?.close();
       console.error("Could not open customer debt print view", error);
-      setPdfExportError("Could not open the print view. Allow pop-ups and try again.");
+      setPdfExportError(
+        isMobile || isWebView
+          ? "Mobile browser/app blocked the print sheet. Allow pop-ups, open in Chrome/Safari, or use Excel export."
+          : "Could not open the print view. Allow pop-ups and try again."
+      );
     }
   };
 
