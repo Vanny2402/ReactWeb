@@ -90,23 +90,31 @@ export default function ProductList() {
         />
 
         {/* Inventory totals stay global while the product rows are paged. */}
-        <div className="flex gap-6 text-sm font-semibold text-gray-700">
-          <span>
-            តម្លៃទិញចូលពិតសរុប:{" "}
-            <span className="text-green-600">
-              {inventorySummary
-                ? currencyFormatter.format(Number(inventorySummary.totalPurchaseValue))
-                : summaryError ? "មិនអាចផ្ទុកបាន" : "កំពុងផ្ទុក..."}
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap gap-6 text-sm font-semibold text-gray-700">
+            <span>
+              តម្លៃទិញចូលស្តុកនៅសល់ (FIFO):{" "}
+              <span className="text-green-600">
+                {inventorySummary
+                  ? currencyFormatter.format(Number(inventorySummary.totalPurchaseValue))
+                  : summaryError ? "មិនអាចផ្ទុកបាន" : "កំពុងផ្ទុក..."}
+              </span>
             </span>
-          </span>
-          <span>
-            តម្លៃលក់ប៉ាន់ស្មានស្តុកបច្ចុប្បន្ន:{" "}
-            <span className="text-red-600">
-              {inventorySummary
-                ? currencyFormatter.format(Number(inventorySummary.totalSalesValue))
-                : summaryError ? "មិនអាចផ្ទុកបាន" : "កំពុងផ្ទុក..."}
+            <span>
+              តម្លៃលក់ប៉ាន់ស្មានស្តុកបច្ចុប្បន្ន:{" "}
+              <span className="text-red-600">
+                {inventorySummary
+                  ? currencyFormatter.format(Number(inventorySummary.totalSalesValue))
+                  : summaryError ? "មិនអាចផ្ទុកបាន" : "កំពុងផ្ទុក..."}
+              </span>
             </span>
-          </span>
+          </div>
+          {Number(inventorySummary?.productsWithUnpricedStock ?? 0) > 0 && (
+            <p className="text-xs font-normal text-amber-700">
+              ស្តុកនៅសល់របស់ផលិតផល {inventorySummary.productsWithUnpricedStock} មុខ
+              មិនមានប្រវត្តិទិញចូល ដូច្នេះមិនបានរាប់ក្នុងតម្លៃទិញចូលទេ។
+            </p>
+          )}
         </div>
       </div>
 
