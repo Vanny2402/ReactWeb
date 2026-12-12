@@ -69,7 +69,7 @@ function buildPrintableReport(companyGroups) {
             src: url("${notoSansKhmerFontUrl}") format("truetype");
             font-weight: 400;
           }
-          @page { size: A4 portrait; margin: 8mm; }
+          @page { size: A4 portrait; margin: 0; }
           * { box-sizing: border-box; }
           body {
             margin: 0;
@@ -83,6 +83,7 @@ function buildPrintableReport(companyGroups) {
             break-before: page;
             page-break-before: always;
           }
+          .company-page { padding: 8mm; }
           h1 {
             margin: 0 0 2mm;
             font-size: 12pt;
