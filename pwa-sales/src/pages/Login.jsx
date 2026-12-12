@@ -14,12 +14,18 @@ export default function Login() {
 
   const handleLogin = async (event) => {
     event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const submittedUsername = String(formData.get("username") ?? "").trim();
+    const submittedPassword = String(formData.get("password") ?? "");
     setError("");
     setIsSubmitting(true);
 
     try {
       await refreshCsrfToken();
-      await api.post("/auth/login", { username, password });
+      await api.post("/auth/login", {
+        username: submittedUsername,
+        password: submittedPassword,
+      });
       await refreshCsrfToken();
       await queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
       setError("");
@@ -45,18 +51,30 @@ export default function Login() {
 
         <form onSubmit={handleLogin} className="space-y-5">
           <input
+            name="username"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             placeholder="Username"
+            autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            lang="en"
             className="w-full px-4 py-2 border rounded-lg"
             required
           />
 
           <input
+            name="password"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Password"
+            autoComplete="current-password"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            lang="en"
             className="w-full px-4 py-2 border rounded-lg"
             required
           />
