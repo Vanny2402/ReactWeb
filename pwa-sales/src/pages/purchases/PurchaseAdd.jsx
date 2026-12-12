@@ -30,13 +30,7 @@ export default function PurchaseAdd() {
   const [cartItems, setCartItems] = useState(() => draftLoad.draft?.cartItems ?? []);
   const [saving, setSaving] = useState(false);
   const [draftEnabled, setDraftEnabled] = useState(Boolean(draftLoad.draft));
-  const [draftMessage, setDraftMessage] = useState(
-    draftLoad.draft ? "បានស្ដារសេចក្តីព្រាងដែលបានរក្សាទុក" : ""
-  );
   const [draftError, setDraftError] = useState(draftLoad.error);
-  const productNotice = location.state?.createdProductId
-    ? "ផលិតផលថ្មីត្រូវបានបង្កើត។ អ្នកអាចជ្រើសរើសវាពីបញ្ជីផលិតផលបាន។"
-    : "";
 
   // ✅ Search states
   const [searchTerm, setSearchTerm] = useState(() => draftLoad.draft?.searchTerm ?? "");
@@ -60,7 +54,6 @@ export default function PurchaseAdd() {
       writeTransactionDraft(PURCHASE_DRAFT_KEY, { form, cartItems, searchTerm });
       setDraftEnabled(true);
       setDraftError("");
-      setDraftMessage("សេចក្តីព្រាងត្រូវបានរក្សាទុកនៅលើឧបករណ៍នេះ");
       return true;
     } catch (error) {
       console.error("Could not save purchase draft", error);
@@ -102,7 +95,6 @@ export default function PurchaseAdd() {
         purchaseDate: moment().tz("Asia/Phnom_Penh").format("YYYY-MM-DD"),
         purchaseTime: moment().tz("Asia/Phnom_Penh").format("HH:mm"),
       });
-      setDraftMessage("សេចក្តីព្រាងត្រូវបានលុប");
       setDraftError("");
     } catch (error) {
       console.error("Could not discard purchase draft", error);
@@ -318,24 +310,21 @@ export default function PurchaseAdd() {
 
   // ================= UI =================
   return (
-    <div className="mx-auto max-w-3xl space-y-4 px-3 py-4 sm:p-6">
-      {draftMessage && (
-        <p role="status" className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">
-          {draftMessage}
-        </p>
-      )}
+    <div className="p-6 max-w-3xl mx-auto space-y-4">
       {draftError && (
         <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
           {draftError}
         </p>
       )}
-      {productNotice && (
-        <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-800">
-          {productNotice}
-        </p>
-      )}
 
       {/* Supplier */}
+<button
+  type="button"
+  onClick={handleCreateProduct}
+  className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100 active:scale-95"
+>
+  <span>បង្កើតផលិតផលថ្មី</span>
+</button>
       <input
         type="text"
         lang="km"
@@ -344,18 +333,18 @@ export default function PurchaseAdd() {
         value={form.supplier}
         onChange={handleChange}
         placeholder="អ្នកផ្គត់ផ្គង់"
-        className="min-h-11 w-full rounded border px-3 py-2"
+        className="w-full border rounded pl-2 py-2"
       />
 
       {/* Date & Time */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="flex gap-4">
         <input
           type="date"
           lang="en"
           name="purchaseDate"
           value={form.purchaseDate}
           onChange={handleChange}
-          className="min-h-11 w-full min-w-0 rounded border px-3 py-2"
+          className="flex-1 border rounded py-3 pl-2 pr-2"
         />
         <input
           type="time"
@@ -363,7 +352,7 @@ export default function PurchaseAdd() {
           name="purchaseTime"
           value={form.purchaseTime}
           onChange={handleChange}
-          className="min-h-11 w-full min-w-0 rounded border px-3 py-2"
+          className="flex-1 border rounded pl-2"
         />
       </div>
 
@@ -380,7 +369,7 @@ export default function PurchaseAdd() {
             setShowDropdown(true);
           }}
           onFocus={() => setShowDropdown(true)}
-          className="min-h-11 w-full min-w-0 rounded border px-3 py-2"
+          className="w-full border rounded px-3 py-2"
         />
 
         {showDropdown && searchTerm && (
@@ -398,7 +387,7 @@ export default function PurchaseAdd() {
                     setSearchTerm(p.name);
                     setShowDropdown(false);
                   }}
-                  className="flex min-h-11 cursor-pointer items-center px-3 py-2 hover:bg-blue-100"
+                  className="px-3 py-2 hover:bg-blue-100 cursor-pointer"
                 >
                   {p.name}
                 </li>
@@ -411,16 +400,9 @@ export default function PurchaseAdd() {
           </ul>
         )}
       </div>
-      <button
-        type="button"
-        onClick={handleCreateProduct}
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-indigo-200 px-3 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 sm:w-auto"
-      >
-        + បង្កើតផលិតផលថ្មី
-      </button>
-
+---------------------------BUtton----
       {/* Quantity & Price */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="flex gap-4">
         <NumericKeypadInput
           name="quantity"
           value={form.quantity}
@@ -430,7 +412,7 @@ export default function PurchaseAdd() {
           lang="en"
           inputMode="decimal"
           placeholder="ចំនួន"
-          className="min-h-11 w-full min-w-0 rounded border px-3 py-2"
+          className="flex-1 border rounded px-3 py-2"
         />
         <NumericKeypadInput
           name="price"
@@ -441,7 +423,7 @@ export default function PurchaseAdd() {
           lang="en"
           inputMode="decimal"
           placeholder="តម្លៃ"
-          className="min-h-11 w-full min-w-0 rounded border px-3 py-2"
+          className="min-w-0 flex-[1.25] border rounded px-3 py-2 text-base"
         />
       </div>
 
@@ -449,7 +431,7 @@ export default function PurchaseAdd() {
       <div className="text-right">
         <button
           onClick={handleAddToCart}
-          className="min-h-11 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+          className="bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700"
         >
           🛒 បន្ថែមទៅកន្ត្រក
         </button>
@@ -457,84 +439,44 @@ export default function PurchaseAdd() {
 
       {/* ================= CART TABLE ================= */}
       {cartItems.length > 0 && (
-        <>
-          <div className="space-y-3 sm:hidden">
+        <table className="w-full border mt-4">
+          <thead>
+            <tr className="bg-gray-100">
+              <th className="border px-2 py-1">ផលិតផល</th>
+              <th className="border px-2 py-1">ចំនួន</th>
+              <th className="border px-2 py-1">តម្លៃ</th>
+              <th className="border px-2 py-1">សរុប</th>
+              <th className="border px-2 py-1">លុប</th>
+            </tr>
+          </thead>
+          <tbody>
             {cartItems.map((item, idx) => (
-              <article key={`${item.product.id}-${idx}`} className="rounded-xl border bg-white p-3 shadow-sm">
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="min-w-0 break-words font-semibold">{item.product.name}</h3>
+              <tr key={idx}>
+                <td className="border px-2 py-1">{item.product.name}</td>
+                <td className="border px-2 py-1">{item.quantity}</td>
+                <td className="border px-2 py-1">{formatCurrency(item.price)}</td>
+                <td className="border px-2 py-1">{formatCurrency(item.lineTotal)}</td>
+                <td className="border px-2 py-1 text-center">
                   <button
-                    type="button"
                     onClick={() => handleRemoveFromCart(idx)}
-                    className="min-h-11 shrink-0 rounded-lg bg-red-50 px-3 text-sm font-semibold text-red-700"
+                    className="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600"
                   >
                     លុប
                   </button>
-                </div>
-                <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
-                  <div>
-                    <dt className="text-gray-500">ចំនួន</dt>
-                    <dd className="font-medium">{item.quantity}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-gray-500">តម្លៃ</dt>
-                    <dd className="font-medium">{formatCurrency(item.price)}</dd>
-                  </div>
-                  <div className="col-span-2 border-t pt-2">
-                    <dt className="text-gray-500">សរុប</dt>
-                    <dd className="font-semibold">{formatCurrency(item.lineTotal)}</dd>
-                  </div>
-                </dl>
-              </article>
+                </td>
+              </tr>
             ))}
-            <div className="flex items-center justify-between rounded-xl bg-gray-100 p-3 font-semibold">
-              <span>សរុបការទិញ</span>
-              <span>{formatCurrency(cartGrandTotal)}</span>
-            </div>
-          </div>
-
-          <div className="hidden overflow-x-auto sm:block">
-            <table className="mt-4 w-full min-w-[34rem] border">
-              <thead>
-                <tr className="bg-gray-100">
-                  <th className="border px-2 py-1">ផលិតផល</th>
-                  <th className="border px-2 py-1">ចំនួន</th>
-                  <th className="border px-2 py-1">តម្លៃ</th>
-                  <th className="border px-2 py-1">សរុប</th>
-                  <th className="border px-2 py-1">លុប</th>
-                </tr>
-              </thead>
-              <tbody>
-                {cartItems.map((item, idx) => (
-                  <tr key={idx}>
-                    <td className="border px-2 py-1">{item.product.name}</td>
-                    <td className="border px-2 py-1">{item.quantity}</td>
-                    <td className="border px-2 py-1">{formatCurrency(item.price)}</td>
-                    <td className="border px-2 py-1">{formatCurrency(item.lineTotal)}</td>
-                    <td className="border px-2 py-1 text-center">
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveFromCart(idx)}
-                        className="min-h-11 rounded bg-red-500 px-3 text-white hover:bg-red-600"
-                      >
-                        លុប
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-                <tr className="bg-gray-50 font-semibold">
-                  <td colSpan={3} className="border px-2 py-2 text-left">
-                    សរុប:
-                  </td>
-                  <td className="border px-2 py-2 text-left">
-                    {formatCurrency(cartGrandTotal)}
-                  </td>
-                  <td className="border px-2 py-1" />
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </>
+            <tr className="bg-gray-50 font-semibold">
+              <td colSpan={3} className="border px-2 py-2 text-left">
+                សរុប:
+              </td>
+              <td className="border px-2 py-2 text-left">
+                {formatCurrency(cartGrandTotal)}
+              </td>
+              <td className="border px-2 py-1" />
+            </tr>
+          </tbody>
+        </table>
       )}
 
       {/* Remark */}
@@ -546,37 +488,37 @@ export default function PurchaseAdd() {
         value={form.remark}
         onChange={handleChange}
         placeholder="ចំណាំ"
-        className="min-h-11 w-full rounded border px-3 py-2"
+        className="w-full border rounded px-3 py-2"
       />
 
       {/* Save / Back */}
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end sm:gap-3">
+      <div className="flex justify-end gap-3 mt-4">
         {draftEnabled && (
           <button
             type="button"
             onClick={discardDraft}
-            className="min-h-11 w-full rounded bg-red-100 px-3 py-2 text-red-700 sm:w-auto"
+            className="bg-red-100 text-red-700 px-4 py-2 rounded"
           >
-            លុបសេចក្តីព្រាង
+            លុបព្រាង
           </button>
         )}
         <button
           type="button"
           onClick={saveDraft}
-          className="min-h-11 w-full rounded bg-blue-100 px-3 py-2 text-blue-800 sm:w-auto"
+          className="bg-blue-100 text-blue-800 px-4 py-2 rounded"
         >
-          រក្សាទុកសេចក្តីព្រាង
+          ព្រាងទុក
         </button>
         <button
           onClick={() => navigate(-1)}
-          className="min-h-11 w-full rounded bg-gray-300 px-3 py-2 text-gray-800 sm:w-auto"
+          className="bg-gray-300 text-gray-800 px-4 py-2 rounded"
         >
           ថយក្រោយ
         </button>
         <button
           onClick={handleSave}
           disabled={saving || cartItems.length === 0}
-          className={`min-h-11 w-full rounded px-3 py-2 text-white sm:w-auto ${
+          className={`px-4 py-2 rounded text-white ${
             cartItems.length === 0
               ? "bg-gray-400 cursor-not-allowed"
               : "bg-green-600 hover:bg-green-700"
