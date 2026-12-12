@@ -400,7 +400,6 @@ export default function PurchaseAdd() {
           </ul>
         )}
       </div>
----------------------------BUtton----
       {/* Quantity & Price */}
       <div className="flex gap-4">
         <NumericKeypadInput
