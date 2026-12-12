@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
-import { FiArrowLeft, FiLoader, FiPlus } from "react-icons/fi";
+import { FiArrowLeft, FiLoader } from "react-icons/fi";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import customerApi from "../../api/customerApi";
 import { formatUsdKhrLine } from "../../utils/formatAmount";
@@ -288,7 +288,21 @@ export default function CustomerDetails() {
             title={activeTab === "payment" ? "បង់ប្រាក់បន្ថែម" : "លក់បន្ថែម"}
             className="fixed bottom-20 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg transition hover:bg-indigo-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <FiPlus size={26} />
+            <svg
+              stroke="currentColor"
+              fill="none"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              height="24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
           </button>
 
         </div>
