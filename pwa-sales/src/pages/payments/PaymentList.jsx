@@ -5,6 +5,7 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 
 import paymentApi from "../../api/paymentApi";
 import { format2Digit, formatDateAMPM } from "../../utils/formatAmount";
+import { applyCustomerDebtChange } from "../../utils/customerCache";
 import "./PaymentList.css";
 
 /* ===================== COMPONENT ===================== */
@@ -64,13 +65,16 @@ const PaymentList = () => {
     try {
       setDeleting(true);
       await paymentApi.removePayment(id);
-      await queryClient.invalidateQueries({
-        queryKey: ["customers"],
+      const payment = payments.find(
+        (item) => String(item.id) === String(id)
+      );
+      if (payment?.customer?.id != null) {
+        applyCustomerDebtChange(queryClient, payment.customer.id, payment.amount);
+      }
+      queryClient.invalidateQueries({
+        queryKey: ["payment-report-page"],
         refetchType: "none",
       });
-      await queryClient.invalidateQueries({ queryKey: ["customer"] });
-      await queryClient.invalidateQueries({ queryKey: ["customer-payments"] });
-      await queryClient.invalidateQueries({ queryKey: ["payment-report-page"] });
     } catch (err) {
       console.error(err);
       alert("❌ មិនអាចលុបការបង់ប្រាក់បានទេ!");

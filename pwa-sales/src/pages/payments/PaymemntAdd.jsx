@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import NumericKeypadInput from "../../components/NumericKeypadInput";
 import customerApi from "../../api/customerApi";
 import paymentApi from "../../api/paymentApi";
+import { applyCustomerDebtChange } from "../../utils/customerCache";
 import "./PaymentList.css";
 import { useLocation } from "react-router-dom";
 import { formatDateForInput } from "../../utils/formatAmount";
@@ -127,8 +128,13 @@ const PaymentAdd = () => {
       };
 
       await paymentApi.createPayment(payload);
-      await queryClient.invalidateQueries({
-        queryKey: ["customers"],
+      applyCustomerDebtChange(
+        queryClient,
+        payload.customer.id,
+        -payload.amount
+      );
+      queryClient.invalidateQueries({
+        queryKey: ["payment-report-page"],
         refetchType: "none",
       });
       // alert("ការបង់ប្រាក់បានបន្ថែមដោយជោគជ័យ!");

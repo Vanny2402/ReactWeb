@@ -7,6 +7,7 @@ import saleApi from "../../api/saleApi";
 import { getAllProducts } from "../../api/productApi";
 import { getAllCustomers } from "../../api/customerApi";
 import { format2Digit, formatUsdKhrLine } from "../../utils/formatAmount";
+import { applyCustomerDebtChange } from "../../utils/customerCache";
 export const USD_TO_KHR_RATE = 4000;
 
 /** When this customer is selected, payment amount tracks invoice (cart) total. */
@@ -165,50 +166,18 @@ export default function ProductSale() {
     mutationFn: saleApi.createSale,
     onSuccess: (response) => {
       const customerId = Number(form.customerId);
-      const customerKey = String(customerId);
       const debtChange = Number(response.data?.debt ?? total - paid);
 
-      queryClient.setQueryData(["customer", customerKey], (customer) =>
-        customer
-          ? {
-              ...customer,
-              totalDebt: Number(customer.totalDebt || 0) + debtChange,
-            }
-          : customer
-      );
-      queryClient.setQueryData(["customers"], (customerList) =>
-        Array.isArray(customerList)
-          ? customerList.map((customer) =>
-              customer.id === customerId
-                ? {
-                    ...customer,
-                    totalDebt: Number(customer.totalDebt || 0) + debtChange,
-                  }
-                : customer
-            )
-          : customerList
-      );
+      applyCustomerDebtChange(queryClient, customerId, debtChange);
 
       queryClient.invalidateQueries({
         queryKey: ["products"],
         refetchType: "none",
       });
       queryClient.invalidateQueries({
-        queryKey: ["customers"],
+        queryKey: ["payment-report-page"],
         refetchType: "none",
       });
-      queryClient.invalidateQueries({
-        queryKey: ["customer", customerKey],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["customer-payments", customerKey],
-        refetchType: "none",
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["customer-sales", customerKey],
-        refetchType: "none",
-      });
-      queryClient.invalidateQueries({ queryKey: ["payment-report-page"] });
       queryClient.invalidateQueries({ queryKey: ["sales"] });
       queryClient.invalidateQueries({ queryKey: ["sales-summary"] });
       navigate("/sales/list", { replace: true });

@@ -5,6 +5,7 @@ import NumericKeypadInput from "../../components/NumericKeypadInput";
 import paymentApi from "../../api/paymentApi";
 import { FiLoader, FiUser, FiDollarSign, FiCalendar, FiFileText } from "react-icons/fi";
 import {formdateForm} from "../../utils/formatAmount";
+import { applyCustomerDebtChange } from "../../utils/customerCache";
 
 
 const PaymentEdit = () => {
@@ -53,17 +54,23 @@ const PaymentEdit = () => {
     try {
       const localDate = new Date(form.paymentDate);
       const utcDate = new Date(localDate.getTime() - localDate.getTimezoneOffset() * 60000); 
+      const updatedAmount = Number(form.amount);
       await paymentApi.updatePayment(id, {
         id: payment.id,
-        amount: Number(form.amount),
+        amount: updatedAmount,
         remark: form.remark,
         paymentDate: utcDate.toISOString(), // store UTC
         // paymentDate: new Date(form.paymentDate).toISOString(),
         customerId: payment.customer?.id,
 
       });
-      await queryClient.invalidateQueries({
-        queryKey: ["customers"],
+      applyCustomerDebtChange(
+        queryClient,
+        payment.customer?.id,
+        Number(payment.amount) - updatedAmount
+      );
+      queryClient.invalidateQueries({
+        queryKey: ["payment-report-page"],
         refetchType: "none",
       });
 
