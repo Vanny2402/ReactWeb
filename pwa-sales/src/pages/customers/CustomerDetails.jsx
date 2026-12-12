@@ -94,7 +94,7 @@ export default function CustomerDetails() {
         <div className="p-4 space-y-5">
 
           <div className="sticky top-0 z-30 -mx-4 px-4 pt-4 pb-2 space-y-3 bg-white">
-            <div className="bg-indigo-700 rounded-xl flex items-center text-white shadow-sm">
+            <div className="flex items-center">
               <button
                 type="button"
                 onClick={() =>
@@ -104,11 +104,13 @@ export default function CustomerDetails() {
                 }
                 aria-label="ត្រឡប់ក្រោយ"
                 title="ត្រឡប់ក្រោយ"
-                className="ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-indigo-600 active:bg-indigo-800"
+                className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm transition-colors hover:bg-indigo-700 active:bg-indigo-800"
               >
                 <FiArrowLeft size={22} />
               </button>
+            </div>
 
+            <div className="bg-indigo-700 rounded-xl flex items-center text-white shadow-sm">
               <div className="flex-1 flex flex-col gap-0.5 px-2 py-2 min-w-0">
                 <p className="font-semibold truncate">{customer?.name}</p>
                 <p className="text-xs font-semibold truncate">
