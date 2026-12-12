@@ -80,7 +80,7 @@ export default function ProductList() {
       <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
         <input
           type="text"
-          placeholder="ស្វែងរកតាមឈ្មោះ ឬ ប្រភេទផលិតផល..."
+          placeholder="ស្វែងរកឈ្មោះឬ ប្រភេទផលិតផល..."
           className="w-full md:w-1/2 border px-4 py-2 rounded-xl shadow-sm"
           value={search}
           onChange={(e) => {
