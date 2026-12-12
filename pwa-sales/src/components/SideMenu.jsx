@@ -5,6 +5,7 @@ import {
   FiShoppingCart,
   FiShoppingBag,
   FiLogOut,
+  FiFileText,
 } from "react-icons/fi";
 import api, { clearCsrfToken, refreshCsrfToken } from "../api/api";
 
@@ -68,6 +69,17 @@ export default function SideMenu({ isOpen, onClose }) {
             }
           >
             <FiShoppingCart size={18} /> ការលក់
+          </NavLink>
+
+          <NavLink
+            to="/customers/debt-export"
+            onClick={onClose}
+            className={({ isActive }) =>
+              `${base} ${isActive ? "text-blue-600 font-semibold" : ""}`
+            }
+          >
+            <FiFileText size={18} />
+            Customer Debt Export
           </NavLink>
 
           <button type="button" onClick={handleLogout} className={base}>

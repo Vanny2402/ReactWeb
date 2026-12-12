@@ -10,6 +10,7 @@ const CustomerList = lazy(() => import("./pages/customers/CustomerList"));
 const CustomerAdd = lazy(() => import("./pages/customers/CustomerAdd"));
 const CustomerEdit = lazy(() => import("./pages/customers/CustomerEdit"));
 const CustomerDetails = lazy(() => import("./pages/customers/CustomerDetails"));
+const CustomerDebtExport = lazy(() => import("./pages/customers/CustomerDebtExport"));
 const ProductList = lazy(() => import("./pages/products/ProductList"));
 const ProductAdd = lazy(() => import("./pages/products/ProductAdd"));
 const ProductEdit = lazy(() => import("./pages/products/ProductEdit"));
@@ -31,6 +32,7 @@ export default function App() {
     { path: "customers/add", element: <CustomerAdd /> },
     { path: "customers/:id", element: <CustomerDetails /> },
     { path: "customers/edit/:id", element: <CustomerEdit /> },
+    { path: "customers/debt-export", element: <CustomerDebtExport /> },
   ];
 
   const productRoutes = [

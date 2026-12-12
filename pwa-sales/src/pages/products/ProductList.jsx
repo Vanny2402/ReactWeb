@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, Link } from "react-router-dom";
-import { FiPlus, FiEdit, FiLoader } from "react-icons/fi";
+import { FiPlus, FiEdit, FiLoader, FiSearch } from "react-icons/fi";
 import {
   getProductInventorySummary,
   getProductsPage,
@@ -14,20 +14,36 @@ const currencyFormatter = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
 });
 
+function formatInventoryAmount(value, isError) {
+  if (value !== undefined && value !== null) {
+    return currencyFormatter.format(Number(value));
+  }
+  return isError ? "មិនអាចផ្ទុកបាន" : "កំពុងផ្ទុក...";
+}
+
+function getStockBadgeClass(stock) {
+  if (stock > 10) return "bg-emerald-600 text-white";
+  if (stock > 0) return "bg-amber-500 text-white";
+  return "bg-rose-600 text-white";
+}
+
 export default function ProductList() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
 
   const nav = useNavigate();
+  const trimmedSearch = search.trim();
 
   const {
     data: productPage,
     isLoading: loading,
+    isFetching,
     isError,
     error,
   } = useQuery({
-    queryKey: ["products", "paged", page, search.trim()],
-    queryFn: () => getProductsPage({ page, size: PAGE_SIZE, search: search.trim() }),
+    queryKey: ["products", "paged", page, trimmedSearch],
+    queryFn: () =>
+      getProductsPage({ page, size: PAGE_SIZE, search: trimmedSearch }),
     placeholderData: (previousData) => previousData,
     staleTime: 60_000,
   });
@@ -56,10 +72,10 @@ export default function ProductList() {
 
   if (loading) {
     return (
-      <div className="p-4 pb-24">
-        <div className="flex justify-center items-center py-10 text-gray-600">
-          <FiLoader className="animate-spin mr-2" size={22} />
-          កំពុងផ្ទុក...
+      <div className="mx-auto max-w-7xl p-4 pb-24">
+        <div className="flex items-center justify-center py-12 text-slate-600">
+          <FiLoader className="mr-2 animate-spin text-indigo-600" size={22} />
+          <span className="text-sm font-medium">កំពុងផ្ទុក...</span>
         </div>
       </div>
     );
@@ -68,82 +84,104 @@ export default function ProductList() {
   if (isError) {
     console.error(error);
     return (
-      <div className="p-4 pb-24">
-        <p className="text-red-600">មិនអាចទាញទិន្នន័យផលិតផលបានទេ!</p>
+      <div className="mx-auto max-w-7xl p-4 pb-24">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-700">
+          មិនអាចទាញទិន្នន័យផលិតផលបានទេ!
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="p-4 pb-24">
-      {/* Search Bar + Stock In/Out */}
-      <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
-        <input
-          type="text"
-          placeholder="ស្វែងរកឈ្មោះឬ ប្រភេទផលិតផល..."
-          className="w-full md:w-1/2 border px-4 py-2 rounded-xl shadow-sm"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(0);
-          }}
-        />
+    <div className="mx-auto max-w-7xl p-4 pb-24 sm:px-6">
+      {/* Search Bar + Stock In/Out Summary */}
+      <div className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs md:flex-row md:items-center">
+        <div className="relative w-full md:w-1/2">
+          <FiSearch
+            className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400"
+            size={17}
+          />
+          <input
+            type="text"
+            placeholder="ស្វែងរកឈ្មោះឬ ប្រភេទផលិតផល..."
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pr-4 pl-10 text-sm text-slate-800 shadow-2xs transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(0);
+            }}
+          />
+        </div>
 
         {/* Inventory totals stay global while the product rows are paged. */}
-        <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap gap-6 text-sm font-semibold text-gray-700">
-            <span>
-              តម្លៃទិញ:{" "}
-              <span className="text-green-600">
-                {inventorySummary
-                  ? currencyFormatter.format(Number(inventorySummary.totalPurchaseValue))
-                  : summaryError ? "មិនអាចផ្ទុកបាន" : "កំពុងផ្ទុក..."}
-              </span>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold text-slate-700">
+          {isFetching && !loading && (
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600">
+              <FiLoader className="animate-spin" size={14} />
+              កំពុងធ្វើបច្ចុប្បន្នភាព
             </span>
-            <span>
-              ការលក់:{" "}
-              <span className="text-red-600">
-                {inventorySummary
-                  ? currencyFormatter.format(Number(inventorySummary.totalSalesValue))
-                  : summaryError ? "មិនអាចផ្ទុកបាន" : "កំពុងផ្ទុក..."}
-              </span>
+          )}
+          <span>
+            តម្លៃទិញ:{" "}
+            <span className="text-emerald-600 tabular-nums">
+              {formatInventoryAmount(
+                inventorySummary?.totalPurchaseValue,
+                summaryError
+              )}
             </span>
-          </div>
+          </span>
+          <span>
+            ការលក់:{" "}
+            <span className="text-rose-600 tabular-nums">
+              {formatInventoryAmount(
+                inventorySummary?.totalSalesValue,
+                summaryError
+              )}
+            </span>
+          </span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        {products.map((p) => (
-          <ProductCard
-            key={p.id}
-            product={p}
-            Purchase={handlePurchas}
-            Sale={handleSale}
-            onEdit={handleEdit}
-          />
-        ))}
-      </div>
+      {products.length === 0 ? (
+        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 shadow-xs">
+          មិនមានផលិតផលត្រូវនឹងការស្វែងរកទេ
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          {products.map((p) => (
+            <ProductCard
+              key={p.id}
+              product={p}
+              Purchase={handlePurchas}
+              Sale={handleSale}
+              onEdit={handleEdit}
+            />
+          ))}
+        </div>
+      )}
 
       {totalPages > 1 && (
         <div className="mt-6 flex items-center justify-center gap-4">
           <button
             type="button"
             onClick={() => setPage((current) => Math.max(0, current - 1))}
-            disabled={page === 0}
-            className="rounded border px-3 py-2 disabled:opacity-50"
+            disabled={page === 0 || isFetching}
+            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-2xs transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Previous
+            ទំព័រក្រោយ
           </button>
-          <span>
-            Page {page + 1} of {totalPages}
+          <span className="text-sm font-medium text-slate-700 tabular-nums">
+            {page + 1} / {totalPages}
           </span>
           <button
             type="button"
-            onClick={() => setPage((current) => Math.min(totalPages - 1, current + 1))}
-            disabled={page >= totalPages - 1}
-            className="rounded border px-3 py-2 disabled:opacity-50"
+            onClick={() =>
+              setPage((current) => Math.min(totalPages - 1, current + 1))
+            }
+            disabled={page >= totalPages - 1 || isFetching}
+            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-2xs transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Next
+            បន្ទាប់
           </button>
         </div>
       )}
@@ -151,49 +189,58 @@ export default function ProductList() {
       {/* ✅ Floating Add Button */}
       <Link
         to="/products/add"
-        className="fixed bottom-20 right-5 bg-blue-600 text-white p-4 rounded-full shadow-lg hover:bg-blue-700 transition"
+        aria-label="បន្ថែមផលិតផល"
+        className="fixed right-5 bottom-20 z-20 rounded-full bg-blue-600 p-4 text-white shadow-lg transition hover:bg-blue-700 active:scale-95"
       >
         <FiPlus size={24} />
       </Link>
     </div>
   );
-
 }
 
-function ProductCard({ product, Purchase, Sale, onEdit }) {
+const ProductCard = memo(function ProductCard({
+  product,
+  Purchase,
+  Sale,
+  onEdit,
+}) {
   return (
-    <div className="bg-white shadow-md rounded-xl p-4 hover:shadow-lg transition border relative">
+    <div className="relative rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
       {/* Edit Icon */}
       <button
-        onClick={() => onEdit(product.id)}  // ✅ call edit handler
-        className="absolute top-3 right-3 z-10 text-blue-600 hover:text-blue-800"
+        type="button"
+        onClick={() => onEdit(product.id)}
+        aria-label={`កែសម្រួល ${product.name}`}
+        className="absolute top-3.5 right-3.5 z-10 rounded-lg p-1.5 text-blue-600 transition hover:bg-blue-50 hover:text-blue-800"
       >
-        <FiEdit size={20} />
+        <FiEdit size={18} />
       </button>
 
       <Link
         to={`/products/${product.id}/history`}
-        className="block pr-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        className="block rounded-lg pr-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
         aria-label={`View sales history for ${product.name}`}
       >
-        <h2 className="text-lg font-bold mb-2">
-          {product.name} ({product.productType})
+        <h2 className="mb-2.5 line-clamp-2 text-base font-bold text-slate-900">
+          {product.name}{" "}
+          <span className="font-normal text-slate-500">
+            ({product.productType})
+          </span>
         </h2>
 
-        <div className="text-sm text-gray-600 space-y-1">
-          <p className="flex items-center justify-between">
-            <span className="font-semibold">ចំនួនស្តុក:</span>
+        <div className="space-y-1 text-sm text-slate-600">
+          <p className="flex items-center justify-between gap-2">
+            <span className="shrink-0 font-semibold text-slate-700">
+              ចំនួនស្តុក:
+            </span>
             <span
-              className={`px-1 py-1 rounded text-white ${product.stock > 10
-                  ? "bg-green-600"
-                  : product.stock > 0
-                    ? "bg-yellow-500"
-                    : "bg-red-600"
-                }`}
+              className={`rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums ${getStockBadgeClass(
+                product.stock
+              )}`}
             >
               {product.stock}
             </span>
-            <span className="ml-2 min-w-0 max-w-[45%] break-words text-right text-xs font-semibold leading-tight sm:ml-4 sm:text-sm">
+            <span className="ml-auto min-w-0 max-w-[45%] truncate text-right text-xs font-semibold text-slate-900 tabular-nums sm:text-sm">
               {currencyFormatter.format(product.price)}
             </span>
           </p>
@@ -201,20 +248,22 @@ function ProductCard({ product, Purchase, Sale, onEdit }) {
       </Link>
 
       {/* Action Buttons */}
-      <div className="mt-3 flex gap-2">
+      <div className="mt-3.5 flex gap-2">
         <button
+          type="button"
           onClick={() => Purchase(product.id)}
-          className="flex-1 bg-indigo-500 text-white py-2 rounded-lg hover:bg-indigo-600 transition"
+          className="flex-1 rounded-xl bg-indigo-500 py-2 text-sm font-medium text-white transition hover:bg-indigo-600 active:scale-[0.99]"
         >
           ទិញចូល
         </button>
-         <button
+        <button
+          type="button"
           onClick={() => Sale(product.id)}
-          className="flex-1 bg-indigo-500 text-white py-2 rounded-lg hover:bg-indigo-600 transition"
+          className="flex-1 rounded-xl bg-indigo-500 py-2 text-sm font-medium text-white transition hover:bg-indigo-600 active:scale-[0.99]"
         >
           លក់
         </button>
       </div>
     </div>
   );
-}
+});

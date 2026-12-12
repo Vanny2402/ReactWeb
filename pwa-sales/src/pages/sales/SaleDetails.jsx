@@ -26,62 +26,100 @@ export default function SaleDetails() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-screen text-gray-600">
-        <FiLoader className="animate-spin mr-2" size={30} />
-        កំពុងផ្ទុក...
+      <div className="flex min-h-[100dvh] items-center justify-center gap-2 text-sm text-slate-600">
+        <FiLoader className="animate-spin" size={26} />
+        <span>កំពុងផ្ទុក...</span>
       </div>
     );
   }
 
-  if (!sale) return <p className="text-center text-red-500">Sale not found</p>;
+  if (!sale) {
+    return (
+      <div className="mx-auto w-full max-w-2xl px-3 py-6 sm:px-5">
+        <div className="space-y-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-center">
+          <p className="text-sm font-semibold text-rose-600">Sale not found</p>
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="w-full rounded-xl bg-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-300 active:scale-[0.99] sm:text-sm"
+          >
+            ថយក្រោយ
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const total = Number(sale.totalPrice ?? 0);
   const paid = Number(sale.paidAmount ?? 0);
   const debt = Number(sale.debt ?? 0);
 
   return (
-    <div className="max-w-lg mx-auto p-4 space-y-4">
-      <h2 className="text-xl font-bold text-blue-600">
-        លេខការលក់ #{sale.id} - {sale.customer?.name}
-      </h2>
-      <p className="text-sm text-gray-500 font-bold">
-        {new Date(sale.createdAt).toLocaleString()}
-      </p>
-      <h3 className="font-semibold">បញ្ជីផលិតផល</h3>
-      <ul className="space-y-2">
-        {sale.items?.map((item, idx) => (
-          <li key={idx} className="flex justify-between border-b pb-1">
-            <span className="ml-2">{item.product?.name}</span>
-            <span className="mr-5">
-              {item.qty} × ${Number(item.price ?? 0).toFixed(2)} = $
-              {Number(item.lineTotal ?? 0).toFixed(2)}
-            </span>
-          </li>
-        ))}
+    <div className="mx-auto w-full max-w-2xl space-y-2.5 px-2.5 py-2.5 sm:px-5 sm:py-4">
+      {/* Header Card */}
+      <section className="space-y-1 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-2xs sm:p-4">
+        <h2 className="text-base font-bold break-words text-blue-600 sm:text-xl">
+          លេខការលក់ #{sale.id} - {sale.customer?.name}
+        </h2>
+        <p className="text-xs font-bold text-slate-500 tabular-nums sm:text-sm">
+          {new Date(sale.createdAt).toLocaleString()}
+        </p>
+      </section>
 
-        <div className="border rounded p-3 bg-gray-50 space-y-2 text-sm">
-          <p>
-            <span className="font-semibold">ចំនួនទឹកប្រាក់សរុប :</span>{" "}
+      {/* Items Card */}
+      <section className="space-y-2 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-2xs sm:p-4">
+        <h3 className="text-xs font-bold tracking-wide text-slate-800 sm:text-sm">
+          បញ្ជីផលិតផល
+        </h3>
+
+        <ul className="divide-y divide-slate-200">
+          {sale.items?.map((item, idx) => (
+            <li
+              key={idx}
+              className="flex items-center justify-between gap-2 py-2 text-xs text-slate-800 first:pt-1 last:pb-1 sm:text-sm"
+            >
+              <span className="min-w-0 font-medium break-words text-slate-800">
+                {item.product?.name}
+              </span>
+              <span className="shrink-0 text-right text-slate-700 tabular-nums">
+                {item.qty} × ${Number(item.price ?? 0).toFixed(2)} = $
+                {Number(item.lineTotal ?? 0).toFixed(2)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Payment Summary Card */}
+      <section className="space-y-2 rounded-2xl border border-slate-200/90 bg-slate-50/90 p-3 text-xs text-slate-800 shadow-2xs sm:p-4 sm:text-sm">
+        <p className="flex flex-wrap items-baseline justify-between gap-1">
+          <span className="font-semibold text-slate-700">ចំនួនទឹកប្រាក់សរុប :</span>
+          <span className="font-semibold text-blue-700 tabular-nums">
             {formatUsdKhrLine(total)}
-          </p>
-          <p>
-            <span className="font-semibold">បានបង់:</span>{" "}
+          </span>
+        </p>
+        <p className="flex flex-wrap items-baseline justify-between gap-1">
+          <span className="font-semibold text-slate-700">បានបង់:</span>
+          <span className="font-medium text-slate-900 tabular-nums">
             {formatUsdKhrLine(paid)}
-          </p>
-          <p>
-            <span className="font-semibold">ជំពាក់:</span>{" "}
+          </span>
+        </p>
+        <p className="flex flex-wrap items-baseline justify-between gap-1">
+          <span className="font-semibold text-slate-700">ជំពាក់:</span>
+          <span className="font-semibold text-rose-700 tabular-nums">
             {formatUsdKhrLine(debt)}
-          </p>
-          <p className="text-xs text-gray-600 pt-1 border-t border-gray-200">
-            FX = {USD_TO_KHR_RATE} (1$ = {USD_TO_KHR_RATE.toLocaleString()} ៛)
-          </p>
-        </div>
-      </ul>
+          </span>
+        </p>
+        <p className="border-t border-slate-200 pt-2 text-[11px] text-slate-600 tabular-nums sm:text-xs">
+          FX = {USD_TO_KHR_RATE} (1$ = {USD_TO_KHR_RATE.toLocaleString()} ៛)
+        </p>
+      </section>
 
+      {/* Back Button */}
       <button
         type="button"
         onClick={() => navigate(-1)}
-        className="bg-gray-200 px-4 py-2 rounded"
+        className="w-full rounded-xl bg-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-300 active:scale-[0.99] sm:text-sm"
       >
         ថយក្រោយ
       </button>

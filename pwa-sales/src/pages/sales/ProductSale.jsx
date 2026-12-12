@@ -19,6 +19,9 @@ export const USD_TO_KHR_RATE = 4000;
 const AUTO_FILL_PAYMENT_CUSTOMER_ID = 39;
 const SALE_DRAFT_KEY = "myinvoice.sale-draft";
 
+const controlClassName =
+  "w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-sm text-slate-800 shadow-2xs transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500";
+
 export default function ProductSale() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -138,10 +141,10 @@ export default function ProductSale() {
     if (skipProductAutofill) return;
     if (!defaultProductId || products.length === 0) return;
 
-    const product = products.find(p => p.id === Number(defaultProductId));
+    const product = products.find((p) => p.id === Number(defaultProductId));
     if (product && form.price !== product.price) {
       requestAnimationFrame(() => {
-        setForm(prev => ({
+        setForm((prev) => ({
           ...prev,
           productId: defaultProductId,
           price: product.price,
@@ -152,27 +155,28 @@ export default function ProductSale() {
 
   /* ================= SELECTED CUSTOMER ================= */
   const selectedCustomer =
-    customers.find(c => c.id === Number(form.customerId)) ??
+    customers.find((c) => c.id === Number(form.customerId)) ??
     (customerFromNav?.id === Number(form.customerId)
       ? customerFromNav
       : undefined);
-  const customerOptions = customers.length > 0
-    ? customers
-    : customerFromNav
-      ? [customerFromNav]
-      : [];
+  const customerOptions =
+    customers.length > 0
+      ? customers
+      : customerFromNav
+        ? [customerFromNav]
+        : [];
   const totalDebt = selectedCustomer?.totalDebt || 0;
 
   /* ================= FORM HANDLERS ================= */
   const handleChange = useCallback((e) => {
     const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
+    setForm((prev) => ({ ...prev, [name]: value }));
   }, []);
 
   const handleProductChange = useCallback(
     (value) => {
-      const product = products.find(p => p.id === Number(value));
-      setForm(prev => ({
+      const product = products.find((p) => p.id === Number(value));
+      setForm((prev) => ({
         ...prev,
         productId: value,
         price: product ? product.price : "",
@@ -183,12 +187,11 @@ export default function ProductSale() {
 
   /* ================= CART ================= */
   const handleAddToCart = () => {
-
     if (!form.customerId) return alert("សូមជ្រើសរើសអតិថិជន");
     if (!form.productId || !form.qty || !form.price)
       return alert("សូមបញ្ចូល ផលិតផល ចំនួន និង តម្លៃ!");
 
-    const product = products.find(p => p.id === Number(form.productId));
+    const product = products.find((p) => p.id === Number(form.productId));
     if (!product) return;
 
     const qty = Number(form.qty);
@@ -202,7 +205,7 @@ export default function ProductSale() {
       return alert(`ចំនួនស្តុកមានត្រឹមតែ ${availableStock}`);
 
     const lineTotal = qty * Number(form.price);
-    setCartItems(prev => [
+    setCartItems((prev) => [
       ...prev,
       {
         product: { id: product.id, name: product.name },
@@ -216,9 +219,10 @@ export default function ProductSale() {
     setForm((prev) => ({
       ...prev,
       qty: "",
-      paidAmount: Number(prev.customerId) === AUTO_FILL_PAYMENT_CUSTOMER_ID
-        ? String(total + lineTotal)
-        : prev.paidAmount,
+      paidAmount:
+        Number(prev.customerId) === AUTO_FILL_PAYMENT_CUSTOMER_ID
+          ? String(total + lineTotal)
+          : prev.paidAmount,
     }));
   };
 
@@ -232,7 +236,10 @@ export default function ProductSale() {
 
     if (Number(form.customerId) === AUTO_FILL_PAYMENT_CUSTOMER_ID) {
       const nextTotal = nextItems.reduce((sum, item) => sum + item.lineTotal, 0);
-      setForm((prev) => ({ ...prev, paidAmount: nextTotal > 0 ? String(nextTotal) : "" }));
+      setForm((prev) => ({
+        ...prev,
+        paidAmount: nextTotal > 0 ? String(nextTotal) : "",
+      }));
     }
   };
 
@@ -289,7 +296,7 @@ export default function ProductSale() {
       customer: { id: Number(form.customerId) },
       paidAmount: paid,
       remark: form.remark,
-      items: cartItems.map(i => ({
+      items: cartItems.map((i) => ({
         product: { id: i.product.id },
         qty: i.qty,
         price: i.price,
@@ -299,109 +306,187 @@ export default function ProductSale() {
 
   /* ================= UI ================= */
   return (
-    <div className="p-4 max-w-lg mx-auto space-y-4">
+    <div className="mx-auto w-full max-w-2xl space-y-2.5 px-2.5 py-2.5 sm:px-5 sm:py-4">
       {draftMessage && (
-        <p role="status" className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">
+        <p
+          role="status"
+          className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-800 sm:text-sm"
+        >
           {draftMessage}
         </p>
       )}
       {draftError && (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <p
+          role="alert"
+          className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 sm:text-sm"
+        >
           {draftError}
         </p>
       )}
 
-      <SearchCustomer
-        label={<>អតិថិជន <span aria-hidden="true" className="text-xs text-red-600">*</span></>}
-        options={customerOptions}
-        value={form.customerId}
-        disabled={customerLocked}
-        onChange={(value) => setForm((prev) => ({
-          ...prev,
-          customerId: value,
-          paidAmount: Number(value) === AUTO_FILL_PAYMENT_CUSTOMER_ID
-            ? (total > 0 ? String(total) : "")
-            : prev.paidAmount,
-        }))}
-      />
+      {/* Customer & Product Selection Card */}
+      <section className="space-y-2.5 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-2xs sm:p-4">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <SearchCustomer
+            placeholder="អតិថិជន *"
+            ariaLabel="អតិថិជន"
+            options={customerOptions}
+            value={form.customerId}
+            disabled={customerLocked}
+            onChange={(value) =>
+              setForm((prev) => ({
+                ...prev,
+                customerId: value,
+                paidAmount:
+                  Number(value) === AUTO_FILL_PAYMENT_CUSTOMER_ID
+                    ? total > 0
+                      ? String(total)
+                      : ""
+                    : prev.paidAmount,
+              }))
+            }
+          />
 
-      <SearchProduct
-        label={<>ផលិតផល <span aria-hidden="true" className="text-xs text-red-600">*</span></>}
-        options={sortedProducts}
-        value={form.productId}
-        onChange={handleProductChange}
-      />
+          <SearchProduct
+            placeholder="ផលិតផល *"
+            ariaLabel="ផលិតផល"
+            options={sortedProducts}
+            value={form.productId}
+            onChange={handleProductChange}
+          />
+        </div>
 
-      <InputRow label="ចំនួន" name="qty" value={form.qty} onChange={handleChange} type="number" step="any" inputMode="decimal" lang="en" />
-      <InputRow label="តម្លៃ $" name="price" value={form.price} onChange={handleChange} type="number" step="0.01" inputMode="decimal" lang="en" inputClassName="min-w-0 text-base" />
-        <p className="text-xs text-red-600 pt-1 border-t border-gray-200">
-        អត្រាប្ដូរប្រាក់: 1$ = {USD_TO_KHR_RATE.toLocaleString()}៛
+        <div className="grid grid-cols-2 gap-2.5">
+          <InputField
+            placeholder="ចំនួន"
+            aria-label="ចំនួន"
+            name="qty"
+            value={form.qty}
+            onChange={handleChange}
+            type="number"
+            step="any"
+            inputMode="decimal"
+            lang="en"
+            inputClassName="tabular-nums"
+          />
+          <InputField
+            placeholder="តម្លៃ $"
+            aria-label="តម្លៃ $"
+            name="price"
+            value={form.price}
+            onChange={handleChange}
+            type="number"
+            step="0.01"
+            inputMode="decimal"
+            lang="en"
+            inputClassName="min-w-0 text-base tabular-nums"
+          />
+        </div>
+
+        <p className="border-t border-slate-200 pt-2 text-xs font-medium text-red-600 tabular-nums">
+          អត្រាប្ដូរប្រាក់: 1$ = {USD_TO_KHR_RATE.toLocaleString()}៛
         </p>
-      {loadingProducts && (
-        <p className="text-sm text-gray-500">កំពុងផ្ទុកផលិតផល...</p>
-      )}
-      <button
-        onClick={handleAddToCart}
-        disabled={loadingProducts}
-        className="w-full flex justify-center items-center gap-2 bg-blue-600 text-white py-2 rounded"
-      >
-        <ShoppingCartIcon className="h-5 w-5" />
-        បន្ថែមទៅកន្ត្រក
-      </button>
 
-      {cartItems.length > 0 && (
-        <CartTable items={cartItems} onRemove={handleRemove} total={total} debt={debt} />
-      )}
-
-      <InputRow label="ទឹកប្រាក់បង់ $" name="paidAmount" value={form.paidAmount} onChange={handleChange} type="number" step="0.01" inputMode="decimal" lang="en" />
-      <InputRow label="ចំណាំ" name="remark" value={form.remark} onChange={handleChange} />
-
-      <div className="flex gap-2">
-        {draftEnabled && (
-          <button
-            type="button"
-            onClick={discardDraft}
-            className="flex-1 bg-red-100 text-red-700 py-2 rounded"
-          >
-            លុបសេចក្តីព្រាង
-          </button>
+        {loadingProducts && (
+          <p className="text-xs text-slate-500 sm:text-sm">កំពុងផ្ទុកផលិតផល...</p>
         )}
+
         <button
           type="button"
-          onClick={saveDraft}
-          className="flex-1 bg-blue-100 text-blue-800 py-2 rounded"
+          onClick={handleAddToCart}
+          disabled={loadingProducts}
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-2xs transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-400"
         >
-          រក្សាទុកសេចក្តីព្រាង
+          <ShoppingCartIcon className="h-5 w-5 shrink-0" />
+          <span>បន្ថែមទៅកន្ត្រក</span>
         </button>
-      </div>
-      <button
-        onClick={handleSave}
-        disabled={saveMutation.isPending}
-        className="w-full bg-green-600 text-white py-2 rounded"
-      >
-        {saveMutation.isPending ? "កំពុងរក្សាទុក..." : "យល់ព្រម"}
-      </button>
+      </section>
 
+      {/* Cart Items */}
+      {cartItems.length > 0 && (
+        <CartTable
+          items={cartItems}
+          onRemove={handleRemove}
+          total={total}
+          debt={debt}
+        />
+      )}
 
+      {/* Payment, Remark & Actions Card */}
+      <section className="space-y-2.5 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-2xs sm:p-4">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <InputField
+            placeholder="ទឹកប្រាក់បង់ $"
+            aria-label="ទឹកប្រាក់បង់ $"
+            name="paidAmount"
+            value={form.paidAmount}
+            onChange={handleChange}
+            type="number"
+            step="0.01"
+            inputMode="decimal"
+            lang="en"
+            inputClassName="tabular-nums"
+          />
+          <InputField
+            placeholder="ចំណាំ"
+            aria-label="ចំណាំ"
+            name="remark"
+            value={form.remark}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div className="space-y-2 pt-1">
+          <div className="flex gap-2">
+            {draftEnabled && (
+              <button
+                type="button"
+                onClick={discardDraft}
+                className="flex-1 rounded-xl bg-red-100 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-200 active:scale-[0.99] sm:text-sm"
+              >
+                លុបសេចក្តីព្រាង
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={saveDraft}
+              className="flex-1 rounded-xl bg-blue-100 px-3 py-2 text-xs font-semibold text-blue-800 transition hover:bg-blue-200 active:scale-[0.99] sm:text-sm"
+            >
+              រក្សាទុកសេចក្តីព្រាង
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saveMutation.isPending}
+            className="w-full rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white shadow-2xs transition hover:bg-green-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-400"
+          >
+            {saveMutation.isPending ? "កំពុងរក្សាទុក..." : "យល់ព្រម"}
+          </button>
+        </div>
+      </section>
     </div>
   );
 }
 
 /* ================= SEARCH CUSTOMER ================= */
-function SearchCustomer({ label, options, value, onChange, disabled }) {
+function SearchCustomer({ placeholder, ariaLabel, options, value, onChange, disabled }) {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const selected = options.find((option) => option.id === Number(value));
   const filtered = useMemo(
-    () => options.filter((option) =>
-      option.name.toLowerCase().includes(search.toLowerCase())
-    ),
+    () =>
+      options.filter((option) =>
+        option.name.toLowerCase().includes(search.toLowerCase())
+      ),
     [options, search]
   );
 
   return (
     <SearchDropdown
-      label={label}
+      placeholder={placeholder}
+      ariaLabel={ariaLabel}
       search={search}
       selectedName={selected?.name}
       setSearch={setSearch}
@@ -419,20 +504,22 @@ function SearchCustomer({ label, options, value, onChange, disabled }) {
 }
 
 /* ================= SEARCH PRODUCT ================= */
-function SearchProduct({ label, options, value, onChange }) {
+function SearchProduct({ placeholder, ariaLabel, options, value, onChange }) {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const selected = options.find((option) => option.id === Number(value));
   const filtered = useMemo(
-    () => options.filter((option) =>
-      option.name.toLowerCase().includes(search.toLowerCase())
-    ),
+    () =>
+      options.filter((option) =>
+        option.name.toLowerCase().includes(search.toLowerCase())
+      ),
     [options, search]
   );
 
   return (
     <SearchDropdown
-      label={label}
+      placeholder={placeholder}
+      ariaLabel={ariaLabel}
       search={search}
       selectedName={selected?.name}
       setSearch={setSearch}
@@ -451,7 +538,8 @@ function SearchProduct({ label, options, value, onChange }) {
 
 /* ================= GENERIC SEARCH DROPDOWN ================= */
 function SearchDropdown({
-  label,
+  placeholder,
+  ariaLabel,
   search,
   selectedName,
   setSearch,
@@ -464,125 +552,107 @@ function SearchDropdown({
   onFocus,
 }) {
   return (
-    <div className="flex gap-3 relative">
-      <label className="w-32">{label}</label>
-      <div className="flex-1 relative">
-        <input
-          value={open ? search : selectedName ?? search}
-          lang="km"
-          inputMode="text"
-          disabled={disabled}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setOpen(true);
-          }}
-          onFocus={onFocus}
-          className="w-full border rounded px-3 py-2"
-          placeholder="ស្វែងរក..."
-        />
-        {open && search && (
-          <ul className="absolute z-10 w-full bg-white border rounded mt-1 max-h-60 overflow-y-auto shadow">
-            {options.length > 0 ? (
-              options.map(o => (
-                <li
-                  key={o.id}
-                  onClick={() => {
-                    onSelect(o);
-                    setSearch(o.name);
-                    setOpen(false);
-                  }}
-                  className="px-3 py-2 hover:bg-blue-100 cursor-pointer"
-                >
-                  {renderItem ? renderItem(o) : o.name}
-                </li>
-              ))
-            ) : (
-              <li className="px-3 py-2 text-gray-400">មិនមានទិន្នន័យ</li>
-            )}
-          </ul>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/* ================= REUSABLE ================= */
-function InputRow({ label, type = "text", inputMode = "text", lang = "km", inputClassName = "", ...props }) {
-  const inputProps = {
-    type,
-    inputMode,
-    lang,
-    ...props,
-    className: `flex-1 border rounded px-3 py-2 ${inputClassName}`.trim(),
-  };
-
-  return (
-    <div className="flex gap-3">
-      <label className="w-32">{label}</label>
-      {type === "number" ? (
-        <NumericKeypadInput {...inputProps} />
-      ) : (
-        <input {...inputProps} />
+    <div className="relative min-w-0">
+      <input
+        value={open ? search : selectedName ?? search}
+        lang="km"
+        inputMode="text"
+        disabled={disabled}
+        aria-label={ariaLabel}
+        onChange={(e) => {
+          setSearch(e.target.value);
+          setOpen(true);
+        }}
+        onFocus={onFocus}
+        className={controlClassName}
+        placeholder={placeholder}
+      />
+      {open && search && (
+        <ul className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+          {options.length > 0 ? (
+            options.map((o) => (
+              <li
+                key={o.id}
+                onClick={() => {
+                  onSelect(o);
+                  setSearch(o.name);
+                  setOpen(false);
+                }}
+                className="cursor-pointer px-3.5 py-2 text-xs text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700 sm:text-sm"
+              >
+                {renderItem ? renderItem(o) : o.name}
+              </li>
+            ))
+          ) : (
+            <li className="px-3.5 py-2 text-xs text-slate-400 sm:text-sm">
+              មិនមានទិន្នន័យ
+            </li>
+          )}
+        </ul>
       )}
     </div>
   );
 }
 
+/* ================= REUSABLE ================= */
+function InputField({
+  type = "text",
+  inputMode = "text",
+  lang = "km",
+  inputClassName = "",
+  ...props
+}) {
+  const inputProps = {
+    type,
+    inputMode,
+    lang,
+    ...props,
+    className: `${controlClassName} ${inputClassName}`.trim(),
+  };
+
+  return type === "number" ? (
+    <NumericKeypadInput {...inputProps} />
+  ) : (
+    <input {...inputProps} />
+  );
+}
+
 function CartTable({ items, onRemove, total, debt }) {
   return (
-    <div className="w-full border rounded">
-      <table className="w-full text-[11px] border-collapse">
-
+    <div className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
+      <table className="w-full table-fixed border-collapse text-[11px] sm:text-sm">
         {/* HEADER */}
-        <thead className="bg-gray-100">
+        <thead className="border-b border-slate-200 bg-slate-100 text-slate-700">
           <tr>
-            <th className="px-1 py-1 text-left w-[45%]">
-              ផលិតផល
-            </th>
-
-            <th className="px-1 py-1 text-center w-[12%]">
-              ចំនួន
-            </th>
-
-            <th className="px-1 py-1 text-right w-[18%]">
-              តម្លៃ
-            </th>
-
-            <th className="px-1 py-1 text-right w-[20%]">
-              សរុប
-            </th>
-
-            <th className="px-1 py-1 text-center w-[5%]">
-              ✕
-            </th>
+            <th className="w-[45%] px-2 py-2 text-left font-semibold">ផលិតផល</th>
+            <th className="w-[12%] px-1 py-2 text-center font-semibold">ចំនួន</th>
+            <th className="w-[18%] px-1.5 py-2 text-right font-semibold">តម្លៃ</th>
+            <th className="w-[20%] px-1.5 py-2 text-right font-semibold">សរុប</th>
+            <th className="w-[5%] px-1 py-2 text-center font-semibold">✕</th>
           </tr>
         </thead>
 
         {/* BODY */}
-        <tbody>
+        <tbody className="divide-y divide-slate-200">
           {items.map((i, idx) => (
-            <tr key={idx} className="border-t">
-
-              <td className="px-1 py-1 text-left break-words">
+            <tr key={idx} className="transition-colors hover:bg-slate-50/80">
+              <td className="px-2 py-1.5 text-left font-medium break-words text-slate-800 sm:py-2">
                 {i.product.name}
               </td>
-
-              <td className="px-1 py-1 text-center">
+              <td className="px-1 py-1.5 text-center text-slate-700 tabular-nums sm:py-2">
                 {i.qty}
               </td>
-
-              <td className="px-1 py-1 text-right whitespace-nowrap">
+              <td className="px-1.5 py-1.5 text-right whitespace-nowrap text-slate-700 tabular-nums sm:py-2">
                 ${format2Digit(i.price)}
               </td>
-
-              <td className="px-1 py-1 text-right whitespace-nowrap">
+              <td className="px-1.5 py-1.5 text-right font-medium whitespace-nowrap text-slate-900 tabular-nums sm:py-2">
                 ${format2Digit(i.lineTotal)}
               </td>
-
-              <td className="px-1 py-1 text-center">
+              <td className="py-1.5 text-center sm:py-2">
                 <button
+                  type="button"
                   onClick={() => onRemove(idx)}
-                  className="text-red-600"
+                  className="rounded text-red-600 transition hover:bg-red-50 active:scale-90"
                 >
                   ❌
                 </button>
@@ -591,14 +661,14 @@ function CartTable({ items, onRemove, total, debt }) {
           ))}
 
           {/* TOTAL */}
-          <tr className="bg-gray-50 border-t">
-            <td colSpan={5} className="px-1 py-1">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-[12px]">
+          <tr className="border-t border-slate-200 bg-slate-50">
+            <td colSpan={5} className="px-2.5 py-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-slate-800 sm:text-sm">
                   សរុប
                 </span>
 
-                <span className="text-red-600 font-semibold whitespace-nowrap text-[12px]">
+                <span className="text-xs font-semibold whitespace-nowrap text-red-600 tabular-nums sm:text-sm">
                   {formatUsdKhrLine(total)}
                 </span>
               </div>
@@ -606,20 +676,19 @@ function CartTable({ items, onRemove, total, debt }) {
           </tr>
 
           {/* DEBT */}
-          <tr className="bg-gray-50 border-t">
-            <td colSpan={5} className="px-1 py-1">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-[12px]">
+          <tr className="border-t border-slate-200 bg-slate-50">
+            <td colSpan={5} className="px-2.5 py-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-slate-800 sm:text-sm">
                   ជំពាក់
                 </span>
 
-                <span className="text-red-600 font-semibold whitespace-nowrap text-[12px]">
+                <span className="text-xs font-semibold whitespace-nowrap text-red-600 tabular-nums sm:text-sm">
                   {formatUsdKhrLine(debt)}
                 </span>
               </div>
             </td>
           </tr>
-
         </tbody>
       </table>
     </div>

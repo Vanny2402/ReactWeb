@@ -114,9 +114,9 @@ export default function PurchaseList() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center py-10 text-gray-600">
-        <FiLoader className="animate-spin mr-2" size={28} />
-        កំពុងផ្ទុក...
+      <div className="flex items-center justify-center py-12 text-slate-600">
+        <FiLoader className="mr-2 animate-spin text-indigo-600" size={26} />
+        <span className="text-sm font-medium">កំពុងផ្ទុក...</span>
       </div>
     );
   }
@@ -126,98 +126,121 @@ export default function PurchaseList() {
   // =======================
 
   return (
-    <div className="p-4 max-w-6xl mx-auto">
+    <div className="mx-auto max-w-6xl px-2.5 py-3 pb-24 sm:px-6 sm:py-5">
       <TransactionDraftCard
         storageKey="myinvoice.purchase-draft"
         title="សេចក្តីព្រាងការទិញ"
         to="/purchases/add"
       />
 
-      <table className="table-auto border w-full">
-        <thead>
-          <tr className="bg-gray-100">
-            <th className="border px-2 py-1">ផលិតផល</th>
-            <th className="border px-2 py-1">ចំនួន</th>
-            <th className="border px-2 py-1">តម្លៃ</th>
-            <th className="border px-2 py-1">សរុប</th>
-          </tr>
-        </thead>
+      <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs sm:rounded-2xl">
+        <table className="w-full table-fixed border-collapse text-left text-xs sm:min-w-[540px] sm:table-auto sm:text-sm">
+          <thead>
+            <tr className="border-b border-slate-200 bg-slate-100/90 text-[11px] font-semibold text-slate-700 sm:text-xs">
+              <th className="w-[38%] border-r border-slate-200 px-2 py-2 sm:w-auto sm:px-3 sm:py-2.5">
+                ផលិតផល
+              </th>
+              <th className="w-[16%] border-r border-slate-200 px-1.5 py-2 text-right sm:w-auto sm:px-3 sm:py-2.5 sm:text-left">
+                ចំនួន
+              </th>
+              <th className="w-[22%] border-r border-slate-200 px-1.5 py-2 text-right sm:w-auto sm:px-3 sm:py-2.5 sm:text-left">
+                តម្លៃ
+              </th>
+              <th className="w-[24%] px-1.5 py-2 text-right sm:w-auto sm:px-3 sm:py-2.5 sm:text-left">
+                សរុប
+              </th>
+            </tr>
+          </thead>
 
-        <tbody>
-          {purchases.map((p) => (
-            <Fragment key={p.id}>
+          <tbody className="divide-y divide-slate-200">
+            {purchases.map((p) => (
+              <Fragment key={p.id}>
 
-              {/* Header Row */}
-              <tr className="bg-yellow-300 font-semibold">
-                <td colSpan={4} className="border px-2 py-1">
-                  <div className="flex justify-between items-center">
-                    <span>លេខសម្គាល់ {p.id}</span>
-                    <span>{formatKhDate(p.createdAt)}</span>
-                    <span>{p.supplier}</span>
+                {/* Header Row */}
+                <tr className="bg-amber-200/90 font-semibold text-slate-900">
+                  <td colSpan={4} className="border-b border-amber-300/80 px-2 py-2 sm:px-3">
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs sm:text-sm">
+                      <span className="tabular-nums">លេខសម្គាល់ {p.id}</span>
+                      <span>{formatKhDate(p.createdAt)}</span>
+                      <span className="max-w-[120px] truncate font-medium text-slate-800 sm:max-w-none">
+                        {p.supplier}
+                      </span>
 
-                    <button
-                      onClick={() => handleDelete(p.id)}
-                      className="text-red-600"
-                    >
-                      លុប
-                    </button>
-                  </div>
-                </td>
-              </tr>
-
-              {/* Items */}
-              {p.items?.length ? (
-                p.items.map((item, i) => (
-                  <tr key={`${p.id}-${i}`}>
-                    <td className="border px-2 py-1">{item.name}</td>
-                    <td className="border px-2 py-1">{item.quantity}</td>
-                    <td className="border px-2 py-1">
-                      {formatCurrency(item.price)}
-                    </td>
-                    <td className="border px-2 py-1">
-                      {formatCurrency(item.lineTotal)}
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td
-                    colSpan={4}
-                    className="border px-2 py-1 text-center text-gray-500"
-                  >
-                    មិនមានទំនិញ
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(p.id)}
+                        className="rounded-md bg-white/85 px-2 py-0.5 text-[11px] font-semibold text-red-600 transition hover:bg-red-50 hover:text-red-700 sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-xs"
+                      >
+                        លុប
+                      </button>
+                    </div>
                   </td>
                 </tr>
-              )}
 
-              {/* Total */}
-              <tr className="bg-gray-200 font-semibold">
-                <td colSpan={3} className="border px-2 py-1 text-red-600">
-                  សរុបការទិញលេខ {p.id}
-                </td>
-                <td className="border px-2 py-1">
-                  {formatCurrency(p.totalPrice)}
-                </td>
-              </tr>
+                {/* Items */}
+                {p.items?.length ? (
+                  p.items.map((item, i) => (
+                    <tr
+                      key={`${p.id}-${i}`}
+                      className="transition-colors hover:bg-slate-50/80"
+                    >
+                      <td className="break-words border-r border-slate-200 px-2 py-2 font-medium text-slate-800 sm:px-3">
+                        {item.name}
+                      </td>
+                      <td className="border-r border-slate-200 px-1.5 py-2 text-right text-slate-700 tabular-nums sm:px-3 sm:text-left">
+                        {item.quantity}
+                      </td>
+                      <td className="border-r border-slate-200 px-1.5 py-2 text-right text-slate-700 tabular-nums sm:px-3 sm:text-left">
+                        {formatCurrency(item.price)}
+                      </td>
+                      <td className="px-1.5 py-2 text-right font-medium text-slate-900 tabular-nums sm:px-3 sm:text-left">
+                        {formatCurrency(item.lineTotal)}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="px-2 py-3 text-center text-xs italic text-slate-500 sm:px-3"
+                    >
+                      មិនមានទំនិញ
+                    </td>
+                  </tr>
+                )}
 
-            </Fragment>
-          ))}
-        </tbody>
-      </table>
+                {/* Total */}
+                <tr className="bg-slate-100/90 font-semibold">
+                  <td
+                    colSpan={3}
+                    className="border-r border-slate-200 px-2 py-2 text-xs text-red-600 tabular-nums sm:px-3 sm:text-sm"
+                  >
+                    សរុបការទិញលេខ {p.id}
+                  </td>
+                  <td className="px-1.5 py-2 text-right text-slate-900 tabular-nums sm:px-3 sm:text-left">
+                    {formatCurrency(p.totalPrice)}
+                  </td>
+                </tr>
+
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       {/* Monthly Total */}
-      <div className="mt-4 text-right font-bold text-lg">
-        សរុបការទិញខែនេះ ({currentMonthName}){" "}
-        <span className="text-blue-600">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200/80 bg-blue-50/60 px-3 py-2.5 text-sm font-bold text-slate-800 sm:mt-4 sm:justify-end sm:rounded-2xl sm:px-4 sm:py-3 sm:text-lg">
+        <span>សរុបការទិញខែនេះ ({currentMonthName})</span>
+        <span className="text-blue-600 tabular-nums">
           {formatCurrency(totalThisMonth)}
         </span>
       </div>
 
       {/* Add Button */}
-      <div className="mt-6">
+      <div className="mt-4 sm:mt-5">
         <Link
           to="/purchases/add"
-          className="block w-full bg-blue-600 text-white text-center py-3 rounded"
+          className="block w-full rounded-xl bg-blue-600 py-3 text-center text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700 active:scale-[0.99] sm:text-base"
         >
           បន្ថែមការទិញ
         </Link>

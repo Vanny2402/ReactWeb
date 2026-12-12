@@ -46,7 +46,7 @@ export default function CustomerList() {
 
   const filteredCustomers = useMemo(() => {
     const q = search.toLowerCase();
-    return customers.filter(c =>
+    return customers.filter((c) =>
       c.name?.toLowerCase().includes(q)
     );
   }, [customers, search]);
@@ -57,34 +57,37 @@ export default function CustomerList() {
   );
 
   return (
-    <div className="p-4 mb-16">
+    <div className="mx-auto mb-16 max-w-4xl px-3 py-4 pb-24 sm:px-6">
       <input
-        className="w-full border rounded-xl px-4 py-2 mb-4"
+        className="mb-4 w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 shadow-2xs transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
         placeholder="ស្វែងរក..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
 
       <div className="mb-4">
-        <div className="rounded-2xl p-3 text-white bg-gradient-to-r from-indigo-500 to-purple-500 shadow">
-          <p className="font-bold">
+        <div className="rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-500 p-3.5 text-white shadow-sm sm:p-4">
+          <p className="text-sm font-bold tabular-nums sm:text-base">
             ប្រាក់ត្រូវទទួលសរុប: {usdFormatter.format(sumDebt || 0)}
           </p>
         </div>
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-10 text-gray-600">
-          <FiLoader className="animate-spin mr-2" size={26} />
+        <div className="flex items-center justify-center py-10 text-sm font-medium text-slate-600">
+          <FiLoader className="mr-2 animate-spin text-indigo-600" size={26} />
           កំពុងផ្ទុក...
         </div>
       ) : isError && customers.length === 0 ? (
-        <div role="alert" className="py-6 text-center text-red-600">
-          <p>មិនអាចទាញបញ្ជីអតិថិជនបានទេ!</p>
+        <div
+          role="alert"
+          className="rounded-2xl border border-rose-200 bg-rose-50/70 py-6 px-4 text-center text-sm text-rose-600"
+        >
+          <p className="font-medium">មិនអាចទាញបញ្ជីអតិថិជនបានទេ!</p>
           <button
             type="button"
             onClick={() => refetch()}
-            className="mt-2 rounded bg-blue-600 px-4 py-2 text-white"
+            className="mt-3 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-blue-700"
           >
             ព្យាយាមម្តងទៀត
           </button>
@@ -92,7 +95,10 @@ export default function CustomerList() {
       ) : (
         <>
           {isError && (
-            <p role="alert" className="mb-3 text-center text-sm text-red-600">
+            <p
+              role="alert"
+              className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-center text-xs font-medium text-rose-600 sm:text-sm"
+            >
               មិនអាចធ្វើបច្ចុប្បន្នភាពបានទេ។ កំពុងបង្ហាញទិន្នន័យដែលបានរក្សាទុក។
             </p>
           )}
@@ -111,18 +117,28 @@ export default function CustomerList() {
                     },
                   })
                 }
-                className="flex justify-between items-center bg-white p-4 rounded-xl shadow hover:shadow-md cursor-pointer"
+                className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs transition hover:border-indigo-200 hover:bg-slate-50/50 hover:shadow-sm sm:p-4"
               >
-                <div>
-                  <p className="font-semibold">{c.name}</p>
-                  <p className="text-sm text-gray-500">{c.phone}</p>
-                  <p className="text-sm text-gray-400">{c.address}</p>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-slate-900 sm:text-base">
+                    {c.name}
+                  </p>
+                  {c.phone && (
+                    <p className="mt-0.5 truncate text-xs text-slate-500 tabular-nums sm:text-sm">
+                      {c.phone}
+                    </p>
+                  )}
+                  {c.address && (
+                    <p className="mt-0.5 line-clamp-2 text-xs text-slate-400 sm:text-sm">
+                      {c.address}
+                    </p>
+                  )}
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <div className="flex flex-col items-end gap-0.5">
+                <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+                  <div className="flex flex-col items-end gap-0.5 tabular-nums">
                     <p
-                      className={`font-bold ${
+                      className={`text-sm font-bold sm:text-base ${
                         c.totalDebt > 0 ? "text-red-600" : "text-green-600"
                       }`}
                     >
@@ -137,14 +153,17 @@ export default function CustomerList() {
                     </p>
                   </div>
 
-                  <FiEdit
-                    size={20}
-                    className="text-blue-600 hover:text-blue-800 shrink-0"
+                  <button
+                    type="button"
+                    aria-label={`កែសម្រួល ${c.name}`}
                     onClick={(e) => {
                       e.stopPropagation();
                       navigate(`/customers/edit/${c.id}`);
                     }}
-                  />
+                    className="shrink-0 rounded-lg p-1.5 text-blue-600 transition hover:bg-blue-50 hover:text-blue-800"
+                  >
+                    <FiEdit size={19} />
+                  </button>
                 </div>
               </div>
             ))}
@@ -153,8 +172,10 @@ export default function CustomerList() {
       )}
 
       <button
+        type="button"
+        aria-label="បន្ថែមអតិថិជន"
         onClick={() => navigate("/customers/add")}
-        className="fixed bottom-20 right-5 bg-blue-600 text-white p-4 rounded-full shadow-lg"
+        className="fixed right-5 bottom-20 z-20 rounded-full bg-blue-600 p-4 text-white shadow-lg transition hover:bg-blue-700 active:scale-95"
       >
         <FiPlus size={24} />
       </button>

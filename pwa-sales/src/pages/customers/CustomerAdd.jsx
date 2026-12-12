@@ -12,6 +12,8 @@ export default function CustomerAdd() {
     name: "",
     phone: "",
     address: "",
+    company: "",
+    customerGroup: "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -45,9 +47,6 @@ export default function CustomerAdd() {
       <h1 className="text-xl font-bold mb-4">បង្កើតអតិថិជន</h1>
 
       <form className="space-y-3" onSubmit={handleSave}>
-        <label className="block">
-          ឈ្មោះអតិថិជន <span aria-hidden="true" className="ml-0.5 text-xs text-red-600">*</span>
-        </label>
         <input
           type="text"
           name="name"
@@ -57,10 +56,6 @@ export default function CustomerAdd() {
           onChange={handleChange}
           required
         />
-
-        <label className="block">
-          លេខទូរស័ព្ទ
-        </label>
         <input
           type="text"
           name="phone"
@@ -69,16 +64,31 @@ export default function CustomerAdd() {
           value={form.phone}
           onChange={handleChange}
         />
-
-        <label className="block">
-          ឈ្មោះគណនីហ្វេសបុក
-        </label>
         <input
           type="text"
           name="address"
           placeholder="ឈ្មោះគណនី.."
           className="w-full border px-4 py-3 rounded-xl"
           value={form.address}
+          onChange={handleChange}
+        />
+        <select
+          name="company"
+          value={form.company || "បាយ័ន"}
+          onChange={handleChange}
+          className="w-full rounded-xl border bg-white px-4 py-3 text-slate-800"
+        >
+          <option value="បាយ័ន">បាយ័ន</option>
+          <option value="អ៊ិនជា">អ៊ិនជា</option>
+          <option value="ស៊ីបុង">ស៊ីបុង</option>
+          <option value="ខាងក្រៅ">ខាងក្រៅ</option>
+        </select>
+        <input
+          type="text"
+          name="customerGroup"
+          placeholder="ឈ្មោះក្រុម"
+          className="w-full border px-4 py-3 rounded-xl"
+          value={form.customerGroup}
           onChange={handleChange}
         />
 

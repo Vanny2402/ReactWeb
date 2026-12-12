@@ -12,7 +12,13 @@ export default function CustomerEdit() {
   const customerId = Number(id);
 
   const [customer, setCustomer] = useState(null);
-  const [form, setForm] = useState({ name: "", phone: "", address: "" });
+  const [form, setForm] = useState({
+    name: "",
+    phone: "",
+    address: "",
+    company: "",
+    customerGroup: "",
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -36,6 +42,8 @@ export default function CustomerEdit() {
           name: data.name || "",
           phone: data.phone || "",
           address: data.address || "",
+          company: data.company || "",
+          customerGroup: data.customerGroup || "",
         });
       } catch (err) {
         console.error(err);
@@ -93,6 +101,8 @@ if (loading) {
         <FormRow label="ឈ្មោះ" name="name" value={form.name} onChange={handleChange} required />
         <FormRow label="លេខទូរស័ព្ទ" name="phone" value={form.phone} onChange={handleChange} />
         <FormRow label="ហ្វេសបុក" name="address" value={form.address} onChange={handleChange} />
+        <FormRow label="ក្រុមហ៊ុន" name="company" value={form.company} onChange={handleChange} />
+        <FormRow label="ក្រុម" name="customerGroup" value={form.customerGroup} onChange={handleChange} />
         <button
           type="submit"
           disabled={saving}
