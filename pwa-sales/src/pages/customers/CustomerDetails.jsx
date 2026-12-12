@@ -228,6 +228,11 @@ export default function CustomerDetails() {
                         .replace(/\//g, ".")}{" "}
                       <span className="text-gray-400">#{s.id}</span>
                     </p>
+                    {s.itemNames?.length > 0 && (
+                      <p className="mt-1 break-words text-xs text-gray-600">
+                        {s.itemNames.join(" · ")}
+                      </p>
+                    )}
                     <button
                       type="button"
                       onClick={() =>
