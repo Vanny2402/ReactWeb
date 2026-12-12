@@ -9,7 +9,7 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen bg-gray-100 pb-16">
       {/* Header */}
-      <header className="bg-white shadow p-4 flex items-center">
+      <header className="sticky top-0 z-50 bg-white shadow p-4 flex items-center">
         <button onClick={() => setMenuOpen(true)}>☰</button>
         <h1 className="ml-4 font-semibold">គ្រប់គ្រងការលក់</h1>
       </header>

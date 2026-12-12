@@ -4,6 +4,10 @@ export const createSale = (data) => api.post("/sales", data);
 export const getSaleById = (id) => api.get(`/sales/${id}`);
 export const updateSale = (id, data) => api.put(`/sales/${id}`, data);
 export const removeSale = (id) => api.delete(`/sales/${id}`);
+export const getProductSalesHistory = (productId, { page, size }) =>
+  api.get(`/sales/products/${productId}/history`, {
+    params: { page, size },
+  });
 
 export const getSalesByDate = ({ startDate, endDate, page, size }) =>
   api.get("/sales/by-date", {
@@ -26,6 +30,7 @@ const saleApi = {
   getSaleById,
   updateSale,
   removeSale,
+  getProductSalesHistory,
   getSalesByDate,
   getSalesListByDate,
   getSalesByDateSummary,

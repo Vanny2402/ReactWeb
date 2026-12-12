@@ -93,7 +93,7 @@ export default function CustomerDetails() {
 
         <div className="p-4 space-y-5">
 
-          <div className="sticky top-0 z-30 -mx-4 px-4 pt-4 pb-2 space-y-3 bg-white">
+          <div className="sticky top-14 z-30 -mx-4 px-4 pt-4 pb-2 space-y-3 bg-white">
             <div className="bg-indigo-700 rounded-xl flex items-center text-white shadow-sm">
               <button
                 type="button"

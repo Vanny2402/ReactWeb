@@ -158,39 +158,45 @@ export default function ProductList() {
 
 }
 
-function ProductCard({ product, Purchase, Sale ,onEdit}) {
+function ProductCard({ product, Purchase, Sale, onEdit }) {
   return (
     <div className="bg-white shadow-md rounded-xl p-4 hover:shadow-lg transition border relative">
       {/* Edit Icon */}
       <button
         onClick={() => onEdit(product.id)}  // ✅ call edit handler
-        className="absolute top-3 right-3 text-blue-600 hover:text-blue-800"
+        className="absolute top-3 right-3 z-10 text-blue-600 hover:text-blue-800"
       >
         <FiEdit size={20} />
       </button>
 
-      {/* Product Name */}
-      <h2 className="text-lg font-bold mb-2">{product.name}  ({product.productType})</h2>
+      <Link
+        to={`/products/${product.id}/history`}
+        className="block pr-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        aria-label={`View sales history for ${product.name}`}
+      >
+        <h2 className="text-lg font-bold mb-2">
+          {product.name} ({product.productType})
+        </h2>
 
-      {/* Product Details */}
-      <div className="text-sm text-gray-600 space-y-1">
-        <p className="flex items-center justify-between">
-          <span className="font-semibold">ចំនួនស្តុក:</span>
-          <span
-            className={`px-1 py-1 rounded text-white ${product.stock > 10
-                ? "bg-green-600"
-                : product.stock > 0
-                  ? "bg-yellow-500"
-                  : "bg-red-600"
-              }`}
-          >
-            {product.stock}
-          </span>
-          <span className="ml-40 font-semibold">
-            {currencyFormatter.format(product.price)}
-          </span>
-        </p>
-      </div>
+        <div className="text-sm text-gray-600 space-y-1">
+          <p className="flex items-center justify-between">
+            <span className="font-semibold">ចំនួនស្តុក:</span>
+            <span
+              className={`px-1 py-1 rounded text-white ${product.stock > 10
+                  ? "bg-green-600"
+                  : product.stock > 0
+                    ? "bg-yellow-500"
+                    : "bg-red-600"
+                }`}
+            >
+              {product.stock}
+            </span>
+            <span className="ml-4 font-semibold">
+              {currencyFormatter.format(product.price)}
+            </span>
+          </p>
+        </div>
+      </Link>
 
       {/* Action Buttons */}
       <div className="mt-3 flex gap-2">
