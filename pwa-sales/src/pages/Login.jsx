@@ -28,14 +28,17 @@ export default function Login() {
         passwordType: typeof submittedPassword,
         passwordLength: submittedPassword.length,
         apiBaseURL: api.defaults.baseURL,
+        stage: "requesting CSRF token",
         responseStatus: "pending",
       });
     }
     setError("");
     setIsSubmitting(true);
 
+    let stage = "requesting CSRF token";
     try {
       await refreshCsrfToken();
+      stage = "submitting credentials";
       const response = await api.post("/auth/login", {
         username: submittedUsername,
         password: submittedPassword,
@@ -43,24 +46,37 @@ export default function Login() {
       if (debugEnabled) {
         setDebugInfo((current) => ({
           ...current,
+          stage,
           responseStatus: response.status,
         }));
       }
+      stage = "refreshing CSRF token after login";
       await refreshCsrfToken();
+      stage = "checking authenticated session";
       await queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
       setError("");
       navigate("customers", { replace: true });
     } catch (loginError) {
+      const status = loginError.response?.status;
+      const errorDetails = status
+        ? `HTTP ${status}${loginError.response?.statusText ? ` ${loginError.response.statusText}` : ""}`
+        : `No HTTP response${loginError.code ? ` (${loginError.code})` : ""}`;
       if (debugEnabled) {
         setDebugInfo((current) => ({
           ...current,
-          responseStatus: loginError.response?.status ?? "network error",
+          stage,
+          responseStatus: status ?? "network error",
+          error: errorDetails,
         }));
       }
       if (loginError.response?.status === 401) {
         setError("ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ!");
       } else {
-        console.error("Login request failed", loginError);
+        console.error("Login request failed", {
+          stage,
+          status: status ?? null,
+          code: loginError.code ?? null,
+        });
         setError("មិនអាចភ្ជាប់ទៅម៉ាស៊ីនមេបានទេ!");
       }
     } finally {
