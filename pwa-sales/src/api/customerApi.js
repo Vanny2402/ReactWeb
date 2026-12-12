@@ -39,6 +39,20 @@ export const getSalesByCustomerId = async (id) => {
   return res.data;
 };
 
+export const getPaymentHistoryByCustomerId = async (id, page) => {
+  const res = await api.get(`/customers/${id}/payments/history`, {
+    params: { page, size: 20 },
+  });
+  return res.data;
+};
+
+export const getSaleHistoryByCustomerId = async (id, page) => {
+  const res = await api.get(`/customers/${id}/sales/history`, {
+    params: { page, size: 20 },
+  });
+  return res.data;
+};
+
 // -------------------- Export --------------------
 export default {
   createCustomer,
@@ -48,4 +62,6 @@ export default {
   removeCustomer,
   getPaymentsByCustomerId,
   getSalesByCustomerId,
+  getPaymentHistoryByCustomerId,
+  getSaleHistoryByCustomerId,
 };

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { FiLoader } from "react-icons/fi";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import customerApi from "../../api/customerApi";
 import { formatUsdKhrLine } from "../../utils/formatAmount";
 
@@ -33,16 +33,24 @@ export default function CustomerDetails() {
     staleTime: 60_000,
   });
 
-  const paymentsQuery = useQuery({
+  const paymentsQuery = useInfiniteQuery({
     queryKey: ["customer-payments", id],
-    queryFn: () => customerApi.getPaymentsByCustomerId(id),
+    queryFn: ({ pageParam }) =>
+      customerApi.getPaymentHistoryByCustomerId(id, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) =>
+      lastPage.last ? undefined : lastPage.number + 1,
     enabled: !!id && activeTab === "payment",
     staleTime: 60_000,
   });
 
-  const salesQuery = useQuery({
+  const salesQuery = useInfiniteQuery({
     queryKey: ["customer-sales", id],
-    queryFn: () => customerApi.getSalesByCustomerId(id),
+    queryFn: ({ pageParam }) =>
+      customerApi.getSaleHistoryByCustomerId(id, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) =>
+      lastPage.last ? undefined : lastPage.number + 1,
     enabled: !!id && activeTab === "sale",
     staleTime: 60_000,
   });
@@ -52,21 +60,22 @@ export default function CustomerDetails() {
     activeTab === "payment"
       ? paymentsQuery.isLoading
       : salesQuery.isLoading;
+  const activeHistoryQuery =
+    activeTab === "payment" ? paymentsQuery : salesQuery;
 
   /* ================= MEMO DATA ================= */
   const customerPayments = useMemo(() => {
-    return [...(paymentsQuery.data || [])].sort(
-      (a, b) => new Date(b.paymentDate) - new Date(a.paymentDate)
-    );
+    return paymentsQuery.data?.pages.flatMap((page) => page.content) ?? [];
   }, [paymentsQuery.data]);
 
   const customerSales = useMemo(() => {
-    return [...(salesQuery.data || [])].sort(
-      (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-    );
+    return salesQuery.data?.pages.flatMap((page) => page.content) ?? [];
   }, [salesQuery.data]);
 
   const formatAmount = (val) => Number(val || 0).toFixed(2);
+  const historyCount = activeHistoryQuery.data?.pages[0]?.totalElements ?? 0;
+  const loadedHistoryCount =
+    activeTab === "payment" ? customerPayments.length : customerSales.length;
 
   /* ================= UI ================= */
   if (customerQuery.isLoading && !customer) {
@@ -162,45 +171,122 @@ export default function CustomerDetails() {
           )}
 
           {/* ================= PAYMENT ================= */}
-          {!activeHistoryLoading && activeTab === "payment" && (
+          {!activeHistoryLoading &&
+            activeHistoryQuery.isError &&
+            !activeHistoryQuery.data && (
+            <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-center text-sm text-red-700">
+              <p>មិនអាចផ្ទុកប្រវត្តិបានទេ</p>
+              <button
+                type="button"
+                onClick={() => activeHistoryQuery.refetch()}
+                className="mt-2 font-semibold underline"
+              >
+                ព្យាយាមម្តងទៀត
+              </button>
+            </div>
+          )}
+
+          {!activeHistoryLoading &&
+            (!activeHistoryQuery.isError || activeHistoryQuery.data) &&
+            loadedHistoryCount === 0 && (
+              <p className="rounded-lg bg-gray-50 p-6 text-center text-sm text-gray-500">
+                {activeTab === "payment"
+                  ? "មិនទាន់មានប្រវត្តិការបង់ប្រាក់ទេ"
+                  : "មិនទាន់មានប្រវត្តិការលក់ទេ"}
+              </p>
+            )}
+
+          {!activeHistoryLoading &&
+            (!activeHistoryQuery.isError || activeHistoryQuery.data) &&
+            activeTab === "payment" &&
+            customerPayments.length > 0 && (
             <ul className="text-sm space-y-2">
               {customerPayments.map((p) => (
-                <li key={p.id} className="flex justify-between">
-                  <span>
-                    {new Date(p.paymentDate)
-                      .toLocaleDateString("en-GB")
-                      .replace(/\//g, "-")}
-                    {" "}#{p.id}
-                    <span className="text-red-400 text-xs ml-1">
-                      {p.remark}
-                    </span>
+                <li
+                  key={p.id}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-gray-100 bg-gray-50 p-3"
+                >
+                  <div className="min-w-0">
+                    <p className="font-medium text-gray-800">
+                      {new Date(p.paymentDate)
+                        .toLocaleDateString("en-GB")
+                        .replace(/\//g, "-")}{" "}
+                      <span className="text-gray-400">#{p.id}</span>
+                    </p>
+                    {p.remark && (
+                      <p className="truncate text-xs text-gray-500">
+                        {p.remark}
+                      </p>
+                    )}
+                  </div>
+                  <span className="shrink-0 font-semibold text-gray-800">
+                    ${formatAmount(p.amount)}
                   </span>
-                  <span>${formatAmount(p.amount)}</span>
                 </li>
               ))}
             </ul>
           )}
 
-          {/* ================= SALE ================= */}
-          {!activeHistoryLoading && activeTab === "sale" && (
-            <ul className="text-sm space-y-1">
+          {!activeHistoryLoading &&
+            (!activeHistoryQuery.isError || activeHistoryQuery.data) &&
+            activeTab === "sale" &&
+            customerSales.length > 0 && (
+            <ul className="text-sm space-y-2">
               {customerSales.map((s) => (
-                <li key={s.id} className="flex justify-between">
-                  <span>
-                    {new Date(s.createdAt)
-                      .toLocaleDateString("en-GB")
-                      .replace(/\//g, ".")}
-                    {" "}#{s.id}
-                    <span className="text-red-400 text-xs ml-1">
-                      {s.items?.length
-                        ? s.items.map((i) => i.productName).join("|")
-                        : s.remark}
-                    </span>
+                <li
+                  key={s.id}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-gray-100 bg-gray-50 p-3"
+                >
+                  <div className="min-w-0">
+                    <p className="font-medium text-gray-800">
+                      {new Date(s.createdAt)
+                        .toLocaleDateString("en-GB")
+                        .replace(/\//g, ".")}{" "}
+                      <span className="text-gray-400">#{s.id}</span>
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate(`/sales/SaleDetails/${s.id}`, {
+                          state: { customer },
+                        })
+                      }
+                      className="mt-1 text-xs font-semibold text-indigo-600 underline"
+                    >
+                      មើលវិក្កយបត្រ
+                    </button>
+                  </div>
+                  <span className="shrink-0 font-semibold text-gray-800">
+                    ${formatAmount(s.totalPrice)}
                   </span>
-                  <span>${formatAmount(s.totalPrice)}</span>
                 </li>
               ))}
             </ul>
+          )}
+
+          {!activeHistoryLoading && loadedHistoryCount > 0 && (
+            <div className="space-y-3 pb-2 text-center">
+              <p className="text-xs text-gray-500">
+                បង្ហាញ {loadedHistoryCount} ក្នុងចំណោម {historyCount} កំណត់ត្រា
+              </p>
+              {activeHistoryQuery.hasNextPage && (
+                <button
+                  type="button"
+                  onClick={() => activeHistoryQuery.fetchNextPage()}
+                  disabled={activeHistoryQuery.isFetchingNextPage}
+                  className="w-full rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 disabled:opacity-60"
+                >
+                  {activeHistoryQuery.isFetchingNextPage
+                    ? "កំពុងផ្ទុក..."
+                    : "ផ្ទុកប្រវត្តិចាស់ៗ"}
+                </button>
+              )}
+              {activeHistoryQuery.isFetchNextPageError && (
+                <p className="text-sm text-red-600">
+                  មិនអាចផ្ទុកទំព័របន្ទាប់បានទេ
+                </p>
+              )}
+            </div>
           )}
 
         </div>
