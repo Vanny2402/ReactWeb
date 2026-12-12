@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
-import { FiLoader } from "react-icons/fi";
+import { FiArrowLeft, FiLoader, FiPlus } from "react-icons/fi";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import customerApi from "../../api/customerApi";
 import { formatUsdKhrLine } from "../../utils/formatAmount";
@@ -94,8 +94,7 @@ export default function CustomerDetails() {
         <div className="p-4 space-y-5">
 
           <div className="sticky top-0 z-30 -mx-4 px-4 pt-4 pb-2 space-y-3 bg-white">
-            <div className="flex items-center gap-2">
-              {/* ================= BACK BUTTON (FIXED NAV FLOW) ================= */}
+            <div className="bg-indigo-700 rounded-xl flex items-center text-white shadow-sm">
               <button
                 type="button"
                 onClick={() =>
@@ -103,30 +102,13 @@ export default function CustomerDetails() {
                     ? navigate("/customers", { state: { listRestore } })
                     : navigate(-1)
                 }
-                className="shrink-0 text-sm font-semibold flex items-center gap-1 rounded-lg bg-indigo-600 text-white px-3 py-2 shadow-sm hover:bg-indigo-700 active:bg-indigo-800 transition-colors"
+                aria-label="ត្រឡប់ក្រោយ"
+                title="ត្រឡប់ក្រោយ"
+                className="ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-indigo-600 active:bg-indigo-800"
               >
-                ← ត្រឡប់ក្រោយ
+                <FiArrowLeft size={22} />
               </button>
 
-              <button
-                onClick={() =>
-                  navigate(
-                    activeTab === "payment"
-                      ? `/payments/add/${customer?.id}`
-                      : `/sales/ProductSale?customerId=${customer?.id}`,
-                    { state: { customer } }
-                  )
-                }
-                className="flex-1 min-w-0 bg-indigo-600 text-white py-2 px-2 rounded-xl font-semibold text-sm text-center"
-              >
-                {activeTab === "payment"
-                  ? "បង់ប្រាក់បន្ថែម"
-                  : "លក់បន្ថែម"}
-              </button>
-            </div>
-
-            {/* ================= CUSTOMER HEADER ================= */}
-            <div className="bg-indigo-700 rounded-xl flex items-center text-white shadow-sm">
               <div className="flex-1 flex flex-col gap-0.5 px-2 py-2 min-w-0">
                 <p className="font-semibold truncate">{customer?.name}</p>
                 <p className="text-xs font-semibold truncate">
@@ -288,6 +270,26 @@ export default function CustomerDetails() {
               )}
             </div>
           )}
+
+          <button
+            type="button"
+            onClick={() =>
+              navigate(
+                activeTab === "payment"
+                  ? `/payments/add/${customer?.id}`
+                  : `/sales/ProductSale?customerId=${customer?.id}`,
+                { state: { customer } }
+              )
+            }
+            disabled={!customer}
+            aria-label={
+              activeTab === "payment" ? "បង់ប្រាក់បន្ថែម" : "លក់បន្ថែម"
+            }
+            title={activeTab === "payment" ? "បង់ប្រាក់បន្ថែម" : "លក់បន្ថែម"}
+            className="fixed bottom-20 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg transition hover:bg-indigo-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <FiPlus size={26} />
+          </button>
 
         </div>
       </div>
