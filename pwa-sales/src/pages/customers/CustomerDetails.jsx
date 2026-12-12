@@ -213,39 +213,33 @@ export default function CustomerDetails() {
             (!activeHistoryQuery.isError || activeHistoryQuery.data) &&
             activeTab === "sale" &&
             customerSales.length > 0 && (
-            <ul className="text-sm space-y-2">
+            <ul className="text-sm space-y-1">
               {customerSales.map((s) => (
-                <li
-                  key={s.id}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-gray-100 bg-gray-50 p-3"
-                >
-                  <div className="min-w-0">
-                    <p className="font-medium text-gray-800">
+                <li key={s.id}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate(`/sales/SaleDetails/${s.id}`, {
+                        state: { customer },
+                      })
+                    }
+                    className="flex w-full items-center justify-between gap-3 rounded px-1 py-1 text-left transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  >
+                    <span className="min-w-0 flex-1 break-words">
                       {new Date(s.createdAt)
                         .toLocaleDateString("en-GB")
                         .replace(/\//g, ".")}{" "}
-                      <span className="text-gray-400">#{s.id}</span>
-                    </p>
-                    {s.itemNames?.length > 0 && (
-                      <p className="mt-1 break-words text-xs text-gray-600">
-                        {s.itemNames.join(" · ")}
-                      </p>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigate(`/sales/SaleDetails/${s.id}`, {
-                          state: { customer },
-                        })
-                      }
-                      className="mt-1 text-xs font-semibold text-indigo-600 underline"
-                    >
-                      មើលវិក្កយបត្រ
-                    </button>
-                  </div>
-                  <span className="shrink-0 font-semibold text-gray-800">
-                    ${formatAmount(s.totalPrice)}
-                  </span>
+                      #{s.id}
+                      {s.itemNames?.length > 0 && (
+                        <span className="ml-1 text-xs text-red-500">
+                          {s.itemNames.join(" | ")}
+                        </span>
+                      )}
+                    </span>
+                    <span className="shrink-0 font-medium">
+                      ${formatAmount(s.totalPrice)}
+                    </span>
+                  </button>
                 </li>
               ))}
             </ul>
