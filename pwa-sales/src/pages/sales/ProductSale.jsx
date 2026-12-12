@@ -299,7 +299,7 @@ export default function ProductSale() {
 
   /* ================= UI ================= */
   return (
-    <div className="p-4 max-w-lg mx-auto space-y-4">
+    <div className="mx-auto max-w-lg space-y-4 px-3 py-4 sm:p-4">
       {draftMessage && (
         <p role="status" className="rounded-lg bg-blue-50 p-3 text-sm text-blue-800">
           {draftMessage}
@@ -343,7 +343,7 @@ export default function ProductSale() {
       <button
         onClick={handleAddToCart}
         disabled={loadingProducts}
-        className="w-full flex justify-center items-center gap-2 bg-blue-600 text-white py-2 rounded"
+        className="flex min-h-11 w-full items-center justify-center gap-2 rounded bg-blue-600 py-2 text-white"
       >
         <ShoppingCartIcon className="h-5 w-5" />
         បន្ថែមទៅកន្ត្រក
@@ -356,12 +356,12 @@ export default function ProductSale() {
       <InputRow label="ទឹកប្រាក់បង់ $" name="paidAmount" value={form.paidAmount} onChange={handleChange} type="number" step="0.01" inputMode="decimal" lang="en" />
       <InputRow label="ចំណាំ" name="remark" value={form.remark} onChange={handleChange} />
 
-      <div className="flex gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {draftEnabled && (
           <button
             type="button"
             onClick={discardDraft}
-            className="flex-1 bg-red-100 text-red-700 py-2 rounded"
+            className="min-h-11 w-full rounded bg-red-100 py-2 text-red-700"
           >
             លុបសេចក្តីព្រាង
           </button>
@@ -369,7 +369,7 @@ export default function ProductSale() {
         <button
           type="button"
           onClick={saveDraft}
-          className="flex-1 bg-blue-100 text-blue-800 py-2 rounded"
+          className="min-h-11 w-full rounded bg-blue-100 py-2 text-blue-800"
         >
           រក្សាទុកសេចក្តីព្រាង
         </button>
@@ -377,7 +377,7 @@ export default function ProductSale() {
       <button
         onClick={handleSave}
         disabled={saveMutation.isPending}
-        className="w-full bg-green-600 text-white py-2 rounded"
+        className="min-h-11 w-full rounded bg-green-600 py-2 text-white"
       >
         {saveMutation.isPending ? "កំពុងរក្សាទុក..." : "យល់ព្រម"}
       </button>
@@ -464,9 +464,9 @@ function SearchDropdown({
   onFocus,
 }) {
   return (
-    <div className="flex gap-3 relative">
-      <label className="w-32">{label}</label>
-      <div className="flex-1 relative">
+    <div className="relative flex min-w-0 flex-col gap-1 sm:grid sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center sm:gap-3">
+      <label className="text-sm font-medium text-gray-700">{label}</label>
+      <div className="relative min-w-0">
         <input
           value={open ? search : selectedName ?? search}
           lang="km"
@@ -477,7 +477,7 @@ function SearchDropdown({
             setOpen(true);
           }}
           onFocus={onFocus}
-          className="w-full border rounded px-3 py-2"
+          className="min-h-11 w-full min-w-0 rounded border px-3 py-2"
           placeholder="ស្វែងរក..."
         />
         {open && search && (
@@ -491,7 +491,7 @@ function SearchDropdown({
                     setSearch(o.name);
                     setOpen(false);
                   }}
-                  className="px-3 py-2 hover:bg-blue-100 cursor-pointer"
+                  className="flex min-h-11 cursor-pointer items-center px-3 py-2 hover:bg-blue-100"
                 >
                   {renderItem ? renderItem(o) : o.name}
                 </li>
@@ -513,12 +513,12 @@ function InputRow({ label, type = "text", inputMode = "text", lang = "km", ...pr
     inputMode,
     lang,
     ...props,
-    className: "flex-1 border rounded px-3 py-2",
+    className: "min-h-11 w-full min-w-0 border rounded px-3 py-2",
   };
 
   return (
-    <div className="flex gap-3">
-      <label className="w-32">{label}</label>
+    <div className="flex min-w-0 flex-col gap-1 sm:grid sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center sm:gap-3">
+      <label className="text-sm font-medium text-gray-700">{label}</label>
       {type === "number" ? (
         <NumericKeypadInput {...inputProps} />
       ) : (
@@ -530,98 +530,106 @@ function InputRow({ label, type = "text", inputMode = "text", lang = "km", ...pr
 
 function CartTable({ items, onRemove, total, debt }) {
   return (
-    <div className="w-full border rounded">
-      <table className="w-full text-[11px] border-collapse">
+    <>
+      <div className="space-y-3 sm:hidden">
+        {items.map((item, idx) => (
+          <article key={`${item.product.id}-${idx}`} className="rounded-xl border bg-white p-3 shadow-sm">
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="min-w-0 break-words font-semibold">{item.product.name}</h3>
+              <button
+                type="button"
+                aria-label={`Remove ${item.product.name}`}
+                onClick={() => onRemove(idx)}
+                className="min-h-11 shrink-0 rounded-lg bg-red-50 px-3 text-sm font-semibold text-red-700"
+              >
+                លុប
+              </button>
+            </div>
+            <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+              <div>
+                <dt className="text-gray-500">ចំនួន</dt>
+                <dd className="font-medium">{item.qty}</dd>
+              </div>
+              <div>
+                <dt className="text-gray-500">តម្លៃ</dt>
+                <dd className="font-medium">${format2Digit(item.price)}</dd>
+              </div>
+              <div className="col-span-2 border-t pt-2">
+                <dt className="text-gray-500">សរុប</dt>
+                <dd className="font-semibold">${format2Digit(item.lineTotal)}</dd>
+              </div>
+            </dl>
+          </article>
+        ))}
+        <div className="space-y-2 rounded-xl bg-gray-50 p-3 text-sm">
+          <div className="flex items-start justify-between gap-3">
+            <span className="font-semibold">សរុប</span>
+            <span className="text-right font-semibold text-red-600">{formatUsdKhrLine(total)}</span>
+          </div>
+          <div className="flex items-start justify-between gap-3 border-t pt-2">
+            <span className="font-semibold">ជំពាក់</span>
+            <span className="text-right font-semibold text-red-600">{formatUsdKhrLine(debt)}</span>
+          </div>
+        </div>
+      </div>
 
-        {/* HEADER */}
-        <thead className="bg-gray-100">
-          <tr>
-            <th className="px-1 py-1 text-left w-[45%]">
-              ផលិតផល
-            </th>
-
-            <th className="px-1 py-1 text-center w-[12%]">
-              ចំនួន
-            </th>
-
-            <th className="px-1 py-1 text-right w-[18%]">
-              តម្លៃ
-            </th>
-
-            <th className="px-1 py-1 text-right w-[20%]">
-              សរុប
-            </th>
-
-            <th className="px-1 py-1 text-center w-[5%]">
-              ✕
-            </th>
-          </tr>
-        </thead>
-
-        {/* BODY */}
-        <tbody>
-          {items.map((i, idx) => (
-            <tr key={idx} className="border-t">
-
-              <td className="px-1 py-1 text-left break-words">
-                {i.product.name}
-              </td>
-
-              <td className="px-1 py-1 text-center">
-                {i.qty}
-              </td>
-
-              <td className="px-1 py-1 text-right whitespace-nowrap">
-                ${format2Digit(i.price)}
-              </td>
-
-              <td className="px-1 py-1 text-right whitespace-nowrap">
-                ${format2Digit(i.lineTotal)}
-              </td>
-
-              <td className="px-1 py-1 text-center">
-                <button
-                  onClick={() => onRemove(idx)}
-                  className="text-red-600"
-                >
-                  ❌
-                </button>
+      <div className="hidden w-full overflow-x-auto rounded border sm:block">
+        <table className="w-full min-w-[32rem] border-collapse text-[11px]">
+          <thead className="bg-gray-100">
+            <tr>
+              <th className="w-[45%] px-1 py-1 text-left">ផលិតផល</th>
+              <th className="w-[12%] px-1 py-1 text-center">ចំនួន</th>
+              <th className="w-[18%] px-1 py-1 text-right">តម្លៃ</th>
+              <th className="w-[20%] px-1 py-1 text-right">សរុប</th>
+              <th className="w-[5%] px-1 py-1 text-center">✕</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item, idx) => (
+              <tr key={`${item.product.id}-${idx}`} className="border-t">
+                <td className="break-words px-1 py-1 text-left">{item.product.name}</td>
+                <td className="px-1 py-1 text-center">{item.qty}</td>
+                <td className="whitespace-nowrap px-1 py-1 text-right">
+                  ${format2Digit(item.price)}
+                </td>
+                <td className="whitespace-nowrap px-1 py-1 text-right">
+                  ${format2Digit(item.lineTotal)}
+                </td>
+                <td className="px-1 py-1 text-center">
+                  <button
+                    type="button"
+                    aria-label={`Remove ${item.product.name}`}
+                    onClick={() => onRemove(idx)}
+                    className="min-h-11 min-w-11 text-red-600"
+                  >
+                    ❌
+                  </button>
+                </td>
+              </tr>
+            ))}
+            <tr className="border-t bg-gray-50">
+              <td colSpan={5} className="px-1 py-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-[12px] font-semibold">សរុប</span>
+                  <span className="whitespace-nowrap text-[12px] font-semibold text-red-600">
+                    {formatUsdKhrLine(total)}
+                  </span>
+                </div>
               </td>
             </tr>
-          ))}
-
-          {/* TOTAL */}
-          <tr className="bg-gray-50 border-t">
-            <td colSpan={5} className="px-1 py-1">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-[12px]">
-                  សរុប
-                </span>
-
-                <span className="text-red-600 font-semibold whitespace-nowrap text-[12px]">
-                  {formatUsdKhrLine(total)}
-                </span>
-              </div>
-            </td>
-          </tr>
-
-          {/* DEBT */}
-          <tr className="bg-gray-50 border-t">
-            <td colSpan={5} className="px-1 py-1">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-[12px]">
-                  ជំពាក់
-                </span>
-
-                <span className="text-red-600 font-semibold whitespace-nowrap text-[12px]">
-                  {formatUsdKhrLine(debt)}
-                </span>
-              </div>
-            </td>
-          </tr>
-
-        </tbody>
-      </table>
-    </div>
+            <tr className="border-t bg-gray-50">
+              <td colSpan={5} className="px-1 py-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-[12px] font-semibold">ជំពាក់</span>
+                  <span className="whitespace-nowrap text-[12px] font-semibold text-red-600">
+                    {formatUsdKhrLine(debt)}
+                  </span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
