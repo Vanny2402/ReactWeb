@@ -286,7 +286,7 @@ export default function CustomerDetails() {
               activeTab === "payment" ? "បង់ប្រាក់បន្ថែម" : "លក់បន្ថែម"
             }
             title={activeTab === "payment" ? "បង់ប្រាក់បន្ថែម" : "លក់បន្ថែម"}
-            className="fixed bottom-20 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg transition hover:bg-indigo-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
+            className="fixed bottom-20 right-5 z-40 flex items-center justify-center rounded-full bg-blue-600 p-4 text-white shadow-lg transition hover:bg-blue-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <svg
               stroke="currentColor"
