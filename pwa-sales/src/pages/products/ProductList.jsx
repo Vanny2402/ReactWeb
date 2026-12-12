@@ -92,18 +92,18 @@ export default function ProductList() {
         {/* Inventory totals stay global while the product rows are paged. */}
         <div className="flex gap-6 text-sm font-semibold text-gray-700">
           <span>
-            តម្លៃទិញចូលសរុប:{" "}
+            តម្លៃទិញចូលពិតសរុប:{" "}
             <span className="text-green-600">
               {inventorySummary
-                ? Number(inventorySummary.totalPurchaseValue).toLocaleString()
+                ? currencyFormatter.format(Number(inventorySummary.totalPurchaseValue))
                 : summaryError ? "មិនអាចផ្ទុកបាន" : "កំពុងផ្ទុក..."}
             </span>
           </span>
           <span>
-            តម្លៃលក់ចេញសរុប:{" "}
+            តម្លៃលក់ប៉ាន់ស្មានស្តុកបច្ចុប្បន្ន:{" "}
             <span className="text-red-600">
               {inventorySummary
-                ? Number(inventorySummary.totalSalesValue).toLocaleString()
+                ? currencyFormatter.format(Number(inventorySummary.totalSalesValue))
                 : summaryError ? "មិនអាចផ្ទុកបាន" : "កំពុងផ្ទុក..."}
             </span>
           </span>

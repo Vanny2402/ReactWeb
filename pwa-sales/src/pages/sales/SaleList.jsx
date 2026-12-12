@@ -100,6 +100,10 @@ export default function SaleList() {
       queryClient.invalidateQueries({
         queryKey: ["products"],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["product-sales-history"],
+        refetchType: "none",
+      });
 
       queryClient.invalidateQueries({
         queryKey: ["customers"],

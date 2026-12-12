@@ -56,6 +56,10 @@ export default function ProductModify() {
     try {
       await updateProduct(id, form);
       await queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({
+        queryKey: ["product-sales-history"],
+        refetchType: "none",
+      });
       navigate("/products");
     } catch (err) {
       console.error(err);

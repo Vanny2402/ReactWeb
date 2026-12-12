@@ -201,6 +201,10 @@ export default function PurchaseAdd() {
     try {
       await createPurchase(buildPurchasePayload());
       await queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({
+        queryKey: ["product-sales-history"],
+        refetchType: "none",
+      });
       navigate("/purchases");
     } catch (err) {
       console.error("Save failed", err);

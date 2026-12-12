@@ -175,6 +175,10 @@ export default function ProductSale() {
         refetchType: "none",
       });
       queryClient.invalidateQueries({
+        queryKey: ["product-sales-history"],
+        refetchType: "none",
+      });
+      queryClient.invalidateQueries({
         queryKey: ["payment-report-page"],
         refetchType: "none",
       });

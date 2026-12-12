@@ -1,5 +1,6 @@
 import { useEffect, useState, Fragment, useMemo } from "react";
 import { Link } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { FiLoader } from "react-icons/fi";
 import purchaseApi from "../../api/purchaseApi";
 
@@ -41,6 +42,7 @@ export default function PurchaseList() {
 
   const [purchases, setPurchases] = useState([]);
   const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
 
   const now = new Date();
   const currentMonth = now.getMonth() + 1;
@@ -83,6 +85,11 @@ export default function PurchaseList() {
     try {
       await purchaseApi.deletePurchase(id);
       setPurchases((prev) => prev.filter((p) => p.id !== id));
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({
+        queryKey: ["product-sales-history"],
+        refetchType: "none",
+      });
     } catch (error) {
       console.error("Delete failed:", error);
       alert("លុបមិនបានជោគជ័យ");

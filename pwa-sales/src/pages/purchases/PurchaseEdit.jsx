@@ -150,6 +150,10 @@ export default function PurchaseEdit() {
     try {
       await updatePurchase(id, purchase);
       await queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({
+        queryKey: ["product-sales-history"],
+        refetchType: "none",
+      });
       alert("ការទិញបានកែប្រែដោយជោគជ័យ!");
       navigate("/purchases");
     } catch (err) {

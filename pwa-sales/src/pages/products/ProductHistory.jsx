@@ -107,22 +107,29 @@ export default function ProductHistory() {
                 <div className="mt-2 flex justify-between text-sm">
                   <span>ចំនួន: {Number(item.quantity).toLocaleString()}</span>
                   <span className="font-semibold">
-                    តម្លៃ: ${format2Digit(item.price)}
+                    តម្លៃលក់ចេញ/ឯកតា: ${format2Digit(item.price)}
                   </span>
+                </div>
+                <div className="mt-1 text-right text-sm text-gray-600">
+                  តម្លៃទិញចូល/ឯកតា (FIFO):{" "}
+                  {item.priceIn == null
+                    ? "មិនមានទិន្នន័យ"
+                    : `$${format2Digit(item.priceIn)}`}
                 </div>
               </article>
             ))}
           </div>
 
           <div className="hidden overflow-x-auto rounded-lg bg-white shadow-sm sm:block">
-            <table className="w-full min-w-[620px] text-left text-sm">
+            <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="bg-gray-50 text-gray-600">
                 <tr>
                   <th className="px-3 py-3">ផលិតផល</th>
                   <th className="px-3 py-3">ថ្ងៃលក់</th>
                   <th className="px-3 py-3">អតិថិជន</th>
                   <th className="px-3 py-3 text-right">ចំនួន</th>
-                  <th className="px-3 py-3 text-right">តម្លៃ</th>
+                  <th className="px-3 py-3 text-right">តម្លៃទិញចូល/ឯកតា (FIFO)</th>
+                  <th className="px-3 py-3 text-right">តម្លៃលក់ចេញ/ឯកតា</th>
                 </tr>
               </thead>
               <tbody>
@@ -133,6 +140,11 @@ export default function ProductHistory() {
                     <td className="px-3 py-3">{item.customerName}</td>
                     <td className="px-3 py-3 text-right">
                       {Number(item.quantity).toLocaleString()}
+                    </td>
+                    <td className="px-3 py-3 text-right">
+                      {item.priceIn == null
+                        ? "មិនមានទិន្នន័យ"
+                        : `$${format2Digit(item.priceIn)}`}
                     </td>
                     <td className="px-3 py-3 text-right">
                       ${format2Digit(item.price)}
