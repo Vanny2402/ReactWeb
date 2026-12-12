@@ -12,26 +12,24 @@ export default function Login() {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [debugInfo, setDebugInfo] = useState(null);
-  const debugEnabled =
-    new URLSearchParams(window.location.search).get("debugLogin") === "1";
+  const [copyStatus, setCopyStatus] = useState("");
 
   const handleLogin = async (event) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const submittedUsername = String(formData.get("username") ?? "").trim();
     const submittedPassword = String(formData.get("password") ?? "");
-    if (debugEnabled) {
-      setDebugInfo({
-        username: submittedUsername,
-        usernameType: typeof submittedUsername,
-        password: "[redacted]",
-        passwordType: typeof submittedPassword,
-        passwordLength: submittedPassword.length,
-        apiBaseURL: api.defaults.baseURL,
-        stage: "requesting CSRF token",
-        responseStatus: "pending",
-      });
-    }
+    setDebugInfo({
+      username: submittedUsername,
+      usernameType: typeof submittedUsername,
+      password: "[redacted]",
+      passwordType: typeof submittedPassword,
+      passwordLength: submittedPassword.length,
+      apiBaseURL: api.defaults.baseURL,
+      stage: "requesting CSRF token",
+      responseStatus: "pending",
+    });
+    setCopyStatus("");
     setError("");
     setIsSubmitting(true);
 
@@ -43,13 +41,11 @@ export default function Login() {
         username: submittedUsername,
         password: submittedPassword,
       });
-      if (debugEnabled) {
-        setDebugInfo((current) => ({
-          ...current,
-          stage,
-          responseStatus: response.status,
-        }));
-      }
+      setDebugInfo((current) => ({
+        ...current,
+        stage,
+        responseStatus: response.status,
+      }));
       stage = "refreshing CSRF token after login";
       await refreshCsrfToken();
       stage = "checking authenticated session";
@@ -61,14 +57,12 @@ export default function Login() {
       const errorDetails = status
         ? `HTTP ${status}${loginError.response?.statusText ? ` ${loginError.response.statusText}` : ""}`
         : `No HTTP response${loginError.code ? ` (${loginError.code})` : ""}`;
-      if (debugEnabled) {
-        setDebugInfo((current) => ({
-          ...current,
-          stage,
-          responseStatus: status ?? "network error",
-          error: errorDetails,
-        }));
-      }
+      setDebugInfo((current) => ({
+        ...current,
+        stage,
+        responseStatus: status ?? "network error",
+        error: errorDetails,
+      }));
       if (loginError.response?.status === 401) {
         setError("ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ!");
       } else {
@@ -82,6 +76,39 @@ export default function Login() {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const copyDebugInfo = async () => {
+    const report = JSON.stringify(debugInfo, null, 2);
+    let copied = false;
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(report);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+
+    if (!copied) {
+      const textArea = document.createElement("textarea");
+      textArea.value = report;
+      textArea.setAttribute("readonly", "");
+      textArea.style.position = "fixed";
+      textArea.style.opacity = "0";
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        copied = document.execCommand("copy");
+      } catch {
+        copied = false;
+      } finally {
+        document.body.removeChild(textArea);
+      }
+    }
+
+    setCopyStatus(copied ? "Diagnostic copied." : "Copy failed. Please select and copy the diagnostic text.");
   };
 
   return (
@@ -132,10 +159,23 @@ export default function Login() {
           </button>
         </form>
 
-        {debugEnabled && debugInfo && (
-          <pre className="mt-4 overflow-x-auto rounded bg-gray-100 p-3 text-xs">
-            {JSON.stringify(debugInfo, null, 2)}
-          </pre>
+        {error && debugInfo && (
+          <div className="mt-4 space-y-2 rounded bg-gray-100 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold">Login diagnostic (password redacted)</p>
+              <button
+                type="button"
+                onClick={copyDebugInfo}
+                className="rounded bg-gray-700 px-3 py-1 text-xs text-white"
+              >
+                Copy
+              </button>
+            </div>
+            <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words text-xs">
+              {JSON.stringify(debugInfo, null, 2)}
+            </pre>
+            {copyStatus && <p className="text-xs">{copyStatus}</p>}
+          </div>
         )}
       </div>
     </div>
