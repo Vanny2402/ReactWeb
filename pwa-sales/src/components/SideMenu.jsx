@@ -79,7 +79,7 @@ export default function SideMenu({ isOpen, onClose }) {
             }
           >
             <FiFileText size={18} />
-            បោះពុម្ពបញ្ជីអតិថិជនដែលមានបំណុល
+            បោះពុម្ពបញ្ជីបំណុល
           </NavLink>
 
           <button type="button" onClick={handleLogout} className={base}>

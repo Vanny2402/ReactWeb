@@ -340,7 +340,7 @@ export default function CustomerDebtExport() {
 
       <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <fieldset className="min-w-0 text-sm text-slate-700">
-          <legend className="mb-1.5 font-medium">ជ្រើសរើសរោងចក្រ:</legend>
+          <legend className="mb-1.5 font-medium">ជ្រើសរើសរោងចក្រ</legend>
           <div className="grid max-h-40 grid-cols-2 gap-x-4 gap-y-2 overflow-y-auto rounded-lg border border-slate-300 p-3 sm:grid-cols-3">
             <label className="flex items-center gap-2 font-semibold">
               <input
