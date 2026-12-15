@@ -25,6 +25,7 @@ export default function ProductAdd() {
   const [price, setSalePrice] = useState("");
   const [productType, setProductType] = useState("");
   const [remark, setRemark] = useState("");
+  const [alternativeNames, setAlternativeNames] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function handleSave(e) {
@@ -48,6 +49,7 @@ export default function ProductAdd() {
         productColor,
         productType,
         remark,
+        alternativeNames,
         purchasePrice: purchase,
         price: sale,
       });
@@ -169,6 +171,17 @@ export default function ProductAdd() {
             className={fieldClassName}
             value={remark}
             onChange={(e) => setRemark(e.target.value)}
+          />
+
+          <input
+            id="product-alternative-names"
+            type="text"
+            aria-label="ឈ្មោះហៅផ្សេងៗ"
+            placeholder="ឈ្មោះហៅផ្សេងៗ (បំបែកដោយក្បៀស)"
+            maxLength={500}
+            className={fieldClassName}
+            value={alternativeNames}
+            onChange={(e) => setAlternativeNames(e.target.value)}
           />
 
           <button

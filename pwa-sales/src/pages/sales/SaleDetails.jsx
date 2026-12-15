@@ -64,6 +64,9 @@ export default function SaleDetails() {
         <p className="text-xs font-bold text-slate-500 tabular-nums sm:text-sm">
           {new Date(sale.createdAt).toLocaleString()}
         </p>
+        {sale.convertedFromDraft && (
+          <p className="text-xs font-semibold text-emerald-700">✓ បម្លែងពីការលក់ព្រាង</p>
+        )}
       </section>
 
       {/* Items Card */}

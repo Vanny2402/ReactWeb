@@ -3,10 +3,16 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import NumericKeypadInput from "../../components/NumericKeypadInput";
 import paymentApi from "../../api/paymentApi";
-import { FiLoader, FiUser, FiDollarSign, FiCalendar, FiFileText } from "react-icons/fi";
-import {formdateForm} from "../../utils/formatAmount";
+import {
+  FiLoader,
+  FiUser,
+  FiDollarSign,
+  FiCalendar,
+  FiFileText,
+  FiSave,
+} from "react-icons/fi";
+import { formdateForm } from "../../utils/formatAmount";
 import { applyCustomerDebtChange } from "../../utils/customerCache";
-
 
 const PaymentEdit = () => {
   const { id } = useParams();
@@ -21,6 +27,7 @@ const PaymentEdit = () => {
     paymentDate: "",
   });
   const [saving, setSaving] = useState(false);
+
   useEffect(() => {
     const loadPayment = async () => {
       try {
@@ -30,7 +37,7 @@ const PaymentEdit = () => {
 
         setForm({
           amount: data.amount || "",
-          remark: data.remark || "",          
+          remark: data.remark || "",
           paymentDate: data.paymentDate ? formdateForm(data.paymentDate) : "",
         });
       } catch (err) {
@@ -53,16 +60,16 @@ const PaymentEdit = () => {
     setSaving(true);
     try {
       const localDate = new Date(form.paymentDate);
-      const utcDate = new Date(localDate.getTime() - localDate.getTimezoneOffset() * 60000); 
+      const utcDate = new Date(
+        localDate.getTime() - localDate.getTimezoneOffset() * 60000
+      );
       const updatedAmount = Number(form.amount);
       await paymentApi.updatePayment(id, {
         id: payment.id,
         amount: updatedAmount,
         remark: form.remark,
-        paymentDate: utcDate.toISOString(), // store UTC
-        // paymentDate: new Date(form.paymentDate).toISOString(),
+        paymentDate: utcDate.toISOString(),
         customerId: payment.customer?.id,
-
       });
       applyCustomerDebtChange(
         queryClient,
@@ -74,7 +81,6 @@ const PaymentEdit = () => {
         refetchType: "none",
       });
 
-      // alert("✅ ការកែប្រែជោគជ័យ!");
       navigate("/payments");
     } catch (err) {
       console.error("Update failed:", err.response?.data || err.message);
@@ -84,119 +90,121 @@ const PaymentEdit = () => {
     }
   };
 
-  if (loading) return <div className="fixed inset-0 flex justify-center items-center bg-white bg-opacity-80 z-50">
-    <FiLoader className="animate-spin mr-2 text-gray-600" size={24} />
-    <span className="text-gray-700">កំពុងដំណើរការ...</span>
-  </div>
-  if (!payment) return <div className="text-center py-10">No payment found</div>;
+  if (loading) {
+    return (
+      <div className="fixed inset-0 flex flex-col justify-center items-center bg-white/85 backdrop-blur-[1px] z-50 gap-2">
+        <FiLoader className="animate-spin text-blue-600" size={28} />
+        <span className="text-sm font-medium text-gray-700">
+          កំពុងដំណើរការ...
+        </span>
+      </div>
+    );
+  }
+
+  if (!payment) {
+    return (
+      <div className="max-w-md mx-auto mt-8 p-4 rounded-xl bg-gray-50 border border-gray-200 text-center text-sm text-gray-600">
+        No payment found
+      </div>
+    );
+  }
+
   return (
-    <div className="max-w-lg mx-auto bg-white shadow-md rounded-lg p-6">
-      <h2 className="text-xl font-bold mb-6 text-gray-700">
-        ✏️ កែប្រែការបង់ប្រាក់ #{payment.id}
-      </h2>
-      <form onSubmit={handleSubmit} className="space-y-5">
-
-        {/* Customer (read-only) */}
-        <div>
-          <label className="flex items-center text-gray-600 mb-1">
-            <FiUser className="mr-2" /> អតិថិជន
-          </label>
-          <NumericKeypadInput
-            type="text"
-            lang="km"
-            value={payment.customer?.name || ""}
-            readOnly
-            className="w-full border rounded px-3 py-2 bg-gray-100 text-gray-700 cursor-not-allowed"
-          />
-          <small className="text-gray-400">អតិថិជនមិនអាចកែប្រែ</small>
+    <div className="max-w-lg mx-auto my-6 px-4">
+      <div className="bg-white border border-gray-100 shadow-lg rounded-2xl p-6">
+        {/* Header */}
+        <div className="pb-4 mb-5 border-b border-gray-100">
+          <h2 className="text-xl font-bold text-gray-800">
+            កែប្រែការបង់ប្រាក់
+          </h2>
         </div>
 
-        {/* Amount */}
-        <div>
-          <label className="flex items-center text-gray-600 mb-1">
-            <FiDollarSign className="mr-2" /> ទឹកប្រាក់
-          </label>
-          <input
-            type="number"
-            lang="en"
-            inputMode="decimal"
-            name="amount"
-            value={form.amount}
-            onChange={handleChange}
-            step="0.01"
-            className="w-full border rounded px-3 py-2 focus:ring focus:ring-blue-300"
-            required
-          />
-        </div>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Customer (read-only) */}
+          <div>
+            <NumericKeypadInput
+              type="text"
+              lang="km"
+              value={payment.customer?.name || ""}
+              readOnly
+              className="w-full rounded-xl border border-gray-200 bg-gray-100 px-3.5 py-2.5 text-sm text-gray-600 cursor-not-allowed"
+            />
+          </div>
 
-        {/* Remark */}
-        <div>
-          <label className="flex items-center text-gray-600 mb-1">
-            <FiFileText className="mr-2" /> ចំណាំ
-          </label>
-          <input
-            type="text"
-            lang="km"
-            inputMode="text"
-            name="remark"
-            value={form.remark}
-            onChange={handleChange}
-            className="w-full border rounded px-3 py-2 focus:ring focus:ring-blue-300"
-            placeholder="ចំណាំ"
-          />
-        </div>
+          {/* Amount */}
+          <div>
+            <input
+              id="amount"
+              type="number"
+              lang="en"
+              inputMode="decimal"
+              name="amount"
+              value={form.amount}
+              onChange={handleChange}
+              step="0.01"
+              className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 shadow-2xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-colors"
+              required
+            />
+          </div>
 
-{/* Payment Date */}
-<div>
-  <label className="flex items-center text-gray-600 mb-1">
-    <FiCalendar className="mr-2" /> កាលបរិច្ឆេទ
-  </label>
-<input
-  type="datetime-local"
-  lang="en"
-  name="paymentDate"
-  value={form.paymentDate}
-  onChange={handleChange}
-  className="w-full border rounded px-3 py-2 focus:ring focus:ring-blue-300"
-  required
-/>
+          {/* Remark */}
+          <div>
+            <input
+              id="remark"
+              type="text"
+              lang="km"
+              inputMode="text"
+              name="remark"
+              value={form.remark}
+              onChange={handleChange}
+              className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 shadow-2xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-colors"
+              placeholder="បញ្ចូលចំណាំ..."
+            />
+          </div>
 
-</div>
-
-{/* 
-            <input className="w-full border rounded-xl pl-4 pr-3 py-2"
+          {/* Payment Date */}
+          <div>
+            <input
+              id="paymentDate"
               type="datetime-local"
+              lang="en"
               name="paymentDate"
               value={form.paymentDate}
               onChange={handleChange}
-            /> */}
+              className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 shadow-2xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-colors"
+              required
+            />
+          </div>
 
-        {/* Buttons */}
-        <div className="flex justify-between mt-6">
-          <button
-            type="button"
-            onClick={() => navigate("/payments")}
-            className="px-4 py-2 rounded bg-gray-300 text-gray-700 hover:bg-gray-400"
-          >
-            ថយក្រោយ
-          </button>
-          <button
-            type="submit"
-            disabled={saving}
-            className={`px-4 py-2 rounded text-white flex items-center justify-center
-    ${saving ? "bg-blue-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"}`}
-          >
-            {saving ? (
-              <>
-                <FiLoader className="animate-spin mr-2" />
-                កំពុងរក្សាទុក...
-              </>
-            ) : (
-              "💾 រក្សាទុក"
-            )}
-          </button>
-        </div>
-      </form>
+          {/* Buttons */}
+          <div className="pt-2 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => navigate("/payments")}
+              className="w-2/3 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer"
+            >
+              ថយក្រោយ
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="w-2/5 inline-flex items-center justify-center rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 hover:bg-blue-700 disabled:bg-blue-400 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            >
+              {saving ? (
+                <>
+                  <FiLoader className="animate-spin shrink-0" size={10} />
+                  <span>កំពុងរក្សាទុក...</span>
+                </>
+              ) : (
+                <>
+                  <FiSave size={14} className="shrink-0" />
+                  <span>រក្សាទុក</span>
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 };

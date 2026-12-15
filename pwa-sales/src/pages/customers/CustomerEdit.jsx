@@ -2,8 +2,9 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { getCustomerById, updateCustomer } from "../../api/customerApi";
-import { FiLoader } from "react-icons/fi";
+import { FiLoader, FiSave } from "react-icons/fi";
 
+const COMPANY_OPTIONS = ["បាយ័ន", "អ៊ិនជា", "ស៊ីបុង", "ខាងក្រៅ"];
 
 export default function CustomerEdit() {
   const { id } = useParams();
@@ -16,7 +17,7 @@ export default function CustomerEdit() {
     name: "",
     phone: "",
     address: "",
-    company: "",
+    company: COMPANY_OPTIONS[0],
     customerGroup: "",
   });
   const [loading, setLoading] = useState(true);
@@ -42,7 +43,9 @@ export default function CustomerEdit() {
           name: data.name || "",
           phone: data.phone || "",
           address: data.address || "",
-          company: data.company || "",
+          company: COMPANY_OPTIONS.includes(data.company)
+            ? data.company
+            : COMPANY_OPTIONS[0],
           customerGroup: data.customerGroup || "",
         });
       } catch (err) {
@@ -83,43 +86,149 @@ export default function CustomerEdit() {
     }
   };
 
-if (loading) {
+  if (loading) {
+    return (
+      <div className="flex flex-col justify-center items-center min-h-[60vh] text-gray-500 gap-2">
+        <FiLoader className="animate-spin text-blue-600" size={28} />
+        <span className="text-sm font-medium">កំពុងផ្ទុក...</span>
+      </div>
+    );
+  }
+
+  if (error && !customer) {
+    return (
+      <div className="max-w-md mx-auto mt-8 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+        {error}
+      </div>
+    );
+  }
+
+  if (!customer) {
+    return (
+      <div className="max-w-md mx-auto mt-8 p-4 rounded-xl bg-gray-50 border border-gray-200 text-gray-700 text-sm">
+        រកមិនឃើញអតិថិជន
+      </div>
+    );
+  }
+
   return (
-    <div className="flex justify-center items-center h-screen text-gray-500">
-      <FiLoader className="animate-spin mr-2" size={29} />
-      កំពុងផ្ទុក...
+    <div className="max-w-lg mx-auto my-6 px-4">
+      <div className="bg-white border border-gray-100 shadow-lg rounded-2xl p-6">
+        {/* Header */}
+        <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+          <div>
+<h2
+  className="text-xl font-bold leading-snug tracking-tight text-gray-800"
+>
+  {customer.name}
+</h2>
+          </div>
+        </div>
+
+        {/* Inline Error Alert */}
+        {error && (
+          <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+            {error}
+          </div>
+        )}
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <FormRow
+            name="name"
+            placeholder="ឈ្មោះអតិថិជន"
+            value={form.name}
+            onChange={handleChange}
+            required
+          />
+          <FormRow
+            name="phone"
+            placeholder="លេខទូរស័ព្ទ (ឧ. 012 345 678)"
+            value={form.phone}
+            onChange={handleChange}
+          />
+          <FormRow
+            name="address"
+            placeholder="ឈ្មោះហ្វេសបុក ឬ តំណភ្ជាប់"
+            value={form.address}
+            onChange={handleChange}
+          />
+
+          <div>
+            <select
+              id="company"
+              name="company"
+              aria-label="ក្រុមហ៊ុន"
+              value={form.company}
+              onChange={handleChange}
+              className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 shadow-2xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-colors"
+            >
+              <option value="បាយ័ន">បាយ័ន</option>
+              <option value="អ៊ិនជា">អ៊ិនជា</option>
+              <option value="ស៊ីបុង">ស៊ីបុង</option>
+              <option value="ខាងក្រៅ">ខាងក្រៅ</option>
+            </select>
+          </div>
+
+          <FormRow
+            name="customerGroup"
+            placeholder="ក្រុមអតិថិជន"
+            value={form.customerGroup}
+            onChange={handleChange}
+          />
+
+          <div className="pt-2 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => navigate("/customers")}
+              className="w-1/3 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer"
+            >
+              បោះបង់
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="w-2/3 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 hover:bg-blue-700 disabled:opacity-60 transition-colors cursor-pointer"
+            >
+              {saving ? (
+                <>
+                  <FiLoader className="animate-spin" size={16} />
+                  <span>កំពុងរក្សាទុក...</span>
+                </>
+              ) : (
+                <>
+                  <FiSave size={16} />
+                  <span>រក្សាទុក</span>
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
-  if (error) return <div className="p-4 text-red-600">{error}</div>;
-  if (!customer) return <div className="p-4">រកមិនឃើញអតិថិជន</div>;
 
-  return (
-    <div className="max-w-md mx-auto bg-white shadow rounded p-6">
-      <h2 className="text-xl font-bold mb-4">កែប្រែអតិថិជន #{customer.id}</h2>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <FormRow label="ឈ្មោះ" name="name" value={form.name} onChange={handleChange} required />
-        <FormRow label="លេខទូរស័ព្ទ" name="phone" value={form.phone} onChange={handleChange} />
-        <FormRow label="ហ្វេសបុក" name="address" value={form.address} onChange={handleChange} />
-        <FormRow label="ក្រុមហ៊ុន" name="company" value={form.company} onChange={handleChange} />
-        <FormRow label="ក្រុម" name="customerGroup" value={form.customerGroup} onChange={handleChange} />
-        <button
-          type="submit"
-          disabled={saving}
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 w-full"
-        >
-          {saving ? "កំពុងរក្សាទុក..." : "💾 រក្សាទុក"}
-        </button>
-      </form>
-    </div>
-  );
-}
-
-function FormRow({ label, ...props }) {
+function FormRow({ label, name, placeholder, ...props }) {
   return (
     <div>
-      <label className="block text-gray-600 mb-1">{label}</label>
-      <input type="text" {...props} className="w-full border rounded px-3 py-2" />
+      {label && (
+        <label
+          htmlFor={name}
+          className="block text-sm font-medium text-gray-700 mb-1.5"
+        >
+          {label}
+        </label>
+      )}
+      <input
+        id={name}
+        name={name}
+        type="text"
+        placeholder={placeholder}
+        aria-label={label || placeholder}
+        {...props}
+        className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 shadow-2xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-colors"
+      />
     </div>
   );
 }

@@ -27,6 +27,7 @@ export default function ProductModify() {
     remark: "",
     productColor: "",
     purchasePrice: "",
+    alternativeNames: "",
   });
 
   const [loading, setLoading] = useState(true);
@@ -157,7 +158,7 @@ export default function ProductModify() {
           </div>
 
           <div className={rowClassName}>
-            <input
+            <NumericKeypadInput
               id="purchasePrice"
               className={`${inputClassName} tabular-nums`}
               name="purchasePrice"
@@ -165,6 +166,9 @@ export default function ProductModify() {
               onChange={handleChange}
               placeholder="តម្លៃទិញចូល"
               type="number"
+              step="any"
+              lang="en"
+              inputMode="decimal"
             />
           </div>
 
@@ -191,6 +195,21 @@ export default function ProductModify() {
               value={form.remark ?? ""}
               onChange={handleChange}
               placeholder="ចំណាំ"
+            />
+          </div>
+
+          <div className={rowClassName}>
+            <label htmlFor="alternativeNames" className={labelClassName}>
+              ឈ្មោះហៅផ្សេងៗ
+            </label>
+            <input
+              id="alternativeNames"
+              className={inputClassName}
+              name="alternativeNames"
+              maxLength={500}
+              value={form.alternativeNames ?? ""}
+              onChange={handleChange}
+              placeholder="ឈ្មោះហៅផ្សេងៗ (បំបែកដោយក្បៀស)"
             />
           </div>
         </div>

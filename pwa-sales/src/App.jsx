@@ -25,6 +25,7 @@ const PaymentEdit = lazy(() => import("./pages/payments/PaymemntEdit"));
 const PurchaseList = lazy(() => import("./pages/purchases/PurchaseList"));
 const PurchaseAdd = lazy(() => import("./pages/purchases/PurchaseAdd"));
 const PurchaseEdit = lazy(() => import("./pages/purchases/PurchaseEdit"));
+const PendingPurchase = lazy(() => import("./pages/purchases/PendingPurchase"));
 
 export default function App() {
   const customerRoutes = [
@@ -60,6 +61,7 @@ export default function App() {
     { path: "purchases", element: <PurchaseList /> },
     { path: "purchases/add", element: <PurchaseAdd /> },
     { path: "purchases/edit/:id", element: <PurchaseEdit /> },
+    { path: "purchases/pending", element: <PendingPurchase /> },
   ];
 
   return (

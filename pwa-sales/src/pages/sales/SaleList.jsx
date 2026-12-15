@@ -1,5 +1,5 @@
 import { memo, useState, useMemo, useCallback } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { CheckCircle2, Plus, Trash2 } from "lucide-react";
 import { FiLoader } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import {
@@ -25,6 +25,11 @@ const SaleRowCard = memo(function SaleRowCard({ sale, onOpen, onDelete, isDeleti
         <p className="truncate text-sm font-semibold text-slate-900">
           #{sale.id} / {sale.customerName}
         </p>
+        {sale.convertedFromDraft && (
+          <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+            <CheckCircle2 size={12} /> បម្លែងពីការលក់ព្រាង
+          </span>
+        )}
 
         <p className="mt-0.5 text-xs text-slate-400 tabular-nums">
           {sale.createdAt

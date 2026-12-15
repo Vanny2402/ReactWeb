@@ -335,24 +335,24 @@ export default function CustomerDebtExport() {
   return (
     <section className="mx-auto max-w-5xl space-y-5">
       <div>
-        <h1 className="text-xl font-bold text-slate-900">បោះពុម្ព</h1>
+        {/* <h1 className="text-xl font-bold text-slate-900">បោះពុម្ព</h1> */}
       </div>
 
       <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <fieldset className="min-w-0 text-sm text-slate-700">
-          <legend className="mb-1.5 font-medium">ជ្រើសរើសរោងចក្រ</legend>
-          <div className="grid max-h-40 grid-cols-2 gap-x-4 gap-y-2 overflow-y-auto rounded-lg border border-slate-300 p-3 sm:grid-cols-3">
+          <legend className="mb-1.5 font-medium">ជ្រើសរើសរោងចក្រដើម្បីបោះពុម្ព</legend>
+          <div className="grid max-h-20 grid-cols-2 gap-x-4 gap-y-2 overflow-y-auto rounded-lg border border-slate-300 p-3 sm:grid-cols-3">
             <label className="flex items-center gap-2 font-semibold">
               <input
                 type="checkbox"
                 checked={allCompaniesSelected}
                 onChange={(event) => setSelectedCompanies(event.target.checked ? null : new Set())}
-                className="h-4 w-4 accent-indigo-600"
+                className="w-4 accent-indigo-600"
               />
               គ្រប់ផ្នែក
             </label>
             {companyOptions.map(({ key, label }) => (
-              <label key={key} className="flex min-w-0 items-center gap-2">
+              <label key={key} className="flex min-w-0 items-center gap-1">
                 <input
                   type="checkbox"
                   checked={selectedCompanies === null || selectedCompanies.has(key)}

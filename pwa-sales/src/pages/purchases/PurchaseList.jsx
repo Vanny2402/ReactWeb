@@ -1,7 +1,7 @@
 import { useEffect, useState, Fragment, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { FiLoader } from "react-icons/fi";
+import { FiLoader, FiShoppingBag } from "react-icons/fi";
 import purchaseApi from "../../api/purchaseApi";
 import TransactionDraftCard from "../../components/TransactionDraftCard";
 
@@ -162,6 +162,12 @@ export default function PurchaseList() {
                     <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs sm:text-sm">
                       <span className="tabular-nums">លេខសម្គាល់ {p.id}</span>
                       <span>{formatKhDate(p.createdAt)}</span>
+                      {p.fromSaleDrafts && (
+                        <span className="inline-flex items-center gap-1 rounded bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-800">
+                          <FiShoppingBag size={12} />
+                          ពីការលក់ព្រាង
+                        </span>
+                      )}
                       <span className="max-w-[120px] truncate font-medium text-slate-800 sm:max-w-none">
                         {p.supplier}
                       </span>

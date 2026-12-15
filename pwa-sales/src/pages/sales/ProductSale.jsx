@@ -509,10 +509,15 @@ function SearchProduct({ placeholder, ariaLabel, options, value, onChange }) {
   const [open, setOpen] = useState(false);
   const selected = options.find((option) => option.id === Number(value));
   const filtered = useMemo(
-    () =>
-      options.filter((option) =>
-        option.name.toLowerCase().includes(search.toLowerCase())
-      ),
+    () => {
+      const query = search.trim().toLowerCase();
+      return options.filter((option) =>
+        option.name.toLowerCase().includes(query) ||
+        String(option.alternativeNames || "")
+          .split(",")
+          .some((name) => name.trim().toLowerCase().includes(query))
+      );
+    },
     [options, search]
   );
 
@@ -530,7 +535,9 @@ function SearchProduct({ placeholder, ariaLabel, options, value, onChange }) {
         setOpen(true);
       }}
       options={filtered}
-      renderItem={(o) => `${o.name} (${o.stock})`}
+      renderItem={(o) =>
+        `${o.name}${o.alternativeNames ? ` · ${o.alternativeNames}` : ""} (${o.stock})`
+      }
       onSelect={(o) => onChange(o.id)}
     />
   );

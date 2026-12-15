@@ -35,7 +35,7 @@ export default function BottomNav() {
       </NavLink>
 
       {/* Payments */}
-      <NavLink
+      {/* <NavLink
         to="/payments"
         className={({ isActive }) =>
           `${base} ${isActive ? "text-blue-600" : "text-gray-500"}`
@@ -43,7 +43,7 @@ export default function BottomNav() {
       >
         <FiCreditCard size={22} />
         ការបង់ប្រាក់
-      </NavLink>
+      </NavLink> */}
 
       {/* Customers */}
       <NavLink

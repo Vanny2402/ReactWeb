@@ -68,6 +68,7 @@ export default function NumericKeypadInput({
     <>
       <input
         {...inputProps}
+        type={inputProps.type === "number" ? "text" : inputProps.type}
         ref={inputRef}
         name={name}
         value={value ?? ""}
