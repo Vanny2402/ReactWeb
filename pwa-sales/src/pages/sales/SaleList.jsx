@@ -1,19 +1,79 @@
 import { memo, useState, useMemo, useCallback } from "react";
-import { CheckCircle2, Plus, Trash2 } from "lucide-react";
+import { CheckCircle2, Plus, TrendingUp, Trash2 } from "lucide-react";
 import { FiLoader } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import {
-  keepPreviousData,
   useQuery,
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
 
 import saleApi from "../../api/saleApi";
+import saleDraftApi from "../../api/saleDraftApi";
+import { applyCustomerDebtChange } from "../../utils/customerCache";
 import PageShell from "../../components/PageShell";
 import TransactionDraftCard from "../../components/TransactionDraftCard";
 
 const PAGE_SIZE = 15;
+
+const getErrorMessage = (error, fallback) =>
+  error?.response?.data?.message ||
+  error?.response?.data?.error ||
+  error?.message ||
+  fallback;
+
+function SalesSummaryCard({ summary, isLoading, isError, onRetry }) {
+  const totalAmount = Number(summary?.totalSales ?? 0);
+  const purchaseCost = Number(summary?.totalPurchaseCost ?? 0);
+  const estimatedIncome = Number((totalAmount - purchaseCost).toFixed(2));
+
+  const formatUsd = (amount) =>
+    isError ? "—" : isLoading ? "..." : `$${amount.toFixed(2)}`;
+
+  const formatKhr = (amount) =>
+    isError
+      ? "—"
+      : isLoading
+      ? "..."
+      : Math.round(amount * 4000).toLocaleString("en-US");
+
+  return (
+    <section className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs">
+      <div className="mb-2 flex items-center gap-2">
+        <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-600">
+          <TrendingUp size={17} />
+        </span>
+        <div>
+          <h2 className="text-sm font-bold text-slate-900">សង្ខេបការលក់</h2>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 px-3 py-2">
+          <p className="text-[13px] font-semibold text-slate-600">ថ្លៃដើម : {formatKhr(totalAmount)} </p>
+          <p className="mt-0.5 text-lg font-extrabold text-indigo-700 tabular-nums">
+            {formatUsd(totalAmount)}
+          </p>
+        </div>
+        <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 px-3 py-2">
+          <p className="text-[13px] font-semibold text-slate-600">ចំណេញ : {formatKhr(estimatedIncome)}</p>
+          <p className="mt-0.5 text-lg font-extrabold text-emerald-700 tabular-nums">
+            {formatUsd(estimatedIncome)}
+          </p>
+        </div>
+      </div>
+
+      {isError && (
+        <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          <span>មិនអាចផ្ទុកសង្ខេបការលក់បានទេ។</span>
+          <button type="button" onClick={onRetry} className="shrink-0 font-semibold underline">
+            ព្យាយាមម្តងទៀត
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
 
 const SaleRowCard = memo(function SaleRowCard({ sale, onOpen, onDelete, isDeleting }) {
   return (
@@ -23,13 +83,14 @@ const SaleRowCard = memo(function SaleRowCard({ sale, onOpen, onDelete, isDeleti
     >
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-slate-900">
-          #{sale.id} / {sale.customerName}
+          {sale.customerName}
+
+          {sale.convertedFromDraft && (
+            <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+              <CheckCircle2 size={12} />
+            </span>
+          )}
         </p>
-        {sale.convertedFromDraft && (
-          <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-            <CheckCircle2 size={12} /> បម្លែងពីការលក់ព្រាង
-          </span>
-        )}
 
         <p className="mt-0.5 text-xs text-slate-400 tabular-nums">
           {sale.createdAt
@@ -41,7 +102,7 @@ const SaleRowCard = memo(function SaleRowCard({ sale, onOpen, onDelete, isDeleti
           <ul className="mt-1.5 space-y-0.5 text-xs text-slate-600">
             {sale.itemNames.map((itemName, idx) => (
               <li key={`${sale.id}-${idx}`} className="truncate">
-                • {itemName}
+                - {itemName}
               </li>
             ))}
           </ul>
@@ -63,7 +124,7 @@ const SaleRowCard = memo(function SaleRowCard({ sale, onOpen, onDelete, isDeleti
           aria-label={`លុបការលក់ #${sale.id}`}
           onClick={(e) => {
             e.stopPropagation();
-            onDelete(sale.id);
+            onDelete(sale);
           }}
           className="mt-2 rounded-full p-2 text-red-500 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
         >
@@ -74,13 +135,95 @@ const SaleRowCard = memo(function SaleRowCard({ sale, onOpen, onDelete, isDeleti
   );
 });
 
+const PendingSaleDraftCard = memo(function PendingSaleDraftCard({
+  draft,
+  onConvert,
+  onDelete,
+  isConverting,
+  isDeleting,
+}) {
+  return (
+    <article className="rounded-2xl border border-amber-200 bg-white p-4 shadow-2xs">
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="truncate text-sm font-semibold text-slate-900">
+            {draft.customerName}
+          </h2>
+          <p className="mt-0.5 text-xs text-slate-400 tabular-nums">
+            {draft.createdAt ? new Date(draft.createdAt).toLocaleString() : "No Date"}
+          </p>
+        </div>
+        <p className="shrink-0 text-sm font-bold text-indigo-600 tabular-nums sm:text-base">
+          ${Number(draft.totalPrice || 0).toFixed(2)}
+        </p>
+      </header>
+
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
+          រង់ចាំបម្លែង
+        </span>
+        <span className="text-xs text-slate-500">
+          {draft.items?.length ?? 0} មុខទំនិញ
+        </span>
+      </div>
+
+      {draft.items?.length > 0 && (
+        <ul className="mt-3 space-y-1 border-t border-slate-100 pt-2 text-xs text-slate-600">
+          {draft.items.map((item, index) => (
+            <li
+              key={`${draft.id}-${item.productId}-${index}`}
+              className="flex justify-between gap-3"
+            >
+              <span className="min-w-0 truncate">
+                {item.productName} · {Number(item.qty)} × ${Number(item.price).toFixed(2)}
+              </span>
+              <span className="shrink-0 font-medium tabular-nums">
+                ${Number(item.lineTotal || 0).toFixed(2)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {draft.remark && (
+        <p className="mt-2 text-xs text-slate-500">
+          ចំណាំ: {draft.remark}
+        </p>
+      )}
+
+      <footer className="mt-3 flex gap-2 border-t border-slate-100 pt-3">
+        <button
+          type="button"
+          disabled={isConverting || isDeleting}
+          onClick={() => onConvert(draft.id)}
+          className="min-h-10 flex-1 rounded-xl bg-indigo-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isConverting ? "កំពុងបម្លែង..." : "បម្លែងជាការលក់"}
+        </button>
+        <button
+          type="button"
+          disabled={isConverting || isDeleting}
+          aria-label={`លុបការលក់ព្រាង #${draft.id}`}
+          onClick={() => onDelete(draft.id)}
+          className="flex min-h-10 w-11 items-center justify-center rounded-xl border border-red-200 text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isDeleting ? <FiLoader className="animate-spin" /> : <Trash2 size={18} />}
+        </button>
+      </footer>
+    </article>
+  );
+});
+
 export default function SaleList() {
   /* ================= STATE ================= */
   const defaultDate = useMemo(() => new Date().toISOString().slice(0, 10), []);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
+  const [activeTab, setActiveTab] = useState("all");
   const [startDate, setStartDate] = useState(defaultDate);
   const [endDate, setEndDate] = useState(defaultDate);
+  const convertedFromDraft =
+    activeTab === "normal" ? false : activeTab === "converted" ? true : undefined;
 
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -88,46 +231,81 @@ export default function SaleList() {
   /* ================= SALES QUERY ================= */
   const {
     data,
+    error: salesError,
     isLoading,
     isError,
     isFetching,
+    refetch: refetchSales,
   } = useQuery({
-    queryKey: ["sales", startDate, endDate, page],
+    queryKey: ["sales", startDate, endDate, activeTab, page],
     queryFn: async () => {
-      const res = await saleApi.getSalesListByDate({
-        startDate,
-        endDate,
-        page,
-        size: PAGE_SIZE,
-      });
-
-      return res.data;
+      try {
+        const res = await saleApi.getSalesListByDate({
+          startDate,
+          endDate,
+          page,
+          size: PAGE_SIZE,
+          convertedFromDraft,
+        });
+        return res.data;
+      } catch (err) {
+        throw err;
+      }
     },
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[1] === startDate &&
+      previousQuery?.queryKey[2] === endDate
+        ? previousData
+        : undefined,
+    enabled: activeTab !== "pending",
   });
 
-  /* ================= SUMMARY QUERY ================= */
-  const {
-    data: summary,
-    isFetching: summaryFetching,
-    isError: summaryError,
-  } = useQuery({
+  const summaryQuery = useQuery({
     queryKey: ["sales-summary", startDate, endDate],
     queryFn: async () => {
-      const res = await saleApi.getSalesByDateSummary({
-        startDate,
-        endDate,
-      });
-
-      return res.data;
+      try {
+        const res = await saleApi.getSalesByDateSummary({ startDate, endDate });
+        return res.data;
+      } catch (err) {
+        throw err;
+      }
     },
     staleTime: 30_000,
   });
 
+  const pendingDraftsQuery = useQuery({
+    queryKey: ["sale-drafts", "pending-list"],
+    queryFn: async () => {
+      try {
+        return await saleDraftApi.getAllPendingSaleDrafts();
+      } catch (err) {
+        throw err;
+      }
+    },
+  });
+
   /* ================= DERIVED ================= */
   const sales = useMemo(() => data?.content ?? [], [data]);
+  const hasCachedSales = Boolean(data);
 
   const totalPages = data?.totalPages ?? 0;
+  const pendingDraftsInDateRange = useMemo(
+    () =>
+      (pendingDraftsQuery.data ?? []).filter((draft) => {
+        const date = String(draft.createdAt ?? "").slice(0, 10);
+        return date >= startDate && date <= endDate;
+      }),
+    [pendingDraftsQuery.data, startDate, endDate]
+  );
+  const pendingDrafts = useMemo(() => {
+    const trimmed = search.trim().toLowerCase();
+    return pendingDraftsInDateRange.filter(
+      (draft) =>
+        !trimmed ||
+        String(draft.id).includes(trimmed) ||
+        draft.customerName?.toLowerCase().includes(trimmed)
+    );
+  }, [pendingDraftsInDateRange, search]);
 
   const filteredSales = useMemo(() => {
     const trimmed = search.trim().toLowerCase();
@@ -140,41 +318,168 @@ export default function SaleList() {
     );
   }, [sales, search]);
 
-  /* ================= SUMMARY CALCULATION ================= */
-  const totalSalesAll = Number(summary?.totalSales ?? 0);
-
-  const totalPurchaseCostAll = Number(
-    summary?.totalPurchaseCost ?? 0
-  );
-
-  // ចំណេញ = ការលក់សរុប - ថ្លៃដើមសរុប
-  const profitAll = totalSalesAll - totalPurchaseCostAll;
-
-  /* ================= DELETE ================= */
+  /* ================= DELETE & MUTATIONS ================= */
   const deleteMutation = useMutation({
-    mutationFn: saleApi.removeSale,
-    onSuccess: () => {
+    mutationFn: (sale) => saleApi.removeSale(sale.id),
+    onSuccess: (_response, deletedSale) => {
+      if (deletedSale.customerId != null) {
+        const customerId = String(deletedSale.customerId);
+        const deletedSaleId = String(deletedSale.id);
+        const debtChange =
+          Number(deletedSale.totalPrice || 0) -
+          Number(deletedSale.paidAmount || 0);
+
+        const reduceCustomerDebt = (customer) =>
+          customer?.totalDebt != null
+            ? {
+                ...customer,
+                totalDebt: Number(customer.totalDebt || 0) - debtChange,
+              }
+            : customer;
+
+        queryClient.setQueryData(
+          ["customer", customerId],
+          reduceCustomerDebt
+        );
+        queryClient.setQueryData(["customers"], (customers) =>
+          Array.isArray(customers)
+            ? customers.map((customer) =>
+                String(customer.id) === customerId
+                  ? reduceCustomerDebt(customer)
+                  : customer
+              )
+            : customers
+        );
+        queryClient.setQueryData(
+          ["customer-sales", customerId],
+          (history) => {
+            if (!history?.pages) return history;
+            return {
+              ...history,
+              pages: history.pages.map((page) => ({
+                ...page,
+                content: Array.isArray(page.content)
+                  ? page.content.filter(
+                      (sale) => String(sale.id) !== deletedSaleId
+                    )
+                  : page.content,
+                totalElements: Math.max(
+                  0,
+                  Number(page.totalElements || 0) - 1
+                ),
+              })),
+            };
+          }
+        );
+
+        queryClient.invalidateQueries({
+          queryKey: ["customer", customerId],
+          refetchType: "none",
+        });
+        queryClient.invalidateQueries({
+          queryKey: ["customer-sales", customerId],
+          refetchType: "none",
+        });
+      }
+
       queryClient.invalidateQueries({
         queryKey: ["products"],
+        refetchType: "none",
       });
       queryClient.invalidateQueries({
         queryKey: ["product-sales-history"],
         refetchType: "none",
       });
-
+      queryClient.invalidateQueries({
+        queryKey: ["product-history-summary"],
+        refetchType: "none",
+      });
       queryClient.invalidateQueries({
         queryKey: ["customers"],
         refetchType: "none",
       });
-
       queryClient.invalidateQueries({
         queryKey: ["sales"],
       });
-
       queryClient.invalidateQueries({
         queryKey: ["sales-summary"],
       });
     },
+  });
+
+  const refreshSaleDraftData = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["sale-drafts"] }),
+      queryClient.invalidateQueries({
+        queryKey: ["sale-draft-pending-purchase"],
+        refetchType: "none",
+      }),
+    ]);
+
+  const convertDraftMutation = useMutation({
+    mutationFn: saleDraftApi.convertSaleDraft,
+    onSuccess: (convertedDraft) => {
+      void refreshSaleDraftData();
+
+      if (convertedDraft.customerId != null) {
+        applyCustomerDebtChange(
+          queryClient,
+          convertedDraft.customerId,
+          convertedDraft.totalPrice
+        );
+      }
+
+      queryClient.invalidateQueries({ queryKey: ["products"], refetchType: "none" });
+      queryClient.invalidateQueries({
+        queryKey: ["product-sales-history"],
+        refetchType: "none",
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["product-purchase-history"],
+        refetchType: "none",
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["product-history-summary"],
+        refetchType: "none",
+      });
+      queryClient.invalidateQueries({ queryKey: ["sales"], refetchType: "none" });
+      queryClient.invalidateQueries({
+        queryKey: ["sales-summary"],
+        refetchType: "none",
+      });
+
+      if (convertedDraft.saleId == null) {
+        console.error("Converted sale draft did not include its sale ID.");
+        window.alert("ការលក់ត្រូវបានបម្លែង ប៉ុន្តែមិនអាចបើកវិក្កយបត្របានទេ");
+        return;
+      }
+
+      const customerId = String(convertedDraft.customerId);
+      const customer =
+        queryClient.getQueryData(["customer", customerId]) ||
+        queryClient
+          .getQueryData(["customers"])
+          ?.find((item) => String(item.id) === customerId);
+      navigate(`/sales/SaleDetails/${convertedDraft.saleId}`, {
+        state: {
+          customer: customer || {
+            id: convertedDraft.customerId,
+            name: convertedDraft.customerName,
+          },
+        },
+      });
+    },
+  });
+
+  const deleteDraftMutation = useMutation({
+    mutationFn: async (id) => {
+      try {
+        return await saleDraftApi.deleteSaleDraft(id);
+      } catch (err) {
+        throw err;
+      }
+    },
+    onSuccess: refreshSaleDraftData,
   });
 
   /* ================= HANDLERS ================= */
@@ -186,20 +491,29 @@ export default function SaleList() {
   );
 
   const deleteSale = useCallback(
-    (id) => {
+    (sale) => {
       const confirmed = window.confirm(
         "តើអ្នកពិតជាចង់លុបការលក់នេះមែនទេ?"
       );
 
       if (confirmed) {
-        deleteMutation.mutate(id);
+        deleteMutation.mutate(sale);
       }
     },
     [deleteMutation]
   );
 
-  /* ================= LOADING ================= */
-  if (isLoading) {
+  const deleteDraft = useCallback(
+    (id) => {
+      if (window.confirm("តើអ្នកពិតជាចង់លុបការលក់ព្រាងនេះមែនទេ?")) {
+        deleteDraftMutation.mutate(id);
+      }
+    },
+    [deleteDraftMutation]
+  );
+
+  /* ================= INITIAL FULL LOADING / ERROR ================= */
+  if (isLoading && !hasCachedSales && activeTab !== "pending") {
     return (
       <div className="flex h-screen items-center justify-center text-slate-600">
         <FiLoader className="mr-2 animate-spin text-indigo-600" size={28} />
@@ -208,12 +522,20 @@ export default function SaleList() {
     );
   }
 
-  /* ================= ERROR ================= */
-  if (isError) {
+  if (isError && !hasCachedSales && activeTab !== "pending") {
     return (
-      <p className="mt-10 text-center text-sm font-medium text-red-500">
-        មានបញ្ហាក្នុងការទាញទិន្នន័យ!
-      </p>
+      <div className="mt-10 flex flex-col items-center gap-3 px-4 text-center">
+        <p className="text-sm font-medium text-red-500">
+          {getErrorMessage(salesError, "មានបញ្ហាក្នុងការទាញទិន្នន័យ!")}
+        </p>
+        <button
+          type="button"
+          onClick={() => refetchSales()}
+          className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+        >
+          ព្យាយាមម្តងទៀត
+        </button>
+      </div>
     );
   }
 
@@ -226,7 +548,7 @@ export default function SaleList() {
         to="/sales/ProductSale"
       />
 
-      {isFetching && !isLoading && (
+      {isFetching && activeTab !== "pending" && (
         <div
           role="status"
           className="flex items-center justify-end gap-1 px-4 pt-2 text-xs text-slate-500"
@@ -262,7 +584,7 @@ export default function SaleList() {
       </div>
 
       <div className="mt-2 space-y-2 px-4 pb-28">
-        {/* Search + Summary */}
+        {/* Search */}
         <div className="flex items-center gap-2">
           <input
             className="h-8 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-1 text-sm text-slate-800 shadow-2xs transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
@@ -270,48 +592,174 @@ export default function SaleList() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
+        </div>
 
-          <div className="max-w-[13rem] rounded-2xl bg-indigo-600 px-3 py-2 text-left text-xs font-bold leading-snug text-white shadow-xs tabular-nums">
-            <p className="font-bold">
-              ការលក់{" "}
-              {summaryError
-                ? "មិនអាចគណនា"
-                : summaryFetching
-                ? "..."
-                : `$${totalSalesAll.toFixed(2)}`}
-            </p>
+        <SalesSummaryCard
+          summary={summaryQuery.data}
+          isLoading={summaryQuery.isLoading}
+          isError={summaryQuery.isError}
+          onRetry={() => summaryQuery.refetch()}
+        />
 
-            <p className="mt-2 font-bold">
-              ចំណេញ{" "}
-              {summaryError
-                ? "—"
-                : summaryFetching
-                ? "..."
-                : `$${profitAll.toFixed(2)}`}
-            </p>
+        <div
+          role="tablist"
+          aria-label="ប្រភេទបញ្ជីការលក់"
+          className="-mx-4 overflow-x-auto overscroll-x-contain px-4"
+        >
+          <div className="flex min-w-max border-b border-slate-200">
+            {[
+              {
+                id: "all",
+                label: "ទាំងអស់",
+                count: summaryQuery.data?.totalSalesCount,
+              },
+              {
+                id: "normal",
+                label: "លក់ធម្មតា",
+                count: summaryQuery.data?.normalSalesCount,
+              },
+              {
+                id: "converted",
+                label: "បានបម្លែង",
+                count: summaryQuery.data?.convertedSalesCount,
+              },
+              {
+                id: "pending",
+                label: "រង់ចាំបម្លែង",
+                count: pendingDraftsInDateRange.length,
+                isPendingCount: true,
+              },
+            ].map((tab) => {
+              const isActive = activeTab === tab.id;
+              const isCountLoading = tab.isPendingCount
+                ? pendingDraftsQuery.isLoading
+                : summaryQuery.isLoading;
+              const isCountError = tab.isPendingCount
+                ? pendingDraftsQuery.isError
+                : summaryQuery.isError;
+              const count = isCountLoading ? "…" : isCountError ? "—" : tab.count ?? 0;
+
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    setPage(0);
+                  }}
+                  className={`relative flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-2.5 text-xs font-semibold transition ${
+                    isActive ? "text-indigo-700" : "text-slate-500 hover:text-slate-800"
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span className={`text-[10px] tabular-nums ${isActive ? "text-indigo-600" : "text-slate-400"}`}>
+                    {count}
+                  </span>
+                  {isActive && (
+                    <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-indigo-600" />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Sale List */}
-        {filteredSales.length === 0 ? (
+        {deleteMutation.isError && (
+          <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            {getErrorMessage(
+              deleteMutation.error,
+              "មិនអាចលុបការលក់បានទេ។ សូមព្យាយាមម្តងទៀត។"
+            )}
+          </p>
+        )}
+
+        {activeTab === "pending" &&
+          (convertDraftMutation.isError || deleteDraftMutation.isError) && (
+            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              {getErrorMessage(
+                convertDraftMutation.error || deleteDraftMutation.error,
+                "មិនអាចធ្វើសកម្មភាពលើការលក់ព្រាងបានទេ។ សូមព្យាយាមម្តងទៀត។"
+              )}
+            </p>
+          )}
+
+        {activeTab !== "pending" ? (
+          isError ? (
+            <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+              <p>{getErrorMessage(salesError, "មានបញ្ហាក្នុងការទាញទិន្នន័យ!")}</p>
+              <button
+                type="button"
+                onClick={() => refetchSales()}
+                className="mt-2 font-semibold underline"
+              >
+                ព្យាយាមម្តងទៀត
+              </button>
+            </div>
+          ) : isLoading && !hasCachedSales ? (
+            <div role="status" className="flex justify-center py-8 text-slate-600">
+              <FiLoader className="mr-2 animate-spin text-indigo-600" size={22} />
+              កំពុងផ្ទុកការលក់...
+            </div>
+          ) : filteredSales.length === 0 ? (
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-8 text-center text-sm text-slate-500 shadow-2xs">
+              មិនមានទិន្នន័យការលក់ទេ
+            </div>
+          ) : (
+            <div className={`space-y-2 transition-opacity ${isFetching ? "opacity-60" : "opacity-100"}`}>
+              {filteredSales.map((s) => (
+                <SaleRowCard
+                  key={s.id}
+                  sale={s}
+                  onOpen={openSale}
+                  onDelete={deleteSale}
+                  isDeleting={deleteMutation.isPending}
+                />
+              ))}
+            </div>
+          )
+        ) : pendingDraftsQuery.isLoading ? (
+          <div role="status" className="flex justify-center py-8 text-slate-600">
+            <FiLoader className="mr-2 animate-spin text-indigo-600" size={22} />
+            កំពុងផ្ទុកការលក់ដែលរង់ចាំបម្លែង...
+          </div>
+        ) : pendingDraftsQuery.isError ? (
+          <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            <p>
+              {getErrorMessage(
+                pendingDraftsQuery.error,
+                "មិនអាចផ្ទុកការលក់ដែលរង់ចាំបម្លែងបានទេ។"
+              )}
+            </p>
+            <button
+              type="button"
+              onClick={() => pendingDraftsQuery.refetch()}
+              className="mt-2 font-semibold underline"
+            >
+              ព្យាយាមម្តងទៀត
+            </button>
+          </div>
+        ) : pendingDrafts.length === 0 ? (
           <div className="rounded-2xl border border-slate-200/80 bg-white p-8 text-center text-sm text-slate-500 shadow-2xs">
-            មិនមានទិន្នន័យការលក់ទេ
+            មិនមានការលក់ព្រាងដែលរង់ចាំបម្លែងទេ
           </div>
         ) : (
-          filteredSales.map((s) => (
-            <SaleRowCard
-              key={s.id}
-              sale={s}
-              onOpen={openSale}
-              onDelete={deleteSale}
-              isDeleting={deleteMutation.isPending}
+          pendingDrafts.map((draft) => (
+            <PendingSaleDraftCard
+              key={draft.id}
+              draft={draft}
+              onConvert={(id) => convertDraftMutation.mutate(id)}
+              onDelete={deleteDraft}
+              isConverting={convertDraftMutation.isPending}
+              isDeleting={deleteDraftMutation.isPending}
             />
           ))
         )}
       </div>
 
       {/* Pagination */}
-      {totalPages > 1 && (
+      {activeTab !== "pending" && totalPages > 1 && (
         <div className="fixed right-0 bottom-14 left-0 flex justify-center gap-2 border-t border-slate-200/80 bg-white/95 py-3 backdrop-blur-xs">
           {Array.from({ length: totalPages }).map((_, i) => (
             <button

@@ -1,21 +1,19 @@
 import { NavLink } from "react-router-dom";
 import {
   FiBox,
-  FiShoppingBag,
-  FiCreditCard,
   FiUsers,
-  FiShoppingCart, // 👈 add icon for Sale
+  FiShoppingCart,
+  FiTrendingDown
 } from "react-icons/fi";
 
 export default function BottomNav() {
-  const base = "flex flex-col items-center text-xs";
+  const base = "flex min-w-16 flex-col items-center justify-center gap-1 px-2 py-1 text-[11px] font-medium";
 
   return (
-    <nav className="fixed bottom-0 left-0 w-full bg-white shadow-lg border-t flex justify-around py-3 z-50">
+    <nav className="fixed inset-x-0 bottom-0 z-50 flex min-h-16 justify-around border-t bg-white/95 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-lg backdrop-blur">
 
-      {/* Sale Add */}
       <NavLink
-        to="/sales/List"
+        to="/sales/list"
         className={({ isActive }) =>
           `${base} ${isActive ? "text-blue-600" : "text-gray-500"}`
         }
@@ -23,7 +21,6 @@ export default function BottomNav() {
         <FiShoppingCart size={22} />
         ការលក់
       </NavLink>
-      {/* Products */}
       <NavLink
         to="/products"
         className={({ isActive }) =>
@@ -34,18 +31,6 @@ export default function BottomNav() {
         ផលិតផល
       </NavLink>
 
-      {/* Payments */}
-      {/* <NavLink
-        to="/payments"
-        className={({ isActive }) =>
-          `${base} ${isActive ? "text-blue-600" : "text-gray-500"}`
-        }
-      >
-        <FiCreditCard size={22} />
-        ការបង់ប្រាក់
-      </NavLink> */}
-
-      {/* Customers */}
       <NavLink
         to="/customers"
         className={({ isActive }) =>
@@ -56,6 +41,15 @@ export default function BottomNav() {
         អតិថិជន
       </NavLink>
 
+      <NavLink
+        to="/spending"
+        className={({ isActive }) =>
+          `${base} ${isActive ? "text-blue-600" : "text-gray-500"}`
+        }
+      >
+        <FiTrendingDown size={22} />
+        កំណត់ត្រាចំណាយ
+      </NavLink>
 
     </nav>
   );

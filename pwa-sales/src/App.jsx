@@ -20,12 +20,14 @@ const ProductSale = lazy(() => import("./pages/sales/ProductSale"));
 const SaleList = lazy(() => import("./pages/sales/SaleList"));
 const SaleDetails = lazy(() => import("./pages/sales/SaleDetails"));
 const PaymentList = lazy(() => import("./pages/payments/PaymentList"));
+const PaymentDetails = lazy(() => import("./pages/payments/PaymentDetails"));
 const PaymentAdd = lazy(() => import("./pages/payments/PaymemntAdd"));
 const PaymentEdit = lazy(() => import("./pages/payments/PaymemntEdit"));
 const PurchaseList = lazy(() => import("./pages/purchases/PurchaseList"));
 const PurchaseAdd = lazy(() => import("./pages/purchases/PurchaseAdd"));
 const PurchaseEdit = lazy(() => import("./pages/purchases/PurchaseEdit"));
 const PendingPurchase = lazy(() => import("./pages/purchases/PendingPurchase"));
+const Spending = lazy(() => import("./pages/Spending"));
 
 export default function App() {
   const customerRoutes = [
@@ -52,6 +54,7 @@ export default function App() {
 
   const paymentRoutes = [
     { path: "payments", element: <PaymentList /> },
+    { path: "payments/:id", element: <PaymentDetails /> },
     { path: "payments/add", element: <PaymentAdd /> },
     { path: "payments/edit/:id", element: <PaymentEdit /> },
     { path: "payments/add/:id", element: <PaymentAdd /> },
@@ -76,6 +79,7 @@ export default function App() {
                   <Route key={path} path={path} element={element} />
                 )
               )}
+              <Route path="spending" element={<Spending />} />
               <Route path="settings" element={<Settings />} />
             </Route>
           </Route>

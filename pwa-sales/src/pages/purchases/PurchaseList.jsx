@@ -91,6 +91,14 @@ export default function PurchaseList() {
         queryKey: ["product-sales-history"],
         refetchType: "none",
       });
+      queryClient.invalidateQueries({
+        queryKey: ["product-purchase-history"],
+        refetchType: "none",
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["product-history-summary"],
+        refetchType: "none",
+      });
     } catch (error) {
       console.error("Delete failed:", error);
       alert("លុបមិនបានជោគជ័យ");

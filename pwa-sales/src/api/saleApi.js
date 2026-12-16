@@ -14,9 +14,15 @@ export const getSalesByDate = ({ startDate, endDate, page, size }) =>
     params: { startDate, endDate, page, size },
   });
 
-export const getSalesListByDate = ({ startDate, endDate, page, size }) =>
+export const getSalesListByDate = ({
+  startDate,
+  endDate,
+  page,
+  size,
+  convertedFromDraft,
+}) =>
   api.get("/sales/by-date/list", {
-    params: { startDate, endDate, page, size },
+    params: { startDate, endDate, page, size, convertedFromDraft },
   });
 
 export const getSalesByDateSummary = ({ startDate, endDate }) =>

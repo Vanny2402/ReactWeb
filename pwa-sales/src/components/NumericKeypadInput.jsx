@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const KEYPAD_WIDTH = 224;
 const KEYPAD_HEIGHT = 320;
+const MOBILE_POINTER_QUERY = "(pointer: coarse)";
 
 export default function NumericKeypadInput({
   name,
@@ -16,6 +17,24 @@ export default function NumericKeypadInput({
   const inputRef = useRef(null);
   const [isOpen, setIsOpen] = useState(false);
   const [position, setPosition] = useState({ top: 8, left: 8 });
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" &&
+    window.matchMedia?.(MOBILE_POINTER_QUERY).matches
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return undefined;
+
+    const mediaQuery = window.matchMedia(MOBILE_POINTER_QUERY);
+    const updateDeviceType = () => setIsMobile(mediaQuery.matches);
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener("change", updateDeviceType);
+      return () => mediaQuery.removeEventListener("change", updateDeviceType);
+    }
+
+    mediaQuery.addListener(updateDeviceType);
+    return () => mediaQuery.removeListener(updateDeviceType);
+  }, []);
 
   const updatePosition = (input) => {
     const bounds = input.getBoundingClientRect();
@@ -52,8 +71,12 @@ export default function NumericKeypadInput({
   };
 
   const handleFocus = (event) => {
-    updatePosition(event.currentTarget);
-    setIsOpen(true);
+    if (isMobile) {
+      setIsOpen(false);
+    } else {
+      updatePosition(event.currentTarget);
+      setIsOpen(true);
+    }
     onFocus?.(event);
   };
 
@@ -68,14 +91,18 @@ export default function NumericKeypadInput({
     <>
       <input
         {...inputProps}
-        type={inputProps.type === "number" ? "text" : inputProps.type}
+        type={
+          inputProps.type === "number" && !isMobile
+            ? "text"
+            : inputProps.type
+        }
         ref={inputRef}
         name={name}
         value={value ?? ""}
         onChange={onChange}
         onFocus={handleFocus}
         onClick={(event) => {
-          if (!isOpen) handleFocus(event);
+          if (!isOpen && !isMobile) handleFocus(event);
         }}
         onBlur={(event) => {
           setIsOpen(false);
@@ -84,7 +111,7 @@ export default function NumericKeypadInput({
         inputMode={inputMode}
         className={className}
       />
-      {isOpen && (
+      {isOpen && !isMobile && (
         <div
           role="dialog"
           aria-label="Numeric keypad"
@@ -135,7 +162,7 @@ export default function NumericKeypadInput({
                 updateValue(String(value ?? "").slice(0, -1))
               }
             >
-              ⌫
+              លុប
             </button>
           </div>
         </div>

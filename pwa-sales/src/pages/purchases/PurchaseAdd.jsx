@@ -281,13 +281,7 @@ export default function PurchaseAdd() {
     navigate("/products/add", { state: { returnToPurchase: true } });
   };
 
-  // ================= BUILD PAYLOAD (RESTORED ORIGINAL SHAPE) =================
   const buildPurchasePayload = () => {
-    const totalPrice = cartItems.reduce(
-      (sum, i) => sum + Number(i.lineTotal || 0),
-      0
-    );
-
     const combinedDateTime = moment
       .tz(
         `${form.purchaseDate} ${form.purchaseTime}`,
@@ -299,13 +293,11 @@ export default function PurchaseAdd() {
     return {
       supplier: form.supplier,
       remark: form.remark,
-      totalPrice,
       createdAt: combinedDateTime,
       items: cartItems.map((i) => ({
-        product: { id: i.product.id },
+        productId: i.product.id,
         quantity: i.quantity,
         price: i.price,
-        lineTotal: i.lineTotal,
       })),
     };
   };
@@ -335,6 +327,14 @@ export default function PurchaseAdd() {
       await queryClient.invalidateQueries({ queryKey: ["products"] });
       queryClient.invalidateQueries({
         queryKey: ["product-sales-history"],
+        refetchType: "none",
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["product-purchase-history"],
+        refetchType: "none",
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["product-history-summary"],
         refetchType: "none",
       });
       navigate("/purchases");

@@ -1,10 +1,124 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FiLoader, FiShoppingCart } from "react-icons/fi";
+import {
+  FiDownload,
+  FiLoader,
+  FiSend,
+  FiMinus,
+  FiPlus,
+  FiShoppingCart,
+  FiTrash2,
+  FiX,
+} from "react-icons/fi";
+import notoSansKhmerFontUrl from "../../assets/fonts/NotoSansKhmer-Regular.ttf?url";
+import NumericKeypadInput from "../../components/NumericKeypadInput";
 import purchaseApi from "../../api/purchaseApi";
 import saleDraftApi from "../../api/saleDraftApi";
 
 const money = (value) => Number(value || 0).toFixed(2);
+const isValidQuantity = (value) =>
+  String(value ?? "").trim() !== "" &&
+  Number.isFinite(Number(value)) &&
+  Number(value) > 0;
+
+const escapeHtml = (value) =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+function buildPendingPurchaseReport(items, title) {
+  const rows = items.map((item, index) => {
+    const customerNames = [...new Set(
+      (item.drafts ?? [])
+        .map((draft) => String(draft.customerName || "").trim())
+        .filter(Boolean)
+    )].join(", ");
+    const purchasePrice = item.purchasePrice == null
+      ? "—"
+      : `$${money(item.purchasePrice)}`;
+
+    return `<tr>
+    <td class="number">${index + 1}</td>
+    <td>${escapeHtml(customerNames || "—")}</td>
+    <td>${escapeHtml(item.productName || "—")}</td>
+    <td class="number">${escapeHtml(Number(item.quantity).toLocaleString(undefined, { maximumFractionDigits: 4 }))}</td>
+    <td class="number">${escapeHtml(purchasePrice)}</td>
+  </tr>`;
+  }).join("");
+
+  return `<!doctype html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <title>${escapeHtml(title)}</title>
+        <style>
+          @font-face {
+            font-family: "Noto Sans Khmer";
+            src: url("${notoSansKhmerFontUrl}") format("truetype");
+            font-weight: 400;
+          }
+          @page { size: A4 portrait; margin: 12mm; }
+          * { box-sizing: border-box; }
+          body {
+            color: #172033;
+            font-family: "Noto Sans Khmer", "Khmer OS System", sans-serif;
+            font-size: 10pt;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
+          h1 { margin: 0 0 3mm; font-size: 16pt; }
+          .date { margin: 0 0 6mm; color: #64748b; font-size: 9pt; }
+          table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+          thead { display: table-header-group; }
+          th, td {
+            border: 0.25mm solid #cbd5e1;
+            padding: 2.5mm 2mm;
+            text-align: left;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+          }
+          th { background: #eef2ff; color: #334155; font-weight: 700; }
+          td.number, th.number { text-align: right; white-space: nowrap; }
+          tr { break-inside: avoid; page-break-inside: avoid; }
+          @media screen {
+            body { max-width: 190mm; margin: 12mm auto; }
+          }
+        </style>
+      </head>
+      <body>
+        <h1>${escapeHtml(title)}</h1>
+        <p class="date">ទំនិញត្រូវទិញ / Pending Purchase</p>
+        <table>
+          <colgroup>
+            <col style="width:7%">
+            <col style="width:25%">
+            <col style="width:34%">
+            <col style="width:14%">
+            <col style="width:20%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="number">#</th>
+              <th>ឈ្មោះអតិថិជន </th>
+              <th>ឈ្មោះផលិតផល </th>
+              <th class="number">ចំនួន</th>
+              <th class="number">តម្លៃទិញចាស់ </th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </body>
+    </html>`;
+}
+
+const quantityValue = (item, quantities) =>
+  quantities[item.productId] ??
+  (Number(item.quantityToPurchase) > 0 ? String(item.quantityToPurchase) : "");
+const priceValue = (item, prices) =>
+  prices[item.productId] ?? item.purchasePrice ?? "";
 
 export default function PendingPurchase() {
   const queryClient = useQueryClient();
@@ -14,6 +128,9 @@ export default function PendingPurchase() {
   const [supplier, setSupplier] = useState("");
   const [remark, setRemark] = useState("");
   const [submitError, setSubmitError] = useState("");
+  const [pdfExportError, setPdfExportError] = useState("");
+  const [pdfExportAttempted, setPdfExportAttempted] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   const { data: items = [], isLoading, isError, refetch } = useQuery({
     queryKey: ["sale-draft-pending-purchase"],
@@ -23,7 +140,7 @@ export default function PendingPurchase() {
   const selected = useMemo(
     () => Object.fromEntries(items.map((item) => [
       item.productId,
-      selectedOverrides[item.productId] ?? true,
+      selectedOverrides[item.productId] ?? Number(item.quantityToPurchase) > 0,
     ])),
     [items, selectedOverrides]
   );
@@ -31,6 +148,7 @@ export default function PendingPurchase() {
   const purchaseMutation = useMutation({
     mutationFn: purchaseApi.createPurchase,
     onSuccess: async () => {
+      setIsCartOpen(false);
       setSelectedOverrides({});
       setQuantities({});
       setPrices({});
@@ -39,6 +157,18 @@ export default function PendingPurchase() {
         queryClient.invalidateQueries({ queryKey: ["sale-draft-pending-purchase"] }),
         queryClient.invalidateQueries({ queryKey: ["sale-drafts"] }),
         queryClient.invalidateQueries({ queryKey: ["purchases"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["product-sales-history"],
+          refetchType: "none",
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["product-purchase-history"],
+          refetchType: "none",
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ["product-history-summary"],
+          refetchType: "none",
+        }),
       ]);
       setSubmitError("");
       setRemark("");
@@ -47,7 +177,9 @@ export default function PendingPurchase() {
     onError: (error) => {
       console.error("Could not save pending-draft purchase", error);
       setSubmitError(
-        error.response?.data?.message || "មិនអាចរក្សាទុកការទិញបានទេ។ សូមព្យាយាមម្ដងទៀត។"
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        "មិនអាចរក្សាទុកការទិញបានទេ។ សូមព្យាយាមម្ដងទៀត។"
       );
     },
   });
@@ -56,16 +188,111 @@ export default function PendingPurchase() {
     () => items.filter((item) => selected[item.productId]),
     [items, selected]
   );
+  const itemsNeedingPurchase = items.filter(
+    (item) => Number(item.quantityToPurchase) > 0
+  );
+  const invalidExportItems = selectedItems.filter(
+    (item) => !isValidQuantity(quantityValue(item, quantities))
+  );
+  const pdfValidationError = !pdfExportAttempted
+    ? ""
+    : selectedItems.length === 0
+      ? "សូមជ្រើសរើសទំនិញយ៉ាងហោចណាស់មួយដើម្បីបោះពុម្ព PDF។"
+      : invalidExportItems.length > 0
+        ? `សូមបញ្ចូល ចំនួន ធំជាង 0 សម្រាប់៖ ${invalidExportItems.map((item) => item.productName).join(", ")}`
+        : "";
+
+  const exportPdf = () => {
+    setPdfExportAttempted(true);
+    setPdfExportError("");
+    if (selectedItems.length === 0 || invalidExportItems.length > 0) return;
+
+    const date = new Date();
+    const dateLabel = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0"),
+    ].join("-");
+    const title = `បញ្ជីទំនិញត្រូវទិញ ${dateLabel}`;
+    let printWindow;
+
+    try {
+      printWindow = window.open("", "_blank");
+      if (!printWindow) {
+        throw new Error("The browser blocked the print window");
+      }
+
+      printWindow.document.open();
+      printWindow.document.write(buildPendingPurchaseReport(
+        selectedItems.map((item) => ({
+          ...item,
+          quantity: Number(quantityValue(item, quantities)),
+        })),
+        title
+      ));
+      printWindow.document.close();
+      printWindow.document.title = title;
+      printWindow.addEventListener("afterprint", () => printWindow.close(), {
+        once: true,
+      });
+
+      let printStarted = false;
+      const printWhenReady = () => {
+        if (printStarted) return;
+        printStarted = true;
+        const fontsReady = printWindow.document.fonts?.ready ?? Promise.resolve();
+        fontsReady.then(() => {
+          if (printWindow.closed) return;
+          printWindow.focus();
+          printWindow.print();
+        }).catch((error) => {
+          console.error("Could not load Khmer font for pending purchase PDF", error);
+          printWindow.close();
+          setPdfExportError("មិនអាចរៀបចំ PDF បានទេ។ សូមព្យាយាមម្តងទៀត។");
+        });
+      };
+
+      if (printWindow.document.readyState === "complete") {
+        printWhenReady();
+      } else {
+        printWindow.addEventListener("load", printWhenReady, { once: true });
+      }
+    } catch (error) {
+      console.error("Could not open pending purchase PDF print view", error);
+      printWindow?.close();
+      setPdfExportError("មិនអាចបើកផ្ទាំង PDF បានទេ។ សូមអនុញ្ញាត pop-up ហើយព្យាយាមម្ដងទៀត។");
+    }
+  };
   const total = selectedItems.reduce(
-    (sum, item) =>
-      sum +
-      Number(quantities[item.productId] ?? item.quantityToPurchase) *
-        Number(prices[item.productId] ?? item.purchasePrice),
+    (sum, item) => {
+      const quantity = Number(quantityValue(item, quantities) || 0);
+      const price = Number(priceValue(item, prices) || 0);
+      return sum + quantity * price;
+    },
     0
   );
 
   const toggleAll = (checked) => {
-    setSelectedOverrides(Object.fromEntries(items.map((item) => [item.productId, checked])));
+    setSelectedOverrides(Object.fromEntries(items.map((item) => [
+      item.productId,
+      checked && Number(item.quantityToPurchase) > 0,
+    ])));
+    setSubmitError("");
+  };
+
+  const setItemSelected = (productId, checked) => {
+    setSelectedOverrides((current) => ({ ...current, [productId]: checked }));
+    setSubmitError("");
+  };
+
+  const adjustQuantity = (item, adjustment) => {
+    const currentQuantity = Number(quantityValue(item, quantities)) || 0;
+    const nextQuantity = Math.max(0.000001, currentQuantity + adjustment);
+    setQuantities((current) => ({
+      ...current,
+      [item.productId]: String(Number(nextQuantity.toFixed(6))),
+    }));
+    setSubmitError("");
   };
 
   const savePurchase = () => {
@@ -75,13 +302,14 @@ export default function PendingPurchase() {
     }
 
     const purchaseItems = selectedItems.map((item) => ({
-      product: { id: item.productId },
-      quantity: Number(quantities[item.productId] ?? item.quantityToPurchase),
-      price: Number(prices[item.productId] ?? item.purchasePrice),
+      productId: item.productId,
+      quantity: Number(quantityValue(item, quantities)),
+      price: Number(priceValue(item, prices)),
     }));
-    if (selectedItems.some((item) =>
-      String(prices[item.productId] ?? item.purchasePrice).trim() === ""
-    ) || purchaseItems.some((item) =>
+    if (selectedItems.some((item) => {
+      const price = priceValue(item, prices);
+      return price == null || String(price).trim() === "";
+    }) || purchaseItems.some((item) =>
       !Number.isFinite(item.quantity) || item.quantity <= 0 ||
       !Number.isFinite(item.price) || item.price < 0
     )) {
@@ -119,142 +347,328 @@ export default function PendingPurchase() {
   }
 
   return (
-    <section className="mx-auto max-w-3xl space-y-4 px-3 py-4 pb-24">
-      <header>
-        <h1 className="text-xl font-bold text-slate-900">ទិញទំនិញសម្រាប់ការលក់ព្រាង</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          បញ្ជីនេះគណនាតាមបរិមាណក្នុងការលក់ព្រាង ដកស្តុកដែលមានស្រាប់។
-        </p>
-      </header>
-
-      {submitError && (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-          {submitError}
-        </p>
-      )}
-      {purchaseMutation.isSuccess && (
-        <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
-          ការទិញត្រូវបានរក្សាទុក និងស្តុកត្រូវបានបន្ថែម។ ឥឡូវអាចបម្លែងការលក់ព្រាងដែលស្តុកគ្រប់បាន។
-        </p>
-      )}
-
-      {items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-          មិនមានទំនិញខ្វះស្តុកពីការលក់ព្រាងទេ។
-        </div>
-      ) : (
-        <>
-          <div className="space-y-3">
-            <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-              <input
-                type="checkbox"
-                checked={items.length > 0 && items.every((item) => selected[item.productId])}
-                onChange={(event) => toggleAll(event.target.checked)}
-              />
-              ជ្រើសរើសទាំងអស់
-            </label>
-
-            {items.map((item) => (
-              <article key={item.productId} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-                <div className="flex items-start gap-3">
-                  <input
-                    type="checkbox"
-                    checked={Boolean(selected[item.productId])}
-                    onChange={(event) =>
-                      setSelectedOverrides((current) => ({
-                        ...current,
-                        [item.productId]: event.target.checked,
-                      }))
-                    }
-                    aria-label={`ជ្រើសរើស ${item.productName}`}
-                    className="mt-1"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <h2 className="font-semibold text-slate-800">{item.productName}</h2>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      តម្រូវការ {item.demandQuantity} · ស្តុក {item.stock} · ខ្វះ {item.quantityToPurchase}
-                    </p>
-                    <p className="mt-1 text-xs text-slate-500">
-                      អតិថិជន: {[...new Set(item.drafts.map((draft) => draft.customerName))].join(", ")}
-                    </p>
-                    <div className="mt-3 grid grid-cols-2 gap-2">
-                      <label className="text-xs text-slate-500">
-                        ចំនួនទិញ
-                        <input
-                          type="number"
-                          min="0.000001"
-                          step="any"
-                          value={quantities[item.productId] ?? item.quantityToPurchase}
-                          onChange={(event) =>
-                            setQuantities((current) => ({
-                              ...current,
-                              [item.productId]: event.target.value,
-                            }))
-                          }
-                          className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-800"
-                        />
-                      </label>
-                      <label className="text-xs text-slate-500">
-                        តម្លៃទិញ / ឯកតា ($)
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={prices[item.productId] ?? item.purchasePrice}
-                          onChange={(event) =>
-                            setPrices((current) => ({
-                              ...current,
-                              [item.productId]: event.target.value,
-                            }))
-                          }
-                          className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm text-slate-800"
-                        />
-                      </label>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          <section className="grid gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:grid-cols-2">
-            <label className="text-xs font-medium text-slate-600">
-              អ្នកលក់ / កន្លែងទិញ
-              <input
-                value={supplier}
-                onChange={(event) => setSupplier(event.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-              />
-            </label>
-            <label className="text-xs font-medium text-slate-600">
-              ចំណាំ
-              <input
-                value={remark}
-                onChange={(event) => setRemark(event.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-              />
-            </label>
-          </section>
-
-          <div className="flex items-center justify-between rounded-xl bg-slate-100 p-3 font-semibold text-slate-800">
-            <span>សរុប</span>
-            <span>${money(total)}</span>
-          </div>
+    <>
+      <section className="mx-auto max-w-3xl space-y-3 px-3 py-4 pb-36">
+        <header className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <h1 className="min-w-0 text-lg font-bold text-slate-900">
+            ទំនិញត្រូវទិញ
+          </h1>
           <button
             type="button"
-            onClick={savePurchase}
-            disabled={purchaseMutation.isPending}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+            onClick={exportPdf}
+            disabled={items.length === 0}
+            className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl bg-emerald-600 px-3.5 text-xs font-bold text-white shadow-sm shadow-emerald-200/20 transition hover:bg-emerald-100 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:text-sm"
           >
-            {purchaseMutation.isPending ? (
-              <FiLoader className="animate-spin" />
-            ) : (
-              <FiShoppingCart />
-            )}
-            {purchaseMutation.isPending ? "កំពុងរក្សាទុក..." : "បញ្ចប់ការទិញ និងបន្ថែមស្តុក"}
+            <FiSend size={16} />
+            <span>ផ្ញើរចេញ</span>
           </button>
-        </>
+        </header>
+
+        {(pdfValidationError || pdfExportError) && (
+          <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            {pdfValidationError || pdfExportError}
+          </p>
+        )}
+        {submitError && (
+          <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            {submitError}
+          </p>
+        )}
+        {purchaseMutation.isSuccess && (
+          <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+            វិក្កយបត្រទិញត្រូវបានរក្សាទុកដោយជោគជ័យ!
+          </p>
+        )}
+
+        {items.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+            មិនមានទំនិញក្នុងការលក់ព្រាងដែលរង់ចាំទិញទេ។
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5">
+              <label className="flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={itemsNeedingPurchase.length > 0 &&
+                    itemsNeedingPurchase.every((item) => selected[item.productId])}
+                  disabled={itemsNeedingPurchase.length === 0}
+                  onChange={(event) => toggleAll(event.target.checked)}
+                  className="h-5 w-5 shrink-0 accent-indigo-600"
+                />
+                <span className="truncate">ជ្រើសរើសទំនិញដែលត្រូវទិញ</span>
+              </label>
+              <span className="shrink-0 text-xs tabular-nums text-slate-500">
+                {itemsNeedingPurchase.length} មុខត្រូវទិញ
+              </span>
+            </div>
+
+            <div className="space-y-2.5">
+              {items.map((item) => {
+                const isSelected = Boolean(selected[item.productId]);
+                const quantity = quantityValue(item, quantities);
+                const price = priceValue(item, prices);
+                const itemTotal = Number(quantity || 0) * Number(price || 0);
+                const invalidPdfQuantity =
+                  pdfExportAttempted &&
+                  isSelected &&
+                  !isValidQuantity(quantity);
+                const customers = [...new Set(
+                  (item.drafts ?? []).map((draft) => draft.customerName)
+                )].join(", ");
+
+                return (
+                  <article
+                    key={item.productId}
+                    className={`overflow-hidden rounded-2xl border bg-white shadow-sm transition ${isSelected ? "border-indigo-200" : "border-slate-200"
+                      }`}
+                  >
+                    <div className="p-3">
+                      <div className="flex items-start gap-2.5">
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={(event) =>
+                            setItemSelected(item.productId, event.target.checked)
+                          }
+                          aria-label={`បញ្ចូល ${item.productName} ក្នុងកន្ត្រក`}
+                          className="mt-0.5 h-5 w-5 shrink-0 accent-indigo-600"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <h2 className="truncate text-sm font-bold text-slate-900">
+                              {item.productName} : ត្រូវការ: {item.demandQuantity} ស្តុក: {Number(item.stock || 0).toLocaleString()}
+                            </h2>
+                            <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${isSelected
+                                ? "bg-indigo-50 text-indigo-700"
+                                : "bg-slate-100 text-slate-500"
+                              }`}>
+                              {isSelected ? "ក្នុងកន្ត្រក" : "មិនបានជ្រើស"}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 truncate text-xs text-slate-500">
+                            អតិថិជន: {customers || "មិនមាន"} 
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 grid grid-cols-2 gap-2">
+                        <label className="min-w-0 text-[11px] font-medium text-slate-600">
+                          ចំនួនទិញចូល
+                          <div className="mt-1 flex h-10 items-center overflow-hidden rounded-xl border border-slate-300 bg-white">
+                            <button
+                              type="button"
+                              disabled={!isSelected}
+                              aria-label={`បន្ថយចំនួន ${item.productName}`}
+                              onClick={() => adjustQuantity(item, -1)}
+                              className="flex h-full w-9 shrink-0 items-center justify-center border-r border-slate-200 text-slate-600 disabled:opacity-40"
+                            >
+                              <FiMinus size={14} />
+                            </button>
+                            <NumericKeypadInput
+                              id={`pending-purchase-qty-${item.productId}`}
+                              type="number"
+                              min="0.000001"
+                              step="any"
+                              inputMode="decimal"
+                              aria-invalid={invalidPdfQuantity}
+                              disabled={!isSelected}
+                              value={quantity}
+                              onChange={(event) => {
+                                setQuantities((current) => ({
+                                  ...current,
+                                  [item.productId]: event.target.value,
+                                }));
+                                setSubmitError("");
+                              }}
+                              className={`h-full min-w-0 flex-1 px-1 text-center text-sm font-semibold tabular-nums text-slate-800 outline-none disabled:bg-slate-50 ${invalidPdfQuantity ? "bg-rose-50 text-rose-700" : ""
+                                }`}
+                            />
+                            <button
+                              type="button"
+                              disabled={!isSelected}
+                              aria-label={`បន្ថែមចំនួន ${item.productName}`}
+                              onClick={() => adjustQuantity(item, 1)}
+                              className="flex h-full w-9 shrink-0 items-center justify-center border-l border-slate-200 text-slate-600 disabled:opacity-40"
+                            >
+                              <FiPlus size={14} />
+                            </button>
+                          </div>
+                        </label>
+                        <label className="min-w-0 text-[11px] font-medium text-slate-600">
+                          តម្លៃទិញចូល($)
+                          <NumericKeypadInput
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            inputMode="decimal"
+                            disabled={!isSelected}
+                            value={price}
+                            onChange={(event) => {
+                              setPrices((current) => ({
+                                ...current,
+                                [item.productId]: event.target.value,
+                              }));
+                              setSubmitError("");
+                            }}
+                            className="mt-1 h-10 w-full rounded-xl border border-slate-300 px-2.5 text-sm font-semibold tabular-nums text-slate-800 disabled:bg-slate-50"
+                          />
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/80 px-3 py-2 text-xs">
+                      <span className="text-slate-500">សរុបមុខទំនិញ</span>
+                      <span className="font-bold tabular-nums text-slate-800">
+                        {isSelected ? `$${money(itemTotal)}` : "—"}
+                      </span>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </section>
+
+      {items.length > 0 && (
+        <div className="fixed inset-x-0 bottom-16 z-40 mx-auto max-w-md border-t border-slate-200 bg-white/95 px-3 py-2.5 shadow-lg backdrop-blur">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-slate-500">
+                កន្ត្រក · {selectedItems.length} មុខទំនិញ
+              </p>
+              <p className="text-base font-extrabold tabular-nums text-slate-900">
+                ${money(total)}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSubmitError("");
+                setIsCartOpen(true);
+              }}
+              disabled={selectedItems.length === 0 || purchaseMutation.isPending}
+              className="flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <FiShoppingCart size={17} />
+              ពិនិត្យកន្ត្រក
+            </button>
+          </div>
+        </div>
       )}
-    </section>
+
+      {isCartOpen && (
+        <div
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/50 sm:items-center sm:p-4"
+          onClick={() => setIsCartOpen(false)}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pending-purchase-cart-title"
+            onClick={(event) => event.stopPropagation()}
+            className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl"
+          >
+            <header className="mb-3 flex items-start justify-between gap-3">
+              <div>
+                <h2 id="pending-purchase-cart-title" className="text-lg font-bold text-slate-900">
+                  កន្ត្រកទិញទំនិញ
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  {selectedItems.length} មុខទំនិញ · នឹងបង្កើតវិក្កយបត្រទិញតែមួយ
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="បិទកន្ត្រក"
+                onClick={() => setIsCartOpen(false)}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200"
+              >
+                <FiX size={18} />
+              </button>
+            </header>
+
+            <div className="max-h-52 space-y-2 overflow-y-auto">
+              {selectedItems.map((item) => {
+                const quantity = Number(quantityValue(item, quantities) || 0);
+                const price = Number(priceValue(item, prices) || 0);
+
+                return (
+                  <div key={item.productId} className="flex items-center gap-2 rounded-xl bg-slate-50 p-2.5">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-slate-800">
+                        {item.productName}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {quantity} × ${money(price)}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-sm font-bold tabular-nums text-slate-800">
+                      ${money(quantity * price)}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`ដក ${item.productName} ចេញពីកន្ត្រក`}
+                      onClick={() => setItemSelected(item.productId, false)}
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-red-500 hover:bg-red-50"
+                    >
+                      <FiTrash2 size={15} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <label className="text-xs font-medium text-slate-600">
+                អ្នកលក់
+                <input
+                  value={supplier}
+                  onChange={(event) => setSupplier(event.target.value)}
+                  className="mt-1 min-h-10 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                />
+              </label>
+              <label className="text-xs font-medium text-slate-600">
+                ចំណាំ
+                <input
+                  value={remark}
+                  onChange={(event) => setRemark(event.target.value)}
+                  className="mt-1 min-h-10 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                />
+              </label>
+            </div>
+
+            {submitError && (
+              <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                {submitError}
+              </p>
+            )}
+
+            <div className="mt-3 flex items-center justify-between border-t border-slate-200 pt-3">
+              <span className="text-sm font-semibold text-slate-700">សរុបវិក្កយបត្រ</span>
+              <span className="text-lg font-extrabold tabular-nums text-slate-900">
+                ${money(total)}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={savePurchase}
+              disabled={purchaseMutation.isPending || selectedItems.length === 0}
+              className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {purchaseMutation.isPending ? (
+                <FiLoader className="animate-spin" />
+              ) : (
+                <FiShoppingCart />
+              )}
+              {purchaseMutation.isPending
+                ? "កំពុងរក្សាទុក..."
+                : "បង្កើតវិក្កយបត្រទិញ"}
+            </button>
+          </section>
+        </div>
+      )}
+    </>
   );
 }

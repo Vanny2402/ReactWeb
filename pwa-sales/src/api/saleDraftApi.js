@@ -10,6 +10,11 @@ export const getCustomerSaleDrafts = async (customerId) => {
   return res.data;
 };
 
+export const getAllPendingSaleDrafts = async () => {
+  const res = await api.get("/sale-drafts");
+  return res.data;
+};
+
 export const getPendingPurchaseItems = async () => {
   const res = await api.get("/sale-drafts/pending-purchase");
   return res.data;
@@ -27,6 +32,7 @@ export const deleteSaleDraft = async (draftId) => {
 export default {
   createSaleDraft,
   getCustomerSaleDrafts,
+  getAllPendingSaleDrafts,
   getPendingPurchaseItems,
   convertSaleDraft,
   deleteSaleDraft,

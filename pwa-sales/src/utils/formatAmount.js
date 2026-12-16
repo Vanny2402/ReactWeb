@@ -18,7 +18,7 @@ export const formatKHR = (value) =>
 /** One line: USD + KHR for labels and tables. */
 export const formatUsdKhrLine = (usd) => {
   const u = Number(usd || 0);
-  return `$${format2Digit(u)} | ៛${formatKHR(khrFromUsd(u))}`;
+  return `$${format2Digit(u)} ≈ ៛${formatKHR(khrFromUsd(u))}`;
 };
 
 export const formatDateForInput = (date) => {

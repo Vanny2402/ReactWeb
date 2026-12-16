@@ -69,6 +69,10 @@ export default function ProductModify() {
         queryKey: ["product-sales-history"],
         refetchType: "none",
       });
+      queryClient.invalidateQueries({
+        queryKey: ["product-purchase-history"],
+        refetchType: "none",
+      });
       navigate("/products");
     } catch (err) {
       console.error(err);
@@ -108,7 +112,7 @@ export default function ProductModify() {
           </div>
 
           <div className={rowClassName}>
-            <input
+            <NumericKeypadInput
               id="price"
               className={`${inputClassName} tabular-nums`}
               name="price"
@@ -116,6 +120,9 @@ export default function ProductModify() {
               onChange={handleChange}
               placeholder="តម្លៃលក់"
               type="number"
+              step="0.01"
+              lang="en"
+              inputMode="decimal"
             />
           </div>
 

@@ -137,8 +137,22 @@ const PaymentAdd = () => {
         queryKey: ["payment-report-page"],
         refetchType: "none",
       });
+      queryClient.invalidateQueries({
+        queryKey: ["customer-sales", payload.customer.id],
+        refetchType: "none",
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["customer-payments", payload.customer.id],
+        refetchType: "none",
+      });
       // alert("ការបង់ប្រាក់បានបន្ថែមដោយជោគជ័យ!");
-      navigate("/payments");
+      const customerDetailsPath = `/customers/${payload.customer.id}`;
+      navigate(
+        state?.returnTo === customerDetailsPath
+          ? customerDetailsPath
+          : "/payments",
+        { replace: true }
+      );
     } catch (err) {
       console.error(err);
       setError("❌ កំហុស! មិនអាចរក្សាទុកការបង់ប្រាក់បានទេ។");
@@ -152,14 +166,10 @@ const PaymentAdd = () => {
       <form onSubmit={handleSubmit} className="form-card">
         {error && <p className="error-text">{error}</p>}
         <FormGroup
-          label={
-            <>
-              អតិថិជន <span aria-hidden="true" className="ml-0.5 align-middle text-xs text-red-600">*</span>
-            </>
-          }
         >
           <select className="w-full border rounded-xl pl-4 pr-3 py-2"
             name="customerId"
+            placeholder="ជ្រើសរើសអតិថិជន"
             value={formData.customerId}
             onChange={handleChange}
             required
@@ -175,15 +185,10 @@ const PaymentAdd = () => {
         </FormGroup>
 
         <FormGroup
-
-          label={
-            <>
-              ទឹកប្រាក់$ <span aria-hidden="true" className="ml-0.5 align-middle text-xs text-red-600">*</span>
-            </>
-          }
         >
           <NumericKeypadInput className="w-full border rounded-xl pl-4 pr-3 py-2"
             type="number"
+            placeholder="ចំនួនទឹកប្រាក់"
             lang="en"
             inputMode="decimal"
             name="amount"
@@ -196,7 +201,7 @@ const PaymentAdd = () => {
         </FormGroup>
 
         <div className="form-row">
-          <FormGroup label="កាលបរិច្ឆេទ">
+          <FormGroup >
             <input className="w-full border rounded-xl pl-4 pr-3 py-2"
               type="datetime-local"
               lang="en"
@@ -205,9 +210,10 @@ const PaymentAdd = () => {
               onChange={handleChange}
             />
           </FormGroup>
-          <FormGroup label="ចំណាំ">
+          <FormGroup >
             <input className="w-full border rounded-xl pl-4 pr-3 py-2"
               type="text"
+              placeholder="កំណត់ចំណាំ"
               lang="km"
               inputMode="text"
               name="remark"

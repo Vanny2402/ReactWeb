@@ -15,7 +15,13 @@ export default function ProtectedRoute() {
   });
 
   if (isLoading) {
-    return <div className="p-4 text-center">Checking session...</div>;
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-white">
+        <div className="text-center text-slate-600">
+          សូមរង់ចាំ
+        </div>
+      </div>
+    );
   }
 
   if (isError && error.response?.status === 401) {
@@ -23,7 +29,13 @@ export default function ProtectedRoute() {
   }
 
   if (isError) {
-    return <div className="p-4 text-center text-red-600">Could not verify your session.</div>;
+    return (
+      <div className="fixed inset-0 flex items-center justify-center bg-white">
+        <div className="text-center text-red-600">
+          សូមរងចាំ
+        </div>
+      </div>
+    );
   }
 
   return <Outlet />;

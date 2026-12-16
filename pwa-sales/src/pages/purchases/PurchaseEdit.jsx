@@ -154,6 +154,14 @@ export default function PurchaseEdit() {
         queryKey: ["product-sales-history"],
         refetchType: "none",
       });
+      queryClient.invalidateQueries({
+        queryKey: ["product-purchase-history"],
+        refetchType: "none",
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["product-history-summary"],
+        refetchType: "none",
+      });
       alert("ការទិញបានកែប្រែដោយជោគជ័យ!");
       navigate("/purchases");
     } catch (err) {

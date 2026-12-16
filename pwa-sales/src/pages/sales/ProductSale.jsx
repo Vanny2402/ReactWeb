@@ -253,6 +253,7 @@ export default function ProductSale() {
   const saveMutation = useMutation({
     mutationFn: saleApi.createSale,
     onSuccess: (response) => {
+      const savedSale = response?.data ?? response;
       try {
         clearTransactionDraft(SALE_DRAFT_KEY);
       } catch (error) {
@@ -261,7 +262,7 @@ export default function ProductSale() {
       }
       setDraftEnabled(false);
       const customerId = Number(form.customerId);
-      const debtChange = Number(response.data?.debt ?? total - paid);
+      const debtChange = Number(savedSale?.debt ?? total - paid);
 
       applyCustomerDebtChange(queryClient, customerId, debtChange);
 
@@ -274,12 +275,37 @@ export default function ProductSale() {
         refetchType: "none",
       });
       queryClient.invalidateQueries({
+        queryKey: ["product-history-summary"],
+        refetchType: "none",
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["customer-sales", customerId],
+        refetchType: "none",
+      });
+      queryClient.invalidateQueries({
         queryKey: ["payment-report-page"],
         refetchType: "none",
       });
       queryClient.invalidateQueries({ queryKey: ["sales"] });
       queryClient.invalidateQueries({ queryKey: ["sales-summary"] });
-      navigate("/sales/list", { replace: true });
+      if (savedSale?.id == null) {
+        console.error("Sale saved, but the response did not include its ID.");
+        window.alert("ការលក់បានរក្សាទុក ប៉ុន្តែមិនអាចបើកវិក្កយបត្របានទេ");
+        navigate("/sales/list", { replace: true });
+        return;
+      }
+
+      const customerForDetails = selectedCustomer
+        ? {
+            ...selectedCustomer,
+            totalDebt:
+              Number(selectedCustomer.totalDebt || 0) + debtChange,
+          }
+        : { id: customerId };
+      navigate(`/sales/SaleDetails/${savedSale.id}`, {
+        replace: true,
+        state: { sale: savedSale, customer: customerForDetails },
+      });
     },
     onError: () => alert("បរាជ័យ"),
   });

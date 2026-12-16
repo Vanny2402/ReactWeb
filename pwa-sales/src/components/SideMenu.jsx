@@ -8,6 +8,7 @@ import {
   FiClock,
   FiLogOut,
   FiFileText,
+  FiTrendingDown,
 } from "react-icons/fi";
 import api, { clearCsrfToken, refreshCsrfToken } from "../api/api";
 
@@ -79,6 +80,11 @@ export default function SideMenu({ isOpen, onClose }) {
             <FiClock size={18} className="shrink-0" />
             <span>ទំនិញត្រូវទិញ</span>
           </NavLink>
+
+          {/* <NavLink to="/spending" onClick={onClose} className={linkClass}>
+            <FiTrendingDown size={18} className="shrink-0" />
+            <span>កំណត់ត្រាចំណាយ</span>
+          </NavLink> */}
 
           <NavLink to="/sales/list" onClick={onClose} className={linkClass}>
             <FiShoppingCart size={18} className="shrink-0" />

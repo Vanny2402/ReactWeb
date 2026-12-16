@@ -53,7 +53,7 @@ export const getPaymentHistoryByCustomerId = async (id, page) => {
 
 export const getSaleHistoryByCustomerId = async (id, page) => {
   const res = await api.get(`/customers/${id}/sales/history`, {
-    params: { page, size: 20 },
+    params: { page, size: 5 },
   });
   return res.data;
 };

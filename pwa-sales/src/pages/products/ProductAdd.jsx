@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { FiArrowLeft } from "react-icons/fi";
 import { createProduct } from "../../api/productApi";
+import NumericKeypadInput from "../../components/NumericKeypadInput";
 
 function parsePrice(value) {
   const trimmed = String(value ?? "").trim();
@@ -126,11 +127,14 @@ export default function ProductAdd() {
           </select>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <input
+            <NumericKeypadInput
               id="purchase-price"
+              name="purchasePrice"
               type="number"
               step="0.01"
               min="0"
+              inputMode="decimal"
+              lang="en"
               aria-label="តម្លៃទិញចូល"
               placeholder="តម្លៃទិញចូល *"
               className={`${fieldClassName} tabular-nums`}
@@ -139,11 +143,14 @@ export default function ProductAdd() {
               required
             />
 
-            <input
+            <NumericKeypadInput
               id="sale-price"
+              name="price"
               type="number"
               step="0.01"
               min="0"
+              inputMode="decimal"
+              lang="en"
               aria-label="តម្លៃលក់ចេញ"
               placeholder="តម្លៃលក់ចេញ *"
               className={`${fieldClassName} tabular-nums`}

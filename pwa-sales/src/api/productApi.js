@@ -32,6 +32,18 @@ export const getProductInventorySummary = async () => {
   return res.data;
 };
 
+export const getProductHistorySummary = async (id) => {
+  const res = await api.get(`/products/${id}/history/summary`);
+  return res.data;
+};
+
+export const getProductPurchaseHistory = async (id, { page, size }) => {
+  const res = await api.get(`/purchases/products/${id}/history`, {
+    params: { page, size },
+  });
+  return res.data;
+};
+
 export const removeProduct = async (id) => {
   await api.delete(`/products/${id}`);
 };
@@ -43,5 +55,7 @@ export default {
   getAllProducts,
   getProductsPage,
   getProductInventorySummary,
+  getProductHistorySummary,
+  getProductPurchaseHistory,
   removeProduct,
 };
