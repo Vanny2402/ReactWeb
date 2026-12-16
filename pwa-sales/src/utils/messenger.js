@@ -11,11 +11,38 @@ export function isMobileDevice() {
   );
 }
 
+function isIOSDevice() {
+  if (typeof navigator === "undefined") return false;
+
+  return (
+    /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
+}
+
+function messengerThreadUrl(profileId) {
+  const identity = String(profileId || "").trim();
+  if (!identity) return null;
+
+  if (isIOSDevice() && !/^\d+$/.test(identity)) {
+    return `https://m.me/${encodeURIComponent(identity)}`;
+  }
+
+  return `fb-messenger://user-thread/${encodeURIComponent(identity)}`;
+}
+
 export function getMessengerAppUrl(customer) {
   const identity = String(customer?.address || "").trim();
   if (!identity) return null;
 
-  if (identity.toLowerCase().startsWith("fb-messenger://user-thread/")) {
+  const messengerThreadMatch = identity.match(
+    /^fb-messenger:\/\/user-thread\/([^/?#]+)/i
+  );
+  if (messengerThreadMatch) {
+    const threadId = messengerThreadMatch[1];
+    if (isIOSDevice() && !/^\d+$/.test(threadId)) {
+      return `https://m.me/${threadId}`;
+    }
     return identity;
   }
 
@@ -24,7 +51,7 @@ export function getMessengerAppUrl(customer) {
     !identity.includes("/") &&
     /^[\w.-]+$/.test(identity)
   ) {
-    return `fb-messenger://user-thread/${encodeURIComponent(identity)}`;
+    return messengerThreadUrl(identity);
   }
 
   let url;
@@ -35,9 +62,7 @@ export function getMessengerAppUrl(customer) {
         : `https://${identity}`
     );
   } catch {
-    return /^[\w.-]+$/.test(identity)
-      ? `fb-messenger://user-thread/${encodeURIComponent(identity)}`
-      : null;
+    return /^[\w.-]+$/.test(identity) ? messengerThreadUrl(identity) : null;
   }
 
   const host = url.hostname.toLowerCase();
@@ -72,7 +97,7 @@ export function getMessengerAppUrl(customer) {
   }
 
   if (!profileId) return null;
-  return `fb-messenger://user-thread/${encodeURIComponent(profileId)}`;
+  return messengerThreadUrl(profileId);
 }
 
 export function getMessengerUrl(customer) {
