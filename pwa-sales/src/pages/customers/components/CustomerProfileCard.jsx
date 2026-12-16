@@ -63,7 +63,7 @@ export default function CustomerProfileCard({
                 >
                   <FiEdit2 size={16} />
                 </button>
-                {customer ? (
+                {customer && messengerUrl ? (
                   <a
                     href={messengerUrl}
                     target={isMobileDevice() ? undefined : "_blank"}

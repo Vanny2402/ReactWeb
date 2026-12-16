@@ -19,7 +19,7 @@ function messengerThreadUrl(profileId) {
   const identity = normalizeProfileId(profileId);
   if (!identity) return null;
 
-  return `https://m.me/${encodeURIComponent(identity)}`;
+  return `fb-messenger://user-thread/${encodeURIComponent(identity)}`;
 }
 
 export function getMessengerAppUrl(customer) {
