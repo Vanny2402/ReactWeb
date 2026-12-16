@@ -69,7 +69,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <Suspense fallback={<div className="p-4 text-center">Loading...</div>}>
+      <Suspense fallback={<div className="p-4 text-center">កំពុងដំណើរការ.</div>}>
         <Routes>
           <Route path="/" element={<Login />} />
           <Route element={<ProtectedRoute />}>

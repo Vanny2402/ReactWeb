@@ -43,20 +43,20 @@ export default function CustomerProfileCard({
                 >
                   <FiEdit2 size={16} />
                 </button>
-<button
-  type="button"
-  onClick={onOpenMessenger}
-  disabled={!customer}
-  aria-label="បើក Messenger"
-  title="បើក Messenger"
-  className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm transition-colors hover:bg-indigo-50 disabled:opacity-60"
->
-  <img
-    src="https://upload.wikimedia.org/wikipedia/commons/b/be/Facebook_Messenger_logo_2020.svg"
-    alt="Messenger"
-    className="h-6 w-6 object-contain"
-  />
-</button>
+                <button
+                  type="button"
+                  onClick={onOpenMessenger}
+                  disabled={!customer}
+                  aria-label="បើក Messenger"
+                  title="បើក Messenger"
+                  className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm transition-colors hover:bg-indigo-50 disabled:opacity-60"
+                >
+                  <img
+                    src="https://upload.wikimedia.org/wikipedia/commons/b/be/Facebook_Messenger_logo_2020.svg"
+                    alt="Messenger"
+                    className="h-6 w-6 object-contain"
+                  />
+                </button>
               </div>
             </div>
           </div>
@@ -86,11 +86,10 @@ export default function CustomerProfileCard({
             type="button"
             aria-pressed={activeTab === tab.id}
             onClick={() => onTabChange(tab.id)}
-            className={`min-h-11 flex-1 rounded-lg px-2 py-2.5 text-md font-semibold leading-normal transition-all md:text-base ${
-              activeTab === tab.id
+            className={`min-h-11 flex-1 rounded-lg px-2 py-2.5 text-md font-semibold leading-normal transition-all md:text-base ${activeTab === tab.id
                 ? "bg-white text-indigo-600 shadow-xs"
                 : "text-gray-500 hover:text-gray-700"
-            }`}
+              }`}
           >
             {tab.label}
           </button>
