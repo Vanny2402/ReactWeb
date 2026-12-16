@@ -15,7 +15,11 @@ import {
 } from "@tanstack/react-query";
 import customerApi from "../../api/customerApi";
 import saleDraftApi from "../../api/saleDraftApi";
-import { getMessengerUrl } from "../../utils/messenger";
+import {
+  getMessengerAppUrl,
+  getMessengerUrl,
+  isMobileDevice,
+} from "../../utils/messenger";
 import { getAllProducts } from "../../api/productApi";
 import CustomerProfileCard from "./components/CustomerProfileCard";
 import CustomerHistoryPanel from "./components/CustomerHistoryPanel";
@@ -326,7 +330,13 @@ export default function CustomerDetails() {
             customer={customer}
             listRestore={listRestore}
             navigate={navigate}
-            messengerUrl={customer ? getMessengerUrl(customer) : ""}
+            messengerUrl={
+              customer
+                ? isMobileDevice()
+                  ? getMessengerAppUrl(customer)
+                  : getMessengerUrl(customer)
+                : ""
+            }
             activeTab={activeTab}
             onTabChange={setActiveTab}
           />

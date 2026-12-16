@@ -67,7 +67,7 @@ export default function CustomerAdd() {
         <input
           type="text"
           name="address"
-          placeholder="ឈ្មោះគណនី.."
+          placeholder="ឈ្មោះ Facebook ឬ តំណ Messenger"
           className="w-full border px-4 py-3 rounded-xl"
           value={form.address}
           onChange={handleChange}

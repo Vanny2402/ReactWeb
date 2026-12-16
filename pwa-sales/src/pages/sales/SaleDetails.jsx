@@ -5,7 +5,11 @@ import saleApi from "../../api/saleApi";
 import { getCustomerById } from "../../api/customerApi";
 import { FiAlertCircle, FiLoader } from "react-icons/fi";
 import { formatUsdKhrLine, USD_TO_KHR_RATE } from "../../utils/formatAmount";
-import { getMessengerUrl, isMobileDevice } from "../../utils/messenger";
+import {
+  getMessengerAppUrl,
+  getMessengerUrl,
+  isMobileDevice,
+} from "../../utils/messenger";
 import { FaFacebookMessenger } from "react-icons/fa";
 
 // Convert canvas to PNG Blob
@@ -234,9 +238,15 @@ const handleCopyScreenshot = async () => {
 
     await clipboardPromise;
 
-    const messengerUrl = getMessengerUrl(
-      customerProfile || sale.customer
-    );
+    const messengerUrl = mobileDevice
+      ? getMessengerAppUrl(customerProfile || sale.customer)
+      : getMessengerUrl(customerProfile || sale.customer);
+
+    if (mobileDevice && !messengerUrl) {
+      setShareStatus("វិក្កយបត្រត្រូវបានចម្លងដោយជោគជ័យ!");
+      setShareError("សូមបញ្ចូលតំណ Messenger ឬ Facebook profile នៅក្នុងព័ត៌មានអតិថិជន។");
+      return;
+    }
 
     if (mobileDevice) {
       setMessengerFallbackUrl(messengerUrl);

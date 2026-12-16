@@ -149,7 +149,7 @@ export default function CustomerEdit() {
           />
           <FormRow
             name="address"
-            placeholder="ឈ្មោះហ្វេសបុក ឬ តំណភ្ជាប់"
+            placeholder="ឈ្មោះ Facebook ឬ តំណ Messenger"
             value={form.address}
             onChange={handleChange}
           />

@@ -44,7 +44,7 @@ export default function CustomerProfileCard({
                 >
                   <FiEdit2 size={16} />
                 </button>
-                {customer ? (
+                {customer && messengerUrl ? (
                   <a
                     href={messengerUrl}
                     target={isMobileDevice() ? undefined : "_blank"}
@@ -64,7 +64,7 @@ export default function CustomerProfileCard({
                     type="button"
                     disabled
                     aria-label="បើក Messenger"
-                    title="បើក Messenger"
+                    title="សូមបញ្ចូលតំណ ឬឈ្មោះ Facebook របស់អតិថិជន"
                     className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm opacity-60"
                   >
                     <img
