@@ -2,6 +2,10 @@ function messengerSearchUrl(name) {
   return `https://www.facebook.com/messages/search?q=${encodeURIComponent(name || "")}`;
 }
 
+function normalizeProfileId(profileId) {
+  return String(profileId || "").trim().replace(/\/+$/, "");
+}
+
 export function isMobileDevice() {
   if (typeof navigator === "undefined") return false;
 
@@ -12,7 +16,7 @@ export function isMobileDevice() {
 }
 
 function messengerThreadUrl(profileId) {
-  const identity = String(profileId || "").trim();
+  const identity = normalizeProfileId(profileId);
   if (!identity) return null;
 
   return `https://m.me/${encodeURIComponent(identity)}`;
@@ -104,7 +108,7 @@ export function getMessengerUrl(customer) {
       return `https://m.me${url.pathname}${url.search}`;
     }
     if (isFacebook) {
-      const profileId = url.searchParams.get("id");
+      const profileId = normalizeProfileId(url.searchParams.get("id"));
       if (profileId) return `https://m.me/${encodeURIComponent(profileId)}`;
       const username = url.pathname.split("/").filter(Boolean)[0];
       if (username && username !== "messages") {

@@ -48,6 +48,19 @@ test("iOS Messenger links use Messenger's universal link", () => {
         }),
         "https://m.me/123456789"
       );
+      assert.equal(
+        getMessengerAppUrl({
+          address:
+            "https://web.facebook.com/profile.php?id=100023546955113",
+        }),
+        "https://m.me/100023546955113"
+      );
+      assert.equal(
+        getMessengerAppUrl({
+          address: "https://web.facebook.com/profile.php?id=bond.sa.1/",
+        }),
+        "https://m.me/bond.sa.1"
+      );
     }
   );
 });
