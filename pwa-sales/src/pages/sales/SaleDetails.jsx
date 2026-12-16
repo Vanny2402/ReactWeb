@@ -5,7 +5,7 @@ import saleApi from "../../api/saleApi";
 import { getCustomerById } from "../../api/customerApi";
 import { FiAlertCircle, FiLoader } from "react-icons/fi";
 import { formatUsdKhrLine, USD_TO_KHR_RATE } from "../../utils/formatAmount";
-import { getMessengerUrl } from "../../utils/messenger";
+import { getMessengerUrl, isMobileDevice } from "../../utils/messenger";
 import { FaFacebookMessenger } from "react-icons/fa";
 
 // Convert canvas to PNG Blob
@@ -206,14 +206,15 @@ const handleCopyScreenshot = async () => {
   setShareStatus("");
   setMessengerFallbackUrl("");
 
+  const mobileDevice = isMobileDevice();
   let messengerWindow = null;
 
   try {
-    // Open Messenger window immediately during user click
-    messengerWindow = window.open("about:blank", "_blank");
-
-    if (messengerWindow) {
-      messengerWindow.opener = null;
+    if (!mobileDevice) {
+      messengerWindow = window.open("about:blank", "_blank");
+      if (messengerWindow) {
+        messengerWindow.opener = null;
+      }
     }
 
     // Start screenshot capture
@@ -237,7 +238,10 @@ const handleCopyScreenshot = async () => {
       customerProfile || sale.customer
     );
 
-    if (messengerWindow && !messengerWindow.closed) {
+    if (mobileDevice) {
+      setMessengerFallbackUrl(messengerUrl);
+      setShareStatus("វិក្កយបត្រត្រូវបានចម្លងដោយជោគជ័យ!");
+    } else if (messengerWindow && !messengerWindow.closed) {
       messengerWindow.location.replace(messengerUrl);
       messengerWindow.focus();
 
@@ -338,11 +342,11 @@ const handleCopyScreenshot = async () => {
           {messengerFallbackUrl && (
             <a
               href={messengerFallbackUrl}
-              target="_blank"
-              rel="noreferrer"
+              target={isMobileDevice() ? undefined : "_blank"}
+              rel={isMobileDevice() ? undefined : "noreferrer"}
               className="ml-1 inline-block font-bold underline"
             >
-              បើកឆាត
+              {isMobileDevice() ? "បើកកម្មវិធី Messenger" : "បើកឆាត"}
             </a>
           )}
         </div>

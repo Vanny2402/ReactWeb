@@ -4,6 +4,7 @@ import {
   FiPhone,
 } from "react-icons/fi";
 import { formatKHR, khrFromUsd } from "../../../utils/formatAmount";
+import { isMobileDevice } from "../../../utils/messenger";
 
 const money = (value) => Number(value || 0).toFixed(2);
 
@@ -11,7 +12,7 @@ export default function CustomerProfileCard({
   customer,
   listRestore,
   navigate,
-  onOpenMessenger,
+  messengerUrl,
   activeTab,
   onTabChange,
 }) {
@@ -43,20 +44,36 @@ export default function CustomerProfileCard({
                 >
                   <FiEdit2 size={16} />
                 </button>
-                <button
-                  type="button"
-                  onClick={onOpenMessenger}
-                  disabled={!customer}
-                  aria-label="បើក Messenger"
-                  title="បើក Messenger"
-                  className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm transition-colors hover:bg-indigo-50 disabled:opacity-60"
-                >
-                  <img
-                    src="https://upload.wikimedia.org/wikipedia/commons/b/be/Facebook_Messenger_logo_2020.svg"
-                    alt="Messenger"
-                    className="h-6 w-6 object-contain"
-                  />
-                </button>
+                {customer ? (
+                  <a
+                    href={messengerUrl}
+                    target={isMobileDevice() ? undefined : "_blank"}
+                    rel={isMobileDevice() ? undefined : "noreferrer"}
+                    aria-label="បើក Messenger"
+                    title="បើក Messenger"
+                    className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm transition-colors hover:bg-indigo-50"
+                  >
+                    <img
+                      src="https://upload.wikimedia.org/wikipedia/commons/b/be/Facebook_Messenger_logo_2020.svg"
+                      alt="Messenger"
+                      className="h-6 w-6 object-contain"
+                    />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    aria-label="បើក Messenger"
+                    title="បើក Messenger"
+                    className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm opacity-60"
+                  >
+                    <img
+                      src="https://upload.wikimedia.org/wikipedia/commons/b/be/Facebook_Messenger_logo_2020.svg"
+                      alt="Messenger"
+                      className="h-6 w-6 object-contain"
+                    />
+                  </button>
+                )}
               </div>
             </div>
           </div>

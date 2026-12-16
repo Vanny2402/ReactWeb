@@ -279,12 +279,6 @@ export default function CustomerDetails() {
     });
   };
 
-  const openMessenger = () => {
-    if (!customer) return;
-
-    window.open(getMessengerUrl(customer), "_blank", "noopener,noreferrer");
-  };
-
   const openPaymentForm = () => {
     setQuickActionsOpen(false);
     navigate(`/payments/add/${customer.id}`, {
@@ -332,7 +326,7 @@ export default function CustomerDetails() {
             customer={customer}
             listRestore={listRestore}
             navigate={navigate}
-            onOpenMessenger={openMessenger}
+            messengerUrl={customer ? getMessengerUrl(customer) : ""}
             activeTab={activeTab}
             onTabChange={setActiveTab}
           />

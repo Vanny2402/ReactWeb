@@ -2,6 +2,15 @@ function messengerSearchUrl(name) {
   return `https://www.facebook.com/messages/search?q=${encodeURIComponent(name || "")}`;
 }
 
+export function isMobileDevice() {
+  if (typeof navigator === "undefined") return false;
+
+  return (
+    /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
+}
+
 export function getMessengerUrl(customer) {
   const identity = String(customer?.address || "").trim();
   if (!identity) return messengerSearchUrl(customer?.name);
