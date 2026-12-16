@@ -13,8 +13,6 @@ export default function CustomerSaleDraftPanel({
   draftItems,
   setDraftItems,
   draftTotal,
-  draftRemark,
-  setDraftRemark,
   draftFormError,
   addDraftItem,
   saveSaleDraft,
@@ -23,151 +21,162 @@ export default function CustomerSaleDraftPanel({
   deleteDraftMutation,
   convertDraftMutation,
 }) {
-  const products = productsQuery.data ?? [];
+  const entryGridClass =
+    "grid grid-cols-[minmax(0,1fr)_3rem_4rem_2.5rem] gap-1";
 
   return (
-    <section className="space-y-4">
-      <div className="space-y-3 rounded-xl border border-indigo-100 bg-indigo-50/50 p-3">
-        <h2 className="text-sm font-bold text-indigo-900">បង្កើតការលក់ព្រាង</h2>
+    <section className="space-y-3">
+      <div className="space-y-2 rounded-xl border border-indigo-100 bg-indigo-50/50 p-2 sm:p-3">
+        <h2 className="text-xs font-bold text-indigo-900">បង្កើតការលក់ព្រាង</h2>
         {productsQuery.isError && (
-          <p role="alert" className="text-xs text-red-700">
+          <p role="alert" className="text-[10px] text-red-700">
             មិនអាចផ្ទុកផលិតផលបានទេ។ សូមប្តូរផ្ទាំង ហើយព្យាយាមម្ដងទៀត។
           </p>
         )}
-        <div className="relative col-span-2">
-          <input
-            value={draftProductSearch}
-            onChange={(event) => {
-              setDraftProductSearch(event.target.value);
-              setDraftForm((current) => ({ ...current, productId: "", price: "" }));
-            }}
-            disabled={productsQuery.isLoading}
-            placeholder="ស្វែងរកតាមឈ្មោះ ឬឈ្មោះហៅផ្សេងៗ"
-            aria-label="ស្វែងរកផលិតផល"
-            autoComplete="off"
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-          />
-          {!draftForm.productId && draftProductSearch.trim() && (
-            <ul className="absolute z-20 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg">
-              {filteredDraftProducts.length === 0 ? (
-                <li className="px-3 py-2 text-xs text-slate-500">រកមិនឃើញផលិតផល</li>
-              ) : filteredDraftProducts.map((product) => (
-                <li key={product.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDraftForm((current) => ({
-                        ...current,
-                        productId: String(product.id),
-                        price: product.price == null ? "" : String(product.price),
-                      }));
-                      setDraftProductSearch(product.name);
-                    }}
-                    className="w-full px-3 py-2 text-left text-xs hover:bg-indigo-50"
-                  >
-                    <span className="font-semibold">{product.name}</span>
-                    {product.alternativeNames && (
-                      <span className="ml-1 text-slate-500">({product.alternativeNames})</span>
-                    )}
-                    <span className="ml-1 text-slate-500">· ស្តុក {product.stock}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {draftForm.productId && (
-            <p className="mt-1 text-[11px] text-slate-500">
-              ជ្រើសរើសផលិតផលត្រឹមត្រូវ:{" "}
-              {products.find((item) => item.id === Number(draftForm.productId))?.name}
-            </p>
-          )}
+        <div className="sticky top-[16rem] z-30 -mx-2 -mt-2 rounded-t-xl border-b border-indigo-100 bg-indigo-50/95 px-2 pb-2 pt-2 shadow-sm backdrop-blur-sm sm:static sm:mx-0 sm:mt-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
+          <div className={entryGridClass}>
+            <div className="relative min-w-0">
+              <input
+                value={draftProductSearch}
+                onChange={(event) => {
+                  setDraftProductSearch(event.target.value);
+                  setDraftForm((current) => ({ ...current, productId: "", price: "" }));
+                }}
+                disabled={productsQuery.isLoading}
+                placeholder="ស្វែងរកទំនិញ"
+                aria-label="ស្វែងរកផលិតផល"
+                autoComplete="off"
+                className="h-10 w-full min-w-0 rounded-md border border-slate-300 bg-white px-2 text-xs"
+              />
+              {!draftForm.productId && draftProductSearch.trim() && (
+                <ul className="absolute left-0 z-50 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg">
+                  {filteredDraftProducts.length === 0 ? (
+                    <li className="px-3 py-2 text-xs text-slate-500">រកមិនឃើញផលិតផល</li>
+                  ) : filteredDraftProducts.map((product) => (
+                    <li key={product.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDraftForm((current) => ({
+                            ...current,
+                            productId: String(product.id),
+                            price: product.price == null ? "" : String(product.price),
+                          }));
+                          setDraftProductSearch(product.name);
+                        }}
+                        className="w-full px-3 py-2 text-left text-xs hover:bg-indigo-50"
+                      >
+                        <span className="font-semibold">{product.name}</span>
+                        {product.alternativeNames && (
+                          <span className="ml-1 text-slate-500">({product.alternativeNames})</span>
+                        )}
+                        <span className="ml-1 text-slate-500">· ស្តុក {product.stock}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <NumericKeypadInput
+              type="number"
+              min="0.000001"
+              step="any"
+              inputMode="decimal"
+              value={draftForm.qty}
+              onChange={(event) =>
+                setDraftForm((current) => ({ ...current, qty: event.target.value }))
+              }
+              placeholder="ចំនួន"
+              aria-label="ចំនួន"
+              className="h-10 w-full min-w-0 rounded-md border border-slate-300 bg-white px-1 text-center text-xs"
+            />
+            <NumericKeypadInput
+              type="number"
+              min="0"
+              step="0.01"
+              inputMode="decimal"
+              value={draftForm.price}
+              onChange={(event) =>
+                setDraftForm((current) => ({ ...current, price: event.target.value }))
+              }
+              placeholder="តម្លៃ"
+              aria-label="តម្លៃលក់ក្នុងមួយឯកតា"
+              className="h-10 w-full min-w-0 rounded-md border border-slate-300 bg-white px-1 text-center text-xs"
+            />
+            <button
+              type="button"
+              onClick={addDraftItem}
+              aria-label="បន្ថែមទំនិញ"
+              title="បន្ថែមទំនិញ"
+              className="flex h-10 w-10 items-center justify-center rounded-md bg-indigo-600 text-base font-semibold text-white hover:bg-indigo-700"
+            >
+              +
+            </button>
+          </div>
         </div>
-        <div className="grid grid-cols-2 gap-2">
-          <NumericKeypadInput
-            type="number"
-            min="0.000001"
-            step="any"
-            inputMode="decimal"
-            value={draftForm.qty}
-            onChange={(event) =>
-              setDraftForm((current) => ({ ...current, qty: event.target.value }))
-            }
-            placeholder="ចំនួន"
-            aria-label="ចំនួន"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
-          <NumericKeypadInput
-            type="number"
-            min="0"
-            step="0.01"
-            inputMode="decimal"
-            value={draftForm.price}
-            onChange={(event) =>
-              setDraftForm((current) => ({ ...current, price: event.target.value }))
-            }
-            placeholder="តម្លៃលក់ / ឯកតា"
-            aria-label="តម្លៃលក់ក្នុងមួយឯកតា"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
-        </div>
-        <button
-          type="button"
-          onClick={addDraftItem}
-          className="w-full rounded-lg bg-white px-3 py-2 text-sm font-semibold text-indigo-700 ring-1 ring-indigo-200"
-        >
-          បន្ថែមទំនិញ
-        </button>
         {draftItems.length > 0 && (
-          <ul className="divide-y divide-indigo-100 rounded-lg bg-white px-3">
-            {draftItems.map((item, index) => (
-              <li
-                key={`${item.product.id}-${index}`}
-                className="flex items-center justify-between py-2 text-xs"
-              >
-                <div>
-                  <p className="font-semibold text-slate-800">{item.product.name}</p>
-                  <p className="text-slate-500">
-                    {item.qty} x ${money(item.price)} = ${money(item.lineTotal)}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setDraftItems((current) =>
-                      current.filter((_, itemIndex) => itemIndex !== index)
-                    )
-                  }
-                  aria-label={`លុប ${item.product.name}`}
-                  className="rounded p-1 text-red-600 hover:bg-red-50"
-                >
-                  <FiTrash2 size={15} />
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className="max-h-36 overflow-y-auto rounded-lg bg-white">
+            <table className="w-full table-fixed text-[11px]">
+              <thead className="sticky top-0 z-10 bg-slate-100 text-[10px] text-slate-600">
+                <tr>
+                  <th scope="col" className="w-[42%] px-2 py-1 text-left font-semibold">ទំនិញ</th>
+                  <th scope="col" className="w-[14%] px-1 py-1 text-center font-semibold">ចំនួន</th>
+                  <th scope="col" className="px-1 py-1 text-right font-semibold">តម្លៃ</th>
+                  <th scope="col" className="w-9 px-1 py-1">
+                    <span className="sr-only">សកម្មភាព</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-indigo-100">
+                {draftItems.map((item, index) => (
+                  <tr key={`${item.product.id}-${index}`}>
+                    <td className="truncate px-2 py-1.5 font-semibold text-slate-800">
+                      {item.product.name}
+                    </td>
+                    <td className="px-1 py-1.5 text-center tabular-nums text-slate-600">
+                      {item.qty}
+                    </td>
+                    <td className="px-1 py-1.5 text-right tabular-nums">
+                      <span className="font-medium text-slate-700">${money(item.price)}</span>
+                      <span className="block text-[9px] text-slate-500">
+                        = ${money(item.lineTotal)}
+                      </span>
+                    </td>
+                    <td className="px-1 py-1 text-center">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDraftItems((current) =>
+                            current.filter((_, itemIndex) => itemIndex !== index)
+                          )
+                        }
+                        aria-label={`លុប ${item.product.name}`}
+                        className="rounded p-1 text-red-600 hover:bg-red-50"
+                      >
+                        <FiTrash2 size={14} />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
 
-        <input
-          value={draftRemark}
-          onChange={(event) => setDraftRemark(event.target.value)}
-          placeholder="កំណត់ចំណាំ (ស្រេចចិត្ត)"
-          aria-label="កំណត់ចំណាំការលក់ព្រាង"
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-        />
         {draftFormError && (
-          <p role="alert" className="text-xs font-medium text-red-700">
+          <p role="alert" className="text-[11px] font-medium text-red-700">
             {draftFormError}
           </p>
         )}
-        <div className="flex items-center justify-between pt-1">
-          <span className="text-xs font-semibold text-slate-700">
+        <div className="flex items-center justify-between gap-2 pt-1">
+          <span className="shrink-0 text-[11px] font-semibold text-slate-700">
             សរុប: ${money(draftTotal)}
           </span>
           <button
             type="button"
             onClick={saveSaleDraft}
             disabled={createDraftMutation.isPending || draftItems.length === 0}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+            className="min-h-9 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
           >
             {createDraftMutation.isPending ? "កំពុងរក្សាទុក..." : "រក្សាទុកការលក់ព្រាង"}
           </button>
@@ -215,9 +224,6 @@ export default function CustomerSaleDraftPanel({
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-xs font-bold text-slate-800">ព្រាង #{draft.id}</p>
-                      {draft.remark && (
-                        <p className="mt-0.5 text-xs text-slate-500">{draft.remark}</p>
-                      )}
                     </div>
                     <p className="text-sm font-bold text-slate-900 tabular-nums">
                       ${money(draft.totalPrice)}

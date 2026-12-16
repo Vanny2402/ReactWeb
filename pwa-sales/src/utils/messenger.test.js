@@ -24,7 +24,7 @@ function withNavigator(value, callback) {
   }
 }
 
-test("iOS username links route through Messenger's universal link", () => {
+test("iOS Messenger links use Messenger's universal link", () => {
   withNavigator(
     {
       userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)",
@@ -46,13 +46,13 @@ test("iOS username links route through Messenger's universal link", () => {
         getMessengerAppUrl({
           address: "https://www.facebook.com/profile.php?id=123456789",
         }),
-        "fb-messenger://user-thread/123456789"
+        "https://m.me/123456789"
       );
     }
   );
 });
 
-test("Android usernames keep using the Messenger app URI scheme", () => {
+test("Android Messenger links use HTTPS instead of an unregistered app scheme", () => {
   withNavigator(
     {
       userAgent: "Mozilla/5.0 (Linux; Android 15)",
@@ -62,7 +62,13 @@ test("Android usernames keep using the Messenger app URI scheme", () => {
     () => {
       assert.equal(
         getMessengerAppUrl({ address: "https://www.facebook.com/jane.doe" }),
-        "fb-messenger://user-thread/jane.doe"
+        "https://m.me/jane.doe"
+      );
+      assert.equal(
+        getMessengerAppUrl({
+          address: "fb-messenger://user-thread/123456789",
+        }),
+        "https://m.me/123456789"
       );
     }
   );

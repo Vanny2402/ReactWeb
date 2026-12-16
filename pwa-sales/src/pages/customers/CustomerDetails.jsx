@@ -49,7 +49,6 @@ export default function CustomerDetails() {
   const [draftForm, setDraftForm] = useState({ productId: "", qty: "", price: "" });
   const [draftProductSearch, setDraftProductSearch] = useState("");
   const [draftItems, setDraftItems] = useState([]);
-  const [draftRemark, setDraftRemark] = useState("");
   const [draftFormError, setDraftFormError] = useState("");
   const [quickActionsOpen, setQuickActionsOpen] = useState(false);
 
@@ -99,7 +98,7 @@ export default function CustomerDetails() {
     mutationFn: saleDraftApi.createSaleDraft,
     onSuccess: async () => {
       setDraftItems([]);
-      setDraftRemark("");
+      setDraftProductSearch("");
       setDraftForm({ productId: "", qty: "", price: "" });
       setDraftFormError("");
       await Promise.all([
@@ -274,7 +273,7 @@ export default function CustomerDetails() {
     }
     createDraftMutation.mutate({
       customerId: Number(id),
-      remark: draftRemark.trim(),
+      remark: "",
       items: draftItems.map((item) => ({
         productId: item.product.id,
         qty: item.qty,
@@ -389,8 +388,6 @@ export default function CustomerDetails() {
               draftItems={draftItems}
               setDraftItems={setDraftItems}
               draftTotal={draftTotal}
-              draftRemark={draftRemark}
-              setDraftRemark={setDraftRemark}
               draftFormError={draftFormError}
               addDraftItem={addDraftItem}
               saveSaleDraft={saveSaleDraft}

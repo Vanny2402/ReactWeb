@@ -11,24 +11,11 @@ export function isMobileDevice() {
   );
 }
 
-function isIOSDevice() {
-  if (typeof navigator === "undefined") return false;
-
-  return (
-    /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
-  );
-}
-
 function messengerThreadUrl(profileId) {
   const identity = String(profileId || "").trim();
   if (!identity) return null;
 
-  if (isIOSDevice() && !/^\d+$/.test(identity)) {
-    return `https://m.me/${encodeURIComponent(identity)}`;
-  }
-
-  return `fb-messenger://user-thread/${encodeURIComponent(identity)}`;
+  return `https://m.me/${encodeURIComponent(identity)}`;
 }
 
 export function getMessengerAppUrl(customer) {
@@ -40,10 +27,7 @@ export function getMessengerAppUrl(customer) {
   );
   if (messengerThreadMatch) {
     const threadId = messengerThreadMatch[1];
-    if (isIOSDevice() && !/^\d+$/.test(threadId)) {
-      return `https://m.me/${threadId}`;
-    }
-    return identity;
+    return messengerThreadUrl(threadId);
   }
 
   if (

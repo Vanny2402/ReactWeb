@@ -17,17 +17,36 @@ export default function CustomerProfileCard({
   onTabChange,
 }) {
   return (
-    <div className="sticky top-14 z-30 -mx-4 space-y-3 border-b border-gray-100 bg-gray-50/95 px-3 pb-3 pt-3 backdrop-blur-xs sm:px-4">
+    <div className="sticky top-[60px] z-40 -mx-4 space-y-3 border-b border-gray-100 bg-gray-50/95 px-3 pb-3 pt-3 backdrop-blur-xs sm:px-4">
 
       <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-800 via-indigo-700 to-violet-700 p-3.5 text-white shadow-md shadow-indigo-900/15">
         <div className="flex items-start gap-3">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-white/40 bg-white/15 text-lg font-bold tracking-wide text-white shadow-inner">
-            {(customer?.name || "?").trim().slice(0, 2).toUpperCase()}
+          <div className="flex shrink-0 items-center justify-center text-lg font-bold tracking-wide text-white">
+<button
+  type="button"
+  onClick={() => window.history.back()}
+  aria-label="Go back"
+  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/15 text-white transition hover:bg-white/25 active:scale-95"
+>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="h-4 w-4"
+  >
+    <path d="M19 12H5" />
+    <path d="M12 19l-7-7 7-7" />
+  </svg>
+</button>
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="break-words text-sm font-bold leading-snug text-white sm:text-base">
+                <p className="break-words text-xs font-bold leading-snug text-white sm:text-sm">
                   {customer?.name}
                 </p>
                 <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-indigo-100">
@@ -44,7 +63,7 @@ export default function CustomerProfileCard({
                 >
                   <FiEdit2 size={16} />
                 </button>
-                {customer && messengerUrl ? (
+                {customer ? (
                   <a
                     href={messengerUrl}
                     target={isMobileDevice() ? undefined : "_blank"}
@@ -64,7 +83,7 @@ export default function CustomerProfileCard({
                     type="button"
                     disabled
                     aria-label="បើក Messenger"
-                    title="សូមបញ្ចូលតំណ ឬឈ្មោះ Facebook របស់អតិថិជន"
+                    title="បើក Messenger"
                     className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm opacity-60"
                   >
                     <img
@@ -79,10 +98,10 @@ export default function CustomerProfileCard({
           </div>
         </div>
 
-        <div className="mt-3 flex items-end justify-between gap-3 border-t border-white/20 pt-2.5">
+        <div className="flex items-end justify-between gap-3 border-t border-white/20">
           <div>
             <p className="text-[11px] font-medium text-indigo-100">បំណុលនៅសល់</p>
-            <p className="mt-0.5 text-xl font-bold tracking-tight tabular-nums">
+            <p className="mt-0.5 text-md font-bold tracking-tight tabular-nums">
               ${money(customer?.totalDebt)}
             </p>
           </div>
@@ -92,7 +111,7 @@ export default function CustomerProfileCard({
         </div>
       </section>
 
-      <div className="flex rounded-xl bg-gray-100 p-1">
+      <div className="flex rounded-xl bg-gray-100">
         {[
           { id: "payment", label: "ការបង់ប្រាក់" },
           { id: "sale", label: "ការលក់" },
@@ -103,7 +122,7 @@ export default function CustomerProfileCard({
             type="button"
             aria-pressed={activeTab === tab.id}
             onClick={() => onTabChange(tab.id)}
-            className={`min-h-11 flex-1 rounded-lg px-2 py-2.5 text-md font-semibold leading-normal transition-all md:text-base ${activeTab === tab.id
+            className={`min-h-3 flex-1 rounded-lg px-2 text-md font-semibold leading-normal transition-all md:text-base ${activeTab === tab.id
                 ? "bg-white text-indigo-600 shadow-xs"
                 : "text-gray-500 hover:text-gray-700"
               }`}
