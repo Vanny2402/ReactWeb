@@ -46,7 +46,7 @@ export default function CustomerSaleDraftPanel({
                 placeholder="ស្វែងរកទំនិញ"
                 aria-label="ស្វែងរកផលិតផល"
                 autoComplete="off"
-                className="h-10 w-full min-w-0 rounded-md border border-slate-300 bg-white px-2 text-xs"
+                className="h-10 w-full min-w-0 rounded-md border border-slate-300 bg-white px-2 text-base sm:text-xs"
               />
               {!draftForm.productId && draftProductSearch.trim() && (
                 <ul className="absolute left-0 z-50 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg">
@@ -88,7 +88,7 @@ export default function CustomerSaleDraftPanel({
               }
               placeholder="ចំនួន"
               aria-label="ចំនួន"
-              className="h-10 w-full min-w-0 rounded-md border border-slate-300 bg-white px-1 text-center text-xs"
+              className="h-10 w-full min-w-0 rounded-md border border-slate-300 bg-white px-1 text-center text-base sm:text-xs"
             />
             <NumericKeypadInput
               type="number"
@@ -101,17 +101,23 @@ export default function CustomerSaleDraftPanel({
               }
               placeholder="តម្លៃ"
               aria-label="តម្លៃលក់ក្នុងមួយឯកតា"
-              className="h-10 w-full min-w-0 rounded-md border border-slate-300 bg-white px-1 text-center text-xs"
+              className="h-10 w-full min-w-0 rounded-md border border-slate-300 bg-white px-1 text-center text-base sm:text-xs"
             />
-            <button
-              type="button"
-              onClick={addDraftItem}
-              aria-label="បន្ថែមទំនិញ"
-              title="បន្ថែមទំនិញ"
-              className="flex h-10 w-10 items-center justify-center rounded-md bg-indigo-600 text-base font-semibold text-white hover:bg-indigo-700"
-            >
-              +
-            </button>
+<button
+  type="button"
+  onClick={() => {
+    const added = addDraftItem();
+    if (added !== false) {
+      setDraftProductSearch("");
+      setDraftForm({ productId: "", qty: "", price: "" });
+    }
+  }}
+  aria-label="បន្ថែមទំនិញ"
+  title="បន្ថែមទំនិញ"
+  className="flex h-10 w-10 items-center justify-center rounded-md bg-indigo-600 text-base font-semibold text-white hover:bg-indigo-700"
+>
+  +
+</button>
           </div>
         </div>
         {draftItems.length > 0 && (
