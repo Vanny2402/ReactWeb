@@ -15,9 +15,22 @@ export function isMobileDevice() {
   );
 }
 
+function isIOSDevice() {
+  if (typeof navigator === "undefined") return false;
+
+  return (
+    /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
+}
+
 function messengerThreadUrl(profileId) {
   const identity = normalizeProfileId(profileId);
   if (!identity) return null;
+
+  if (isIOSDevice() && !/^\d+$/.test(identity)) {
+    return `https://m.me/${encodeURIComponent(identity)}`;
+  }
 
   return `fb-messenger://user-thread/${encodeURIComponent(identity)}`;
 }
@@ -31,6 +44,9 @@ export function getMessengerAppUrl(customer) {
   );
   if (messengerThreadMatch) {
     const threadId = messengerThreadMatch[1];
+    if (isIOSDevice() && !/^\d+$/.test(threadId)) {
+      return `https://m.me/${encodeURIComponent(normalizeProfileId(threadId))}`;
+    }
     return messengerThreadUrl(threadId);
   }
 

@@ -252,6 +252,7 @@ const handleCopyScreenshot = async () => {
     if (mobileDevice) {
       setMessengerFallbackUrl(messengerUrl);
       setShareStatus("វិក្កយបត្រត្រូវបានចម្លងដោយជោគជ័យ!");
+      window.location.assign(messengerUrl);
     } else if (messengerWindow && !messengerWindow.closed) {
       messengerWindow.location.replace(messengerUrl);
       messengerWindow.focus();
@@ -552,15 +553,16 @@ const handleCopyScreenshot = async () => {
         {/* MESSENGER BUTTON */}
 
         {mobileDevice && mobileMessengerUrl ? (
-          <a
-            href={mobileMessengerUrl}
+          <button
+            type="button"
             onClick={handleCopyScreenshot}
+            disabled={sharing || customerDebtLoading}
             aria-label="បើក Messenger និងផ្ញើវិក្កយបត្រ"
-            className="inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-700 px-3 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 active:scale-[0.98]"
+            className="inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-700 px-3 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
           >
             <FaFacebookMessenger className="shrink-0 text-lg" />
             <span className="truncate text-center">ផ្ញើរវិក្កយបត្រ</span>
-          </a>
+          </button>
         ) : (
           <button
             type="button"
