@@ -115,7 +115,8 @@ export default function SaleDetails() {
         return;
       }
 
-      const needsCustomerLookup = fallbackCustomer.totalDebt == null;
+      const needsCustomerLookup =
+        fallbackCustomer.totalDebt == null || !fallbackCustomer.address;
       if (!needsCustomerLookup) return;
 
       setCustomerDebtLoading(true);
@@ -332,6 +333,10 @@ const handleCopyScreenshot = async () => {
   const total = Number(sale.totalPrice ?? 0);
   const paid = Number(sale.paidAmount ?? 0);
   const debt = Number(sale.debt ?? 0);
+  const mobileDevice = isMobileDevice();
+  const mobileMessengerUrl = mobileDevice
+    ? getMessengerAppUrl(customerProfile || sale.customer)
+    : null;
 
   // =========================================================
   // MAIN UI
@@ -546,26 +551,38 @@ const handleCopyScreenshot = async () => {
 
         {/* MESSENGER BUTTON */}
 
-        <button
-          type="button"
-          onClick={handleCopyScreenshot}
-          disabled={sharing || customerDebtLoading}
-          className="inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-700 px-3 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
-        >
-          {sharing || customerDebtLoading ? (
-            <FiLoader className="shrink-0 animate-spin text-lg" />
-          ) : (
+        {mobileDevice && mobileMessengerUrl ? (
+          <a
+            href={mobileMessengerUrl}
+            onClick={handleCopyScreenshot}
+            aria-label="បើក Messenger និងផ្ញើវិក្កយបត្រ"
+            className="inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-700 px-3 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 active:scale-[0.98]"
+          >
             <FaFacebookMessenger className="shrink-0 text-lg" />
-          )}
+            <span className="truncate text-center">ផ្ញើរវិក្កយបត្រ</span>
+          </a>
+        ) : (
+          <button
+            type="button"
+            onClick={handleCopyScreenshot}
+            disabled={sharing || customerDebtLoading}
+            className="inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-700 px-3 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
+          >
+            {sharing || customerDebtLoading ? (
+              <FiLoader className="shrink-0 animate-spin text-lg" />
+            ) : (
+              <FaFacebookMessenger className="shrink-0 text-lg" />
+            )}
 
-          <span className="truncate text-center">
-            {sharing
-              ? "Capturing..."
-              : customerDebtLoading
-                ? "Loading..."
-                : "ផ្ញើរវិក្កយបត្រ"}
-          </span>
-        </button>
+            <span className="truncate text-center">
+              {sharing
+                ? "Capturing..."
+                : customerDebtLoading
+                  ? "Loading..."
+                  : "ផ្ញើរវិក្កយបត្រ"}
+            </span>
+          </button>
+        )}
 
       </div>
     </div>
