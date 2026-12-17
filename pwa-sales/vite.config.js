@@ -1,22 +1,3 @@
-// import { defineConfig } from 'vite';
-// import react from '@vitejs/plugin-react';
-
-// export default defineConfig({
-//   plugins: [react()],
-//   server: {
-//     proxy: {
-//       '/api': {
-//         target: 'https://myinvoice-hskf.onrender.com',
-//         changeOrigin: true,
-//         secure: true,
-//       },
-//     },
-//   },
-//   build: {
-//     outDir: 'dist',   // ✅ use dist (default)
-//   }
-// });
-
 
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -33,7 +14,8 @@ export default defineConfig(({ mode }) => {
     server: {
       proxy: {
         '/api': {
-          target: env.VITE_API_PROXY_TARGET || 'https://myinvoice-hskf.onrender.com',
+          // target: env.VITE_API_PROXY_TARGET || 'https://myinvoice-hskf.onrender.com',
+          target: env.VITE_API_PROXY_TARGET || 'https://myinvoice-f70e.onrender.com',
           changeOrigin: true,
           secure: true,
           timeout: 60000,
