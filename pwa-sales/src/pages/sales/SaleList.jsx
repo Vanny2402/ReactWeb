@@ -35,7 +35,7 @@ function SalesSummaryCard({ summary, isLoading, isError, onRetry }) {
       ? "—"
       : isLoading
       ? "..."
-      : Math.round(amount * 4000).toLocaleString("en-US");
+      : Math.round(amount * 4071).toLocaleString("en-US");
 
   return (
     <section className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs">

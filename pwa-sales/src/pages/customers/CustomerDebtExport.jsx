@@ -68,7 +68,7 @@ function buildPrintableReport(companyGroups, reportTitle = getPrintExportBaseNam
         <td>${escapeHtml(normalized(customer.company) || "មិនមាន")}</td>
         <td class="customer-name">${escapeHtml(customer.name)}</td>
         <td class="amount">${debt.toFixed(2)}</td>
-        <td class="amount">${Math.round(debt * 4000).toLocaleString("en-US")}</td>
+        <td class="amount">${Math.round(debt * 4071).toLocaleString("en-US")}</td>
         <td></td>
       </tr>`;
     }).join("");
@@ -442,7 +442,7 @@ export default function CustomerDebtExport() {
                       <td className="px-4 py-2">{customer.name}</td>
                       <td className="px-4 py-2 text-right tabular-nums">${Number(customer.totalDebt).toFixed(2)}</td>
                       <td className="px-4 py-2 text-right tabular-nums">
-                        {Math.round(Number(customer.totalDebt) * 4000).toLocaleString("en-US")}
+                        {Math.round(Number(customer.totalDebt) * 4071).toLocaleString("en-US")}
                       </td>
                       <td className="px-4 py-2" />
                     </tr>

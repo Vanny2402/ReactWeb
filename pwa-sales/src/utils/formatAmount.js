@@ -1,11 +1,11 @@
-/** Display rate: 1 USD = 4000 KHR (UI only). */
-export const USD_TO_KHR_RATE = 4000;
+/** Display rate: 1 USD = 4071 KHR (UI only). */
+export const USD_TO_KHR_RATE = 4071;
 export const format2Digit = (value) =>
   new Intl.NumberFormat("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(Number(value || 0));
-
+``
 export const khrFromUsd = (usd) =>
   Math.round(Number(usd || 0) * USD_TO_KHR_RATE);
 

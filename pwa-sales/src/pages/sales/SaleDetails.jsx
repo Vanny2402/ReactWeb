@@ -403,17 +403,25 @@ const handleCopyScreenshot = async () => {
         {/* CUSTOMER INFORMATION */}
 
         <section className="space-y-2 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-sm sm:p-4">
+          
+          <h4 className="break-words text-base font-bold text-blue-600 md:text-xl">
+            អ្នកទិញ {customerProfile?.name || sale.customer?.name || ""}
+          </h4>
+
+        
           <p className="border-t border-slate-200 pt-2 text-[11px] text-slate-600 tabular-nums sm:text-xs"> 
               INV0000{sale.id}
           </p>
-          <h2 className="break-words text-base font-bold text-blue-600 sm:text-xl">
-            អ្នកទិញ {customerProfile?.name || sale.customer?.name || ""}
-          </h2>
+
 
           <p className="text-xs font-bold text-slate-500 tabular-nums sm:text-sm">
             កាលវិច្ឆេទទិញ {new Date(sale.createdAt).toLocaleDateString("en-GB").replaceAll("/", "-")}
           </p>
 
+          <p className="border-t border-slate-200 pt-2 text-[11px] text-slate-600 tabular-nums sm:text-xs">
+            អត្រា : {USD_TO_KHR_RATE} (1$ ≈{" "}
+            {USD_TO_KHR_RATE.toLocaleString()} ៛)
+          </p>
         </section>
 
         {/* PRODUCT LIST */}
