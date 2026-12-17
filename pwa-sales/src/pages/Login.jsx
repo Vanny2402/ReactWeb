@@ -29,7 +29,7 @@ export default function Login() {
       await refreshCsrfToken();
       await queryClient.invalidateQueries({ queryKey: ["auth", "session"] });
       setError("");
-      navigate("customers", { replace: true });
+      navigate("/customers", { replace: true });
     } catch (loginError) {
       if (loginError.response?.status === 401) {
         setError("ឈ្មោះអ្នកប្រើ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ!");
