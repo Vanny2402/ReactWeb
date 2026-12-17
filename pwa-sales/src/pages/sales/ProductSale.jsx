@@ -13,7 +13,7 @@ import {
   readTransactionDraft,
   writeTransactionDraft,
 } from "../../utils/transactionDraft";
-export const USD_TO_KHR_RATE = 4000;
+export const USD_TO_KHR_RATE = 4071;
 
 /** When this customer is selected, payment amount tracks invoice (cart) total. */
 const AUTO_FILL_PAYMENT_CUSTOMER_ID = 39;

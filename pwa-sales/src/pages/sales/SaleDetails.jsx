@@ -403,29 +403,16 @@ const handleCopyScreenshot = async () => {
         {/* CUSTOMER INFORMATION */}
 
         <section className="space-y-2 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-sm sm:p-4">
-
+          <p className="border-t border-slate-200 pt-2 text-[11px] text-slate-600 tabular-nums sm:text-xs"> 
+              INV0000{sale.id}
+          </p>
           <h2 className="break-words text-base font-bold text-blue-600 sm:text-xl">
             អ្នកទិញ {customerProfile?.name || sale.customer?.name || ""}
           </h2>
 
           <p className="text-xs font-bold text-slate-500 tabular-nums sm:text-sm">
-            {new Date(sale.createdAt).toLocaleString()}
+            {new Date(sale.createdAt).toLocaleDateString("en-GB").replaceAll("/", "")}
           </p>
-
-          {/* {sale.convertedFromDraft && (
-            <p className="text-xs font-semibold text-emerald-700">
-              សរុបទាំងការទិញចាស់ៗ :{" "}
-              <span
-                className={`font-bold tabular-nums ${
-                  customerDebt > 0
-                    ? "text-red-600"
-                    : "text-green-600"
-                }`}
-              >
-                {formatUsdKhrLine(customerDebt)}
-              </span>
-            </p>
-          )} */}
 
         </section>
 
@@ -434,7 +421,7 @@ const handleCopyScreenshot = async () => {
         <section className="space-y-2 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-sm sm:p-4">
 
           <h3 className="text-xs font-bold tracking-wide text-slate-800 sm:text-sm">
-            បញ្ជីទំនិញលើកនេះ (ចំនួន {sale.items?.length ?? 0})
+            រាយមុខទំនិញលើកនេះ (ចំនួន {sale.items?.length ?? 0})
           </h3>
 
           <ul className="divide-y divide-slate-200">
@@ -485,7 +472,7 @@ const handleCopyScreenshot = async () => {
 
           <p className="flex flex-wrap items-baseline justify-between gap-1">
             <span className="font-semibold text-slate-700">
-              ជំពាក់ការទិញលើកនេះ :
+              ជំពាក់ការទិញលើកនេះ:
             </span>
 
             <span className="font-semibold text-gray-700 tabular-nums">
@@ -495,7 +482,7 @@ const handleCopyScreenshot = async () => {
 
           <p className="flex flex-wrap items-baseline justify-between gap-1">
             <span className="font-semibold text-slate-700">
-              ជំពាក់ចាស់ៗមិនទាន់សងរួច :
+              ជំពាក់ចាស់ៗមិនទាន់សងរួច:
             </span>
 
             <span className="font-semibold text-gray-700 tabular-nums">
@@ -505,7 +492,7 @@ const handleCopyScreenshot = async () => {
 
           <p className="flex flex-wrap items-baseline justify-between gap-1">
             <span className="font-semibold text-rose-700">
-              សរុបទាំងចាស់ និង ថ្មី :
+              សរុបទាំងចាស់ និង ថ្មី:
             </span>
 
             <span className="font-semibold text-red-700 tabular-nums">
@@ -521,8 +508,7 @@ const handleCopyScreenshot = async () => {
           )}
 
           <p className="border-t border-slate-200 pt-2 text-[11px] text-slate-600 tabular-nums sm:text-xs">
-            អត្រា : {USD_TO_KHR_RATE} (1$ ≈{" "}
-            {USD_TO_KHR_RATE.toLocaleString()} ៛)
+            រាល់ការបង់ប្រាក់យឺយ៉ាវ នឹងត្រូវបានពិន័យ 5% នៃចំនួនប្រាក់ជំពាក់សរុបក្នុងមួយខែ។
           </p>
 
         </section>
