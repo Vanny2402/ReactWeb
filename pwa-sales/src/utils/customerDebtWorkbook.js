@@ -1,4 +1,5 @@
 import { strToU8, zipSync } from "fflate";
+import { khrFromUsd } from "./formatAmount";
 
 const columns = ["Company", "Name", "Total Debt (USD)", "Total Debt (KHR)", "Remark"];
 
@@ -28,7 +29,7 @@ export function createCustomerDebtWorkbook(customers) {
       stringCell(`A${rowNumber}`, String(customer.company || "").trim() || "Unassigned company"),
       stringCell(`B${rowNumber}`, customer.name || "", 2),
       `<c r="C${rowNumber}" s="3" t="n"><v>${debt}</v></c>`,
-      `<c r="D${rowNumber}" s="4" t="n"><v>${debt * 4071}</v></c>`,
+      `<c r="D${rowNumber}" s="4" t="n"><v>${khrFromUsd(debt)}</v></c>`,
       stringCell(`E${rowNumber}`, ""),
     ]);
   });

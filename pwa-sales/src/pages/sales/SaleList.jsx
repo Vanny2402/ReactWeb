@@ -11,6 +11,7 @@ import {
 import saleApi from "../../api/saleApi";
 import saleDraftApi from "../../api/saleDraftApi";
 import { applyCustomerDebtChange } from "../../utils/customerCache";
+import { formatKHR, khrFromUsd } from "../../utils/formatAmount";
 import PageShell from "../../components/PageShell";
 import TransactionDraftCard from "../../components/TransactionDraftCard";
 
@@ -35,7 +36,7 @@ function SalesSummaryCard({ summary, isLoading, isError, onRetry }) {
       ? "—"
       : isLoading
       ? "..."
-      : Math.round(amount * 4071).toLocaleString("en-US");
+      : formatKHR(khrFromUsd(amount));
 
   return (
     <section className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs">

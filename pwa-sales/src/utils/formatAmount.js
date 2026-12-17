@@ -6,21 +6,23 @@ export const format2Digit = (value) =>
     maximumFractionDigits: 2,
   }).format(Number(value || 0));
 ``
+export const roundDownKhr = (value) =>
+  Math.floor(Number(value || 0) / 100) * 100;
+
 export const khrFromUsd = (usd) =>
-  Math.round(Number(usd || 0) * USD_TO_KHR_RATE);
+  roundDownKhr(Number(usd || 0) * USD_TO_KHR_RATE);
 
 export const formatKHR = (value) =>
   new Intl.NumberFormat("en-US", {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(Number(value || 0));
+  }).format(roundDownKhr(value));
 
 /** One line: USD + KHR for labels and tables. */
 export const formatUsdKhrLine = (usd) => {
   const u = Number(usd || 0);
-  const roundedKhr = Math.floor((u * USD_TO_KHR_RATE) / 100) * 100;
   // Keep original USD amount unchanged
-  return `$${format2Digit(u)} ≈ ៛${formatKHR(roundedKhr)}`;
+  return `$${format2Digit(u)} ≈ ៛${formatKHR(khrFromUsd(u))}`;
 };
 
 export const formatDateForInput = (date) => {

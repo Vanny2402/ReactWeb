@@ -4,6 +4,7 @@ import { FiDownload, FiFileText, FiLoader } from "react-icons/fi";
 import notoSansKhmerFontUrl from "../../assets/fonts/NotoSansKhmer-Regular.ttf?url";
 import { getAllCustomers } from "../../api/customerApi";
 import { createCustomerDebtWorkbook } from "../../utils/customerDebtWorkbook";
+import { formatKHR, khrFromUsd } from "../../utils/formatAmount";
 
 const columns = ["រោងចក្រ", "ឈ្មោះ", "សរុប(USD)", "សរុប (KHR)", "ចំណាំ"];
 
@@ -68,7 +69,7 @@ function buildPrintableReport(companyGroups, reportTitle = getPrintExportBaseNam
         <td>${escapeHtml(normalized(customer.company) || "មិនមាន")}</td>
         <td class="customer-name">${escapeHtml(customer.name)}</td>
         <td class="amount">${debt.toFixed(2)}</td>
-        <td class="amount">${Math.round(debt * 4071).toLocaleString("en-US")}</td>
+        <td class="amount">${formatKHR(khrFromUsd(debt))}</td>
         <td></td>
       </tr>`;
     }).join("");
@@ -442,7 +443,7 @@ export default function CustomerDebtExport() {
                       <td className="px-4 py-2">{customer.name}</td>
                       <td className="px-4 py-2 text-right tabular-nums">${Number(customer.totalDebt).toFixed(2)}</td>
                       <td className="px-4 py-2 text-right tabular-nums">
-                        {Math.round(Number(customer.totalDebt) * 4071).toLocaleString("en-US")}
+                        {formatKHR(khrFromUsd(customer.totalDebt))}
                       </td>
                       <td className="px-4 py-2" />
                     </tr>
