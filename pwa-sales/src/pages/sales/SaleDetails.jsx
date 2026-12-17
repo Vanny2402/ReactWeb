@@ -25,6 +25,7 @@ function canvasToBlob(canvas) {
   });
 }
 
+console.log (formatUsdKhrLine(13));
 // Capture sale details for Messenger
 async function captureSaleDetails(element) {
   await document.fonts?.ready;
@@ -515,7 +516,7 @@ const handleCopyScreenshot = async () => {
             អត្រា : {USD_TO_KHR_RATE} (1$ ≈{" "}
             {USD_TO_KHR_RATE.toLocaleString()} ៛)
           </p>
-          
+
           <p className="border-t border-slate-200 pt-2 text-[11px] text-slate-600 tabular-nums sm:text-xs">
             រាល់ការបង់ប្រាក់យឺយ៉ាវ នឹងត្រូវបានពិន័យ 0.5$ ឬ 5% នៃចំនួនប្រាក់ជំពាក់សរុប!
           </p>
