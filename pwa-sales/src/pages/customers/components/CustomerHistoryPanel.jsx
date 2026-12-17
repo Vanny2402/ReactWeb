@@ -6,7 +6,7 @@ import {
   FiRefreshCw,
   FiShoppingCart,
 } from "react-icons/fi";
-import { formatKHR, khrFromUsd } from "../../../utils/formatAmount";
+import {formatUsdKhrLine,formatKHR, khrFromUsd } from "../../../utils/formatAmount";
 
 const money = (value) => Number(value || 0).toFixed(2);
 const paymentStatusLabels = {
@@ -135,7 +135,7 @@ export default function CustomerHistoryPanel({
                       ${money(payment.amount)}
                     </span>
                     <span className="mt-0.5 block text-[10px] font-medium text-slate-500">
-                      ≈ ៛{formatKHR(khrFromUsd(payment.amount))}
+                      ≈ ៛{formatUsdKhrLine(payment.amount)}
                     </span>
                   </span>
                 </button>
@@ -183,7 +183,7 @@ export default function CustomerHistoryPanel({
                         ${money(sale.totalPrice)}
                       </span>
                       <span className="mt-0.5 block text-[10px] font-medium text-slate-500">
-                        ≈ ៛{formatKHR(khrFromUsd(sale.totalPrice))}
+                        ≈ ៛{formatUsdKhrLine(sale.totalPrice)}
                       </span>
                     </span>
                   </button>

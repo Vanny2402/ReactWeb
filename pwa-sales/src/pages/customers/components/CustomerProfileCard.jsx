@@ -3,7 +3,7 @@ import {
   FiMessageCircle,
   FiPhone,
 } from "react-icons/fi";
-import { formatKHR, khrFromUsd } from "../../../utils/formatAmount";
+import { formatUsdKhrLine } from "../../../utils/formatAmount";
 import { isMobileDevice } from "../../../utils/messenger";
 
 const money = (value) => Number(value || 0).toFixed(2);
@@ -106,7 +106,7 @@ export default function CustomerProfileCard({
             </p>
           </div>
           <p className="text-right text-sm font-semibold text-indigo-100 tabular-nums">
-            ៛{formatKHR(khrFromUsd(customer?.totalDebt))}
+            ៛{formatUsdKhrLine(customer?.totalDebt)}
           </p>
         </div>
       </section>

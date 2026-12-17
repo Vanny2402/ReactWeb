@@ -513,7 +513,7 @@ const handleCopyScreenshot = async () => {
           )}
 
           <p className="border-t border-slate-200 pt-2 text-[11px] text-slate-600 tabular-nums sm:text-xs">
-            អត្រា : {USD_TO_KHR_RATE} (1$ ≈{" "}
+            អត្រាប្ដូរប្រាក់មធ្យម : {USD_TO_KHR_RATE} (1$ ≈{" "} 
             {USD_TO_KHR_RATE.toLocaleString()} ៛)
           </p>
 
@@ -575,7 +575,7 @@ const handleCopyScreenshot = async () => {
 
             <span className="truncate text-center">
               {sharing
-                ? "Capturing..."
+                ? "កំពុងដំណើរការ.."
                 : customerDebtLoading
                   ? "Loading..."
                   : "ផ្ញើរវិក្កយបត្រ"}

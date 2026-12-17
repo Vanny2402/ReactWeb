@@ -3,7 +3,7 @@ import { FiPlus, FiLoader, FiEdit } from "react-icons/fi";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getAllCustomers } from "../../api/customerApi";
-import { formatKHR, khrFromUsd } from "../../utils/formatAmount";
+import { formatUsdKhrLine } from "../../utils/formatAmount";
 
 const usdFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -149,7 +149,7 @@ export default function CustomerList() {
                         c.totalDebt > 0 ? "text-red-500" : "text-green-600"
                       }`}
                     >
-                      ៛{formatKHR(khrFromUsd(c.totalDebt))}
+                      ៛{formatUsdKhrLine(c.totalDebt)}
                     </p>
                   </div>
 
