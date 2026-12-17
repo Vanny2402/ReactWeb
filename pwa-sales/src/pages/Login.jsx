@@ -57,7 +57,7 @@ export default function Login() {
             name="username"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            placeholder="Username"
+            placeholder="ឈ្មោះអ្នកប្រើ"
             autoComplete="username"
             autoCapitalize="none"
             autoCorrect="off"
@@ -72,7 +72,7 @@ export default function Login() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password"
+            placeholder="លេខកូដ"
             autoComplete="current-password"
             autoCapitalize="none"
             autoCorrect="off"
