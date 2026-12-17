@@ -410,7 +410,7 @@ const handleCopyScreenshot = async () => {
 
         
           <p className="border-t border-slate-200 pt-2 text-[11px] text-slate-600 tabular-nums sm:text-xs"> 
-              INV0000{sale.id}
+             លេខវិក្ដយបត្រ INV0000{sale.id}
           </p>
 
 
@@ -418,10 +418,6 @@ const handleCopyScreenshot = async () => {
             កាលវិច្ឆេទទិញ {new Date(sale.createdAt).toLocaleDateString("en-GB").replaceAll("/", "-")}
           </p>
 
-          <p className="border-t border-slate-200 pt-2 text-[11px] text-slate-600 tabular-nums sm:text-xs">
-            អត្រា : {USD_TO_KHR_RATE} (1$ ≈{" "}
-            {USD_TO_KHR_RATE.toLocaleString()} ៛)
-          </p>
         </section>
 
         {/* PRODUCT LIST */}
@@ -516,8 +512,14 @@ const handleCopyScreenshot = async () => {
           )}
 
           <p className="border-t border-slate-200 pt-2 text-[11px] text-slate-600 tabular-nums sm:text-xs">
+            អត្រា : {USD_TO_KHR_RATE} (1$ ≈{" "}
+            {USD_TO_KHR_RATE.toLocaleString()} ៛)
+          </p>
+          
+          <p className="border-t border-slate-200 pt-2 text-[11px] text-slate-600 tabular-nums sm:text-xs">
             រាល់ការបង់ប្រាក់យឺយ៉ាវ នឹងត្រូវបានពិន័យ 0.5$ ឬ 5% នៃចំនួនប្រាក់ជំពាក់សរុប!
           </p>
+
 
         </section>
       </div>
