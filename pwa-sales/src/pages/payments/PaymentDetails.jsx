@@ -118,7 +118,7 @@ export default function PaymentDetails() {
             ${amount.toFixed(2)}
           </p>
           <p className="mt-1 text-xs text-indigo-100 tabular-nums">
-            ≈ ៛{formatKHR(khrFromUsd(amount))}
+            ≈ ៛{formatUsdKhrLine(amount)}
           </p>
         </div>
       </section>

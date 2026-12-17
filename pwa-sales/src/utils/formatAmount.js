@@ -20,9 +20,10 @@ export const formatUsdKhrLine = (usd) => {
   const u = Number(usd || 0);
   // Convert USD to KHR
   const khr = khrFromUsd(u);
-  // Always cut off the last 2 digits
-  const roundedDownKhr = Math.floor(khr / 100) * 100;
-  return `$${format2Digit(u)} ≈ ៛${formatKHR(roundedDownKhr)}`;
+  // Round DOWN KHR to the nearest 100 Riel only
+  const roundedKhr = Math.floor(khr / 100) * 100;
+  // Keep original USD amount unchanged
+  return `$${format2Digit(u)} ≈ ៛${formatKHR(roundedKhr)}`;
 };
 
 export const formatDateForInput = (date) => {
