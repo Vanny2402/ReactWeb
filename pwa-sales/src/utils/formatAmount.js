@@ -19,8 +19,6 @@ export const formatKHR = (value) =>
 export const formatUsdKhrLine = (usd) => {
   const u = Number(usd || 0);
   const khr = khrFromUsd(u);
-
-  // Cut off the last two digits (round down)
   const formattedKhr = Math.floor(khr / 100) * 100;
 
   return `$${format2Digit(u)} ≈ ៛${formatKHR(formattedKhr)}`;
