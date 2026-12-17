@@ -411,7 +411,7 @@ const handleCopyScreenshot = async () => {
           </h2>
 
           <p className="text-xs font-bold text-slate-500 tabular-nums sm:text-sm">
-            {new Date(sale.createdAt).toLocaleDateString("en-GB").replaceAll("/", "")}
+            កាលវិច្ឆេទទិញ {new Date(sale.createdAt).toLocaleDateString("en-GB").replaceAll("/", "-")}
           </p>
 
         </section>
@@ -492,7 +492,7 @@ const handleCopyScreenshot = async () => {
 
           <p className="flex flex-wrap items-baseline justify-between gap-1">
             <span className="font-semibold text-rose-700">
-              សរុបទាំងចាស់ និង ថ្មី:
+              សរុបទាំងចាស់ថ្មីគិតត្រឹម: {new Date().toLocaleDateString("en-GB").replaceAll("/", "-")}
             </span>
 
             <span className="font-semibold text-red-700 tabular-nums">
@@ -508,7 +508,7 @@ const handleCopyScreenshot = async () => {
           )}
 
           <p className="border-t border-slate-200 pt-2 text-[11px] text-slate-600 tabular-nums sm:text-xs">
-            រាល់ការបង់ប្រាក់យឺយ៉ាវ នឹងត្រូវបានពិន័យ 5% នៃចំនួនប្រាក់ជំពាក់សរុបក្នុងមួយខែ។
+            រាល់ការបង់ប្រាក់យឺយ៉ាវ នឹងត្រូវបានពិន័យ 0.5$ ឬ 5% នៃចំនួនប្រាក់ជំពាក់សរុប!
           </p>
 
         </section>
