@@ -149,7 +149,7 @@ export default function CustomerList() {
                         c.totalDebt > 0 ? "text-red-500" : "text-green-600"
                       }`}
                     >
-                      ៛{formatUsdKhrLine(c.totalDebt)}
+                      {formatUsdKhrLine(c.totalDebt)}
                     </p>
                   </div>
 

@@ -100,13 +100,12 @@ export default function CustomerProfileCard({
 
         <div className="flex items-end justify-between gap-3 border-t border-white/20">
           <div>
-            <p className="text-[11px] font-medium text-indigo-100">បំណុលនៅសល់</p>
-            <p className="mt-0.5 text-md font-bold tracking-tight tabular-nums">
+            <p className="text-md font-bold tracking-tight tabular-nums">
               ${money(customer?.totalDebt)}
             </p>
           </div>
-          <p className="text-right text-sm font-semibold text-indigo-100 tabular-nums">
-            ៛{formatUsdKhrLine(customer?.totalDebt)}
+          <p className="text-right text-sm font-semibold text-indigo tabular-nums">
+            {formatUsdKhrLine(customer?.totalDebt)}
           </p>
         </div>
       </section>

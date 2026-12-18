@@ -13,7 +13,15 @@ The React Compiler is not enabled on this template because of its impact on dev 
 
 ## Local API proxy
 
-The Vite development server proxies `/api` requests to `https://myinvoice-hskf.onrender.com` by default. To use a locally running Spring Boot backend instead, set `VITE_API_PROXY_TARGET=http://localhost:10000`.
+The Vite development server proxies `/api` requests to the deployed backend, `https://myinvoice-f70e.onrender.com`, by default. Start the frontend with `npm run dev` from this folder to use the local frontend with the deployed backend.
+
+To run both the frontend and Spring Boot backend locally, create `.env.development.local` in this folder with:
+
+```env
+VITE_API_PROXY_TARGET=http://localhost:10000
+```
+
+For production, `VITE_API_BASE_URL` controls the API URL used by the built frontend. The default fallback is `https://myinvoice-f70e.onrender.com/api`; set `VITE_API_BASE_URL=/api` when the frontend and backend are served from the same origin.
 
 ## Expanding the ESLint configuration
 

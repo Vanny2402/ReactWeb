@@ -45,7 +45,7 @@ export default function CustomerDetails() {
       ? navState.listRestore
       : undefined;
 
-  const [activeTab, setActiveTab] = useState("payment");
+  const [activeTab, setActiveTab] = useState("pending");
   const [draftForm, setDraftForm] = useState({ productId: "", qty: "", price: "" });
   const [draftProductSearch, setDraftProductSearch] = useState("");
   const [draftItems, setDraftItems] = useState([]);
