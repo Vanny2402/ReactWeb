@@ -518,9 +518,8 @@ const handleCopyScreenshot = async () => {
           </p>
 
           <p className="border-t border-slate-200 pt-2 text-[11px] text-slate-600 tabular-nums sm:text-xs">
-            រាល់ការបង់ប្រាក់យឺយ៉ាវ នឹងត្រូវបានពិន័យ 0.5$ ឬ 5% នៃចំនួនប្រាក់ជំពាក់សរុប!
+            របង់ប្រាក់យឺតយ៉ាវ នឹងត្រូវពិន័យ 0.5$ ឬ 5% នៃចំនួនប្រាក់ជំពាក់សរុប!
           </p>
-
 
         </section>
       </div>
