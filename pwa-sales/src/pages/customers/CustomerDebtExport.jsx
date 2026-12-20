@@ -7,7 +7,10 @@ import { createCustomerDebtWorkbook } from "../../utils/customerDebtWorkbook";
 import { formatKHR, khrFromUsd } from "../../utils/formatAmount";
 
 const columns = ["រោងចក្រ", "ឈ្មោះ", "សរុប(USD)", "សរុប (KHR)", "ចំណាំ"];
-
+const preferredCompanyOrder = ["អ៊ិនជា", "ស៊ីបុង", "បាយ័ន", "វីនខេម"];
+const preferredCompanyRanks = new Map(
+  preferredCompanyOrder.map((company, index) => [company, index])
+);
 const khmerMonths = [
   "មករា",
   "កុម្ភៈ",
@@ -83,9 +86,9 @@ function buildPrintableReport(companyGroups, reportTitle = getPrintExportBaseNam
           <col style="width:18%">
           <col style="width:23%">
         </colgroup>
-        <thead>
+        <thead style="display: table-header-group !important">
           <tr class="company-heading"><th colspan="5">រោងចក្រ: ${escapeHtml(name)}</th></tr>
-          <tr>${columns.map((column) => `<th>${escapeHtml(column)}</th>`).join("")}</tr>
+          <tr class="column-heading">${columns.map((column) => `<th>${escapeHtml(column)}</th>`).join("")}</tr>
         </thead>
         <tbody>${rows}</tbody>
       </table>
@@ -127,8 +130,11 @@ function buildPrintableReport(companyGroups, reportTitle = getPrintExportBaseNam
             width: 100%;
             border-collapse: collapse;
             table-layout: fixed;
+            break-inside: auto;
+            page-break-inside: auto;
           }
-          thead { display: table-header-group; }
+          thead { display: table-header-group !important; }
+          tbody { display: table-row-group; }
           th, td {
             border: 0.2mm solid #aeb8bf;
             padding: 1mm;
@@ -176,6 +182,7 @@ function downloadFile(contents, filename, contentType) {
 
 export default function CustomerDebtExport() {
   const [selectedCompanies, setSelectedCompanies] = useState(null);
+  const [selectedCustomerIds, setSelectedCustomerIds] = useState(null);
   const [pdfExportError, setPdfExportError] = useState("");
   const {
     data: customers = [],
@@ -195,7 +202,11 @@ export default function CustomerDebtExport() {
   );
   const companies = useMemo(
     () => [...new Set(indebtedCustomers.map((customer) => normalized(customer.company)).filter(Boolean))]
-      .sort(compareText),
+      .sort((left, right) =>
+        (preferredCompanyRanks.get(left) ?? Number.MAX_SAFE_INTEGER) -
+          (preferredCompanyRanks.get(right) ?? Number.MAX_SAFE_INTEGER) ||
+        compareText(left, right)
+      ),
     [indebtedCustomers]
   );
   const companyOptions = useMemo(
@@ -250,7 +261,47 @@ export default function CustomerDebtExport() {
       }));
   }, [selectedCompanies, indebtedCustomers]);
 
-  const exportCustomers = companyGroups.flatMap((group) => group.customers);
+  const companyCustomers = companyGroups.flatMap((group) => group.customers);
+  const allCustomersSelected = companyCustomers.length > 0 &&
+    companyCustomers.every((customer) =>
+      selectedCustomerIds === null || selectedCustomerIds.has(customer.id)
+    );
+  const exportGroups = useMemo(
+    () => companyGroups
+      .map((group) => ({
+        ...group,
+        customers: group.customers.filter((customer) =>
+          selectedCustomerIds === null || selectedCustomerIds.has(customer.id)
+        ),
+      }))
+      .filter((group) => group.customers.length > 0),
+    [companyGroups, selectedCustomerIds]
+  );
+  const exportCustomers = exportGroups.flatMap((group) => group.customers);
+
+  const toggleCustomer = (customerId, checked) => {
+    setSelectedCustomerIds((current) => {
+      const next = current === null
+        ? new Set(indebtedCustomers.map((customer) => customer.id))
+        : new Set(current);
+      if (checked) next.add(customerId);
+      else next.delete(customerId);
+      return indebtedCustomers.every((customer) => next.has(customer.id)) ? null : next;
+    });
+  };
+
+  const toggleAllCompanyCustomers = (checked) => {
+    setSelectedCustomerIds((current) => {
+      const next = current === null
+        ? new Set(indebtedCustomers.map((customer) => customer.id))
+        : new Set(current);
+      companyCustomers.forEach((customer) => {
+        if (checked) next.add(customer.id);
+        else next.delete(customer.id);
+      });
+      return indebtedCustomers.every((customer) => next.has(customer.id)) ? null : next;
+    });
+  };
 
   const exportExcel = () => {
     const baseName = getPrintExportBaseName();
@@ -280,7 +331,7 @@ export default function CustomerDebtExport() {
         throw new Error("The browser blocked the print window");
       }
       printWindow.document.open();
-      printWindow.document.write(buildPrintableReport(companyGroups, reportTitle));
+      printWindow.document.write(buildPrintableReport(exportGroups, reportTitle));
       printWindow.document.title = reportTitle;
       printWindow.document.close();
 
@@ -342,8 +393,8 @@ export default function CustomerDebtExport() {
       <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <fieldset className="min-w-0 text-sm text-slate-700">
           <legend className="mb-1.5 font-medium">ជ្រើសរើសរោងចក្រដើម្បីបោះពុម្ព</legend>
-          <div className="grid max-h-20 grid-cols-2 gap-x-4 gap-y-2 overflow-y-auto rounded-lg border border-slate-300 p-3 sm:grid-cols-3">
-            <label className="flex items-center gap-2 font-semibold">
+          <div className="flex w-full flex-nowrap items-center gap-4 overflow-x-auto overflow-y-hidden rounded-lg border border-slate-300 p-3">
+            <label className="flex shrink-0 items-center gap-2 whitespace-nowrap font-semibold">
               <input
                 type="checkbox"
                 checked={allCompaniesSelected}
@@ -353,23 +404,37 @@ export default function CustomerDebtExport() {
               គ្រប់ផ្នែក
             </label>
             {companyOptions.map(({ key, label }) => (
-              <label key={key} className="flex min-w-0 items-center gap-1">
+              <label key={key} className="flex shrink-0 items-center gap-1 whitespace-nowrap">
                 <input
                   type="checkbox"
                   checked={selectedCompanies === null || selectedCompanies.has(key)}
                   onChange={(event) => toggleCompany(key, event.target.checked)}
                   className="h-4 w-4 shrink-0 accent-indigo-600"
                 />
-                <span className="truncate">{label}</span>
+                <span>{label}</span>
               </label>
             ))}
           </div>
         </fieldset>
 
+        <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+          <input
+            type="checkbox"
+            checked={allCustomersSelected}
+            onChange={(event) => toggleAllCompanyCustomers(event.target.checked)}
+            disabled={companyCustomers.length === 0}
+            className="h-4 w-4 accent-indigo-600"
+          />
+          ជ្រើសរើសអតិថិជនទាំងអស់ ({companyCustomers.length})
+        </label>
+
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
             <span>
               បានជ្រើសរើស {selectedCompanyCount} / {companyOptions.length}
+            </span>
+            <span>
+              អតិថិជនជ្រើសរើស {exportCustomers.length} / {companyCustomers.length}
             </span>
             <span className="rounded-lg bg-indigo-50 px-2.5 py-1 text-sm font-medium text-indigo-900">
               {exportCustomers.length}នាក់ សរុប: ${totalDebt.toFixed(2)}
@@ -440,7 +505,23 @@ export default function CustomerDebtExport() {
                   {groupCustomers.map((customer) => (
                     <tr key={customer.id}>
                       <td className="px-4 py-2">{normalized(customer.company) || "Unassigned company"}</td>
-                      <td className="px-4 py-2">{customer.name}</td>
+                      <td className="px-4 py-2">
+                        <label className="flex items-center gap-2">
+                          <input
+                            type="checkbox"
+                            checked={
+                              selectedCustomerIds === null ||
+                              selectedCustomerIds.has(customer.id)
+                            }
+                            onChange={(event) =>
+                              toggleCustomer(customer.id, event.target.checked)
+                            }
+                            aria-label={`Include ${customer.name} in export`}
+                            className="h-4 w-4 shrink-0 accent-indigo-600"
+                          />
+                          <span>{customer.name}</span>
+                        </label>
+                      </td>
                       <td className="px-4 py-2 text-right tabular-nums">${Number(customer.totalDebt).toFixed(2)}</td>
                       <td className="px-4 py-2 text-right tabular-nums">
                         {formatKHR(khrFromUsd(customer.totalDebt))}

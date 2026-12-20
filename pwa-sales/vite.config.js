@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
     server: {
       proxy: {
         '/api': {
-          target: env.VITE_API_PROXY_TARGET || 'https://myinvoice-f70e.onrender.com',
+          target: env.VITE_API_PROXY_TARGET || 'https://myinvoice-hskf.onrender.com',
           changeOrigin: true,
           secure: true,
           timeout: 60000,

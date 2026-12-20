@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getMessengerAppUrl } from "./messenger.js";
+import {
+  getMessengerAppUrl,
+  getMessengerProfileUrl,
+} from "./messenger.js";
 
 function withNavigator(value, callback) {
   const originalDescriptor = Object.getOwnPropertyDescriptor(
@@ -84,5 +87,29 @@ test("Android Messenger links use the native Messenger route", () => {
         "fb-messenger://user-thread/123456789"
       );
     }
+  );
+});
+
+test("web Messenger links target the customer's profile instead of a search", () => {
+  assert.equal(
+    getMessengerProfileUrl({ address: "jane.doe" }),
+    "https://m.me/jane.doe"
+  );
+  assert.equal(
+    getMessengerProfileUrl({ address: "https://www.facebook.com/jane.doe" }),
+    "https://m.me/jane.doe"
+  );
+  assert.equal(
+    getMessengerProfileUrl({ address: "https://m.me/jane.doe" }),
+    "https://m.me/jane.doe"
+  );
+  assert.equal(
+    getMessengerProfileUrl({ address: "https://fb.me/jane.doe" }),
+    "https://m.me/jane.doe"
+  );
+  assert.equal(getMessengerProfileUrl({ name: "Jane Doe" }), null);
+  assert.equal(
+    getMessengerProfileUrl({ address: "https://example.com/jane.doe" }),
+    null
   );
 });

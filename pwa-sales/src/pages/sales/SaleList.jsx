@@ -32,33 +32,33 @@ function SalesSummaryCard({ summary, isLoading, isError, onRetry }) {
     isError ? "—" : isLoading ? "..." : `$${amount.toFixed(2)}`;
 
   const formatKhr = (amount) =>
-    isError
-      ? "—"
-      : isLoading
-      ? "..."
-      : formatKHR(khrFromUsd(amount));
+    isError ? "—" : isLoading ? "..." : formatKHR(khrFromUsd(amount));
 
   return (
-    <section className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-2xs">
-      <div className="mb-2 flex items-center gap-2">
-        <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-600">
-          <TrendingUp size={17} />
+    <section className="rounded-2xl border border-slate-200/80 bg-white p-1 shadow-2xs">
+      <div className="mb-1 flex items-center gap-2">
+        <span className="flex h-4 w-5 items-center justify-center rounded-md border border-amber-200 bg-amber-50 text-amber-600">
+          <TrendingUp size={11} />
         </span>
         <div>
-          <h2 className="text-sm font-bold text-slate-900">សង្ខេបការលក់</h2>
+          <h4 className="text-sm font-bold text-slate-900">សង្ខេបការលក់</h4>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 px-3 py-2">
-          <p className="text-[13px] font-semibold text-slate-600">ថ្លៃដើម : {formatKhr(totalAmount)} </p>
-          <p className="mt-0.5 text-lg font-extrabold text-indigo-700 tabular-nums">
+        <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 px-2 py-1.5">
+          <p className="text-[11px] font-semibold text-slate-600">
+            សរុបការលក់ : {formatKhr(totalAmount)}
+          </p>
+          <p className="mt-0.5 text-sm font-extrabold text-indigo-700 tabular-nums">
             {formatUsd(totalAmount)}
           </p>
         </div>
         <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 px-3 py-2">
-          <p className="text-[13px] font-semibold text-slate-600">ចំណេញ : {formatKhr(estimatedIncome)}</p>
-          <p className="mt-0.5 text-lg font-extrabold text-emerald-700 tabular-nums">
+          <p className="text-[13px] font-semibold text-slate-600">
+            ចំណេញ : {formatKhr(estimatedIncome)}
+          </p>
+          <p className="mt-0.5 text-sm font-extrabold text-emerald-700 tabular-nums">
             {formatUsd(estimatedIncome)}
           </p>
         </div>
@@ -67,7 +67,11 @@ function SalesSummaryCard({ summary, isLoading, isError, onRetry }) {
       {isError && (
         <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
           <span>មិនអាចផ្ទុកសង្ខេបការលក់បានទេ។</span>
-          <button type="button" onClick={onRetry} className="shrink-0 font-semibold underline">
+          <button
+            type="button"
+            onClick={onRetry}
+            className="shrink-0 font-semibold underline"
+          >
             ព្យាយាមម្តងទៀត
           </button>
         </div>
@@ -94,9 +98,7 @@ const SaleRowCard = memo(function SaleRowCard({ sale, onOpen, onDelete, isDeleti
         </p>
 
         <p className="mt-0.5 text-xs text-slate-400 tabular-nums">
-          {sale.createdAt
-            ? new Date(sale.createdAt).toLocaleString()
-            : "No Date"}
+          {sale.createdAt ? new Date(sale.createdAt).toLocaleString() : "No Date"}
         </p>
 
         {sale.itemNames?.length > 0 ? (
@@ -108,9 +110,7 @@ const SaleRowCard = memo(function SaleRowCard({ sale, onOpen, onDelete, isDeleti
             ))}
           </ul>
         ) : (
-          <p className="mt-1 text-xs italic text-slate-400">
-            No items
-          </p>
+          <p className="mt-1 text-xs italic text-slate-400">No items</p>
         )}
       </div>
 
@@ -187,9 +187,7 @@ const PendingSaleDraftCard = memo(function PendingSaleDraftCard({
       )}
 
       {draft.remark && (
-        <p className="mt-2 text-xs text-slate-500">
-          ចំណាំ: {draft.remark}
-        </p>
+        <p className="mt-2 text-xs text-slate-500">ចំណាំ: {draft.remark}</p>
       )}
 
       <footer className="mt-3 flex gap-2 border-t border-slate-100 pt-3">
@@ -240,18 +238,14 @@ export default function SaleList() {
   } = useQuery({
     queryKey: ["sales", startDate, endDate, activeTab, page],
     queryFn: async () => {
-      try {
-        const res = await saleApi.getSalesListByDate({
-          startDate,
-          endDate,
-          page,
-          size: PAGE_SIZE,
-          convertedFromDraft,
-        });
-        return res.data;
-      } catch (err) {
-        throw err;
-      }
+      const res = await saleApi.getSalesListByDate({
+        startDate,
+        endDate,
+        page,
+        size: PAGE_SIZE,
+        convertedFromDraft,
+      });
+      return res.data;
     },
     placeholderData: (previousData, previousQuery) =>
       previousQuery?.queryKey[1] === startDate &&
@@ -264,25 +258,15 @@ export default function SaleList() {
   const summaryQuery = useQuery({
     queryKey: ["sales-summary", startDate, endDate],
     queryFn: async () => {
-      try {
-        const res = await saleApi.getSalesByDateSummary({ startDate, endDate });
-        return res.data;
-      } catch (err) {
-        throw err;
-      }
+      const res = await saleApi.getSalesByDateSummary({ startDate, endDate });
+      return res.data;
     },
     staleTime: 30_000,
   });
 
   const pendingDraftsQuery = useQuery({
     queryKey: ["sale-drafts", "pending-list"],
-    queryFn: async () => {
-      try {
-        return await saleDraftApi.getAllPendingSaleDrafts();
-      } catch (err) {
-        throw err;
-      }
-    },
+    queryFn: () => saleDraftApi.getAllPendingSaleDrafts(),
   });
 
   /* ================= DERIVED ================= */
@@ -338,10 +322,7 @@ export default function SaleList() {
               }
             : customer;
 
-        queryClient.setQueryData(
-          ["customer", customerId],
-          reduceCustomerDebt
-        );
+        queryClient.setQueryData(["customer", customerId], reduceCustomerDebt);
         queryClient.setQueryData(["customers"], (customers) =>
           Array.isArray(customers)
             ? customers.map((customer) =>
@@ -351,27 +332,24 @@ export default function SaleList() {
               )
             : customers
         );
-        queryClient.setQueryData(
-          ["customer-sales", customerId],
-          (history) => {
-            if (!history?.pages) return history;
-            return {
-              ...history,
-              pages: history.pages.map((page) => ({
-                ...page,
-                content: Array.isArray(page.content)
-                  ? page.content.filter(
-                      (sale) => String(sale.id) !== deletedSaleId
-                    )
-                  : page.content,
-                totalElements: Math.max(
-                  0,
-                  Number(page.totalElements || 0) - 1
-                ),
-              })),
-            };
-          }
-        );
+        queryClient.setQueryData(["customer-sales", customerId], (history) => {
+          if (!history?.pages) return history;
+          return {
+            ...history,
+            pages: history.pages.map((page) => ({
+              ...page,
+              content: Array.isArray(page.content)
+                ? page.content.filter(
+                    (sale) => String(sale.id) !== deletedSaleId
+                  )
+                : page.content,
+              totalElements: Math.max(
+                0,
+                Number(page.totalElements || 0) - 1
+              ),
+            })),
+          };
+        });
 
         queryClient.invalidateQueries({
           queryKey: ["customer", customerId],
@@ -473,13 +451,7 @@ export default function SaleList() {
   });
 
   const deleteDraftMutation = useMutation({
-    mutationFn: async (id) => {
-      try {
-        return await saleDraftApi.deleteSaleDraft(id);
-      } catch (err) {
-        throw err;
-      }
-    },
+    mutationFn: (id) => saleDraftApi.deleteSaleDraft(id),
     onSuccess: refreshSaleDraftData,
   });
 
@@ -560,7 +532,7 @@ export default function SaleList() {
       )}
 
       {/* Date Filter */}
-      <div className="flex items-center gap-3 border-b border-slate-200/80 px-4 pt-4 pb-3">
+      <div className="flex items-center gap-3 border-b border-slate-200/80 px-2 pt-1 pb-1">
         <input
           type="date"
           value={startDate}
@@ -595,80 +567,103 @@ export default function SaleList() {
           />
         </div>
 
-        <SalesSummaryCard
-          summary={summaryQuery.data}
-          isLoading={summaryQuery.isLoading}
-          isError={summaryQuery.isError}
-          onRetry={() => summaryQuery.refetch()}
-        />
+        {/* Sticky Sales Summary + Tabs: scrolls normally, freezes cleanly below navbar */}
+        <div className="sticky top-14 z-30 -mx-4 space-y-2 border-b border-slate-200 bg-white/95 px-4 pb-2 pt-2 shadow-sm backdrop-blur-xs">
+          {/* Sales Summary */}
+          <SalesSummaryCard
+            summary={summaryQuery.data}
+            isLoading={summaryQuery.isLoading}
+            isError={summaryQuery.isError}
+            onRetry={() => summaryQuery.refetch()}
+          />
 
-        <div
-          role="tablist"
-          aria-label="ប្រភេទបញ្ជីការលក់"
-          className="-mx-4 overflow-x-auto overscroll-x-contain px-4"
-        >
-          <div className="flex min-w-max border-b border-slate-200">
-            {[
-              {
-                id: "all",
-                label: "ទាំងអស់",
-                count: summaryQuery.data?.totalSalesCount,
-              },
-              {
-                id: "normal",
-                label: "លក់ធម្មតា",
-                count: summaryQuery.data?.normalSalesCount,
-              },
-              {
-                id: "converted",
-                label: "បានបម្លែង",
-                count: summaryQuery.data?.convertedSalesCount,
-              },
-              {
-                id: "pending",
-                label: "រង់ចាំបម្លែង",
-                count: pendingDraftsInDateRange.length,
-                isPendingCount: true,
-              },
-            ].map((tab) => {
-              const isActive = activeTab === tab.id;
-              const isCountLoading = tab.isPendingCount
-                ? pendingDraftsQuery.isLoading
-                : summaryQuery.isLoading;
-              const isCountError = tab.isPendingCount
-                ? pendingDraftsQuery.isError
-                : summaryQuery.isError;
-              const count = isCountLoading ? "…" : isCountError ? "—" : tab.count ?? 0;
+          {/* Sales Tabs */}
+          <div
+            role="tablist"
+            aria-label="ប្រភេទបញ្ជីការលក់"
+            className="-mx-4 overflow-x-auto overscroll-x-contain px-4"
+          >
+            <div className="flex min-w-max border-b border-slate-200">
+              {[
+                {
+                  id: "all",
+                  label: "ទាំងអស់",
+                  count: summaryQuery.data?.totalSalesCount,
+                },
+                {
+                  id: "normal",
+                  label: "លក់ធម្មតា",
+                  count: summaryQuery.data?.normalSalesCount,
+                },
+                {
+                  id: "converted",
+                  label: "បានបម្លែង",
+                  count: summaryQuery.data?.convertedSalesCount,
+                },
+                {
+                  id: "pending",
+                  label: "រង់ចាំបម្លែង",
+                  count: pendingDraftsInDateRange.length,
+                  isPendingCount: true,
+                },
+              ].map((tab) => {
+                const isActive = activeTab === tab.id;
 
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => {
-                    setActiveTab(tab.id);
-                    setPage(0);
-                  }}
-                  className={`relative flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-2.5 text-xs font-semibold transition ${
-                    isActive ? "text-indigo-700" : "text-slate-500 hover:text-slate-800"
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  <span className={`text-[10px] tabular-nums ${isActive ? "text-indigo-600" : "text-slate-400"}`}>
-                    {count}
-                  </span>
-                  {isActive && (
-                    <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-indigo-600" />
-                  )}
-                </button>
-              );
-            })}
+                const isCountLoading = tab.isPendingCount
+                  ? pendingDraftsQuery.isLoading
+                  : summaryQuery.isLoading;
+
+                const isCountError = tab.isPendingCount
+                  ? pendingDraftsQuery.isError
+                  : summaryQuery.isError;
+
+                const count = isCountLoading
+                  ? "…"
+                  : isCountError
+                  ? "—"
+                  : tab.count ?? 0;
+
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => {
+                      setActiveTab(tab.id);
+                      setPage(0);
+                    }}
+                    className={`relative flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-2.5 text-xs font-semibold transition ${
+                      isActive
+                        ? "text-indigo-700"
+                        : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+
+                    <span
+                      className={`text-[10px] tabular-nums ${
+                        isActive ? "text-indigo-600" : "text-slate-400"
+                      }`}
+                    >
+                      {count}
+                    </span>
+
+                    {isActive && (
+                      <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-indigo-600" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
         {deleteMutation.isError && (
-          <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          <p
+            role="alert"
+            className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+          >
             {getErrorMessage(
               deleteMutation.error,
               "មិនអាចលុបការលក់បានទេ។ សូមព្យាយាមម្តងទៀត។"
@@ -678,7 +673,10 @@ export default function SaleList() {
 
         {activeTab === "pending" &&
           (convertDraftMutation.isError || deleteDraftMutation.isError) && (
-            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <p
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+            >
               {getErrorMessage(
                 convertDraftMutation.error || deleteDraftMutation.error,
                 "មិនអាចធ្វើសកម្មភាពលើការលក់ព្រាងបានទេ។ សូមព្យាយាមម្តងទៀត។"
@@ -708,14 +706,21 @@ export default function SaleList() {
               មិនមានទិន្នន័យការលក់ទេ
             </div>
           ) : (
-            <div className={`space-y-2 transition-opacity ${isFetching ? "opacity-60" : "opacity-100"}`}>
+            <div
+              className={`space-y-2 transition-opacity ${
+                isFetching ? "opacity-60" : "opacity-100"
+              }`}
+            >
               {filteredSales.map((s) => (
                 <SaleRowCard
                   key={s.id}
                   sale={s}
                   onOpen={openSale}
                   onDelete={deleteSale}
-                  isDeleting={deleteMutation.isPending}
+                  isDeleting={
+                    deleteMutation.isPending &&
+                    deleteMutation.variables?.id === s.id
+                  }
                 />
               ))}
             </div>

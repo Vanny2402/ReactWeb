@@ -93,9 +93,9 @@ export default function ProductList() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl p-4 pb-24 sm:px-6">
+    <div className="mx-auto max-w-7xl p-3.5 pb-24 sm:p-4 sm:px-6">
       {/* Search Bar + Stock In/Out Summary */}
-      <div className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs md:flex-row md:items-center">
+      <div className="mb-4 flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs sm:mb-6 sm:gap-4 sm:p-4 md:flex-row md:items-center">
         <div className="relative w-full md:w-1/2">
           <FiSearch
             className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400"
@@ -114,7 +114,7 @@ export default function ProductList() {
         </div>
 
         {/* Inventory totals stay global while the product rows are paged. */}
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold text-slate-700">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm font-semibold text-slate-700">
           {isFetching && !loading && (
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600">
               <FiLoader className="animate-spin" size={14} />
@@ -147,7 +147,7 @@ export default function ProductList() {
           មិនមានផលិតផលត្រូវនឹងការស្វែងរកទេ
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
           {products.map((p) => (
             <ProductCard
               key={p.id}
@@ -190,7 +190,7 @@ export default function ProductList() {
       <Link
         to="/products/add"
         aria-label="បន្ថែមផលិតផល"
-        className="fixed right-5 bottom-20 z-20 rounded-full bg-blue-600 p-4 text-white shadow-lg transition hover:bg-blue-700 active:scale-95"
+        className="fixed right-4 bottom-20 z-20 rounded-full bg-blue-600 p-4 text-white shadow-lg transition hover:bg-blue-700 active:scale-95 sm:right-5"
       >
         <FiPlus size={24} />
       </Link>
@@ -204,66 +204,79 @@ const ProductCard = memo(function ProductCard({
   Sale,
   onEdit,
 }) {
-  return (
-    <div className="relative rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md">
-      {/* Edit Icon */}
-      <button
-        type="button"
-        onClick={() => onEdit(product.id)}
-        aria-label={`កែសម្រួល ${product.name}`}
-        className="absolute top-3.5 right-3.5 z-10 rounded-lg p-1.5 text-blue-600 transition hover:bg-blue-50 hover:text-blue-800"
-      >
-        <FiEdit size={18} />
-      </button>
+  const isOut = product.stock <= 0;
 
+  return (
+    <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs transition active:bg-slate-50/40 sm:p-4 sm:hover:-translate-y-0.5 sm:hover:shadow-md">
+      {/* Row 1: Title + Same-Line Actions */}
+      <div className="flex items-start justify-between gap-2">
+        <Link
+          to={`/products/${product.id}/history`}
+          className="min-w-0 flex-1 rounded-lg leading-snug focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          aria-label={`View sales history for ${product.name}`}
+        >
+          <h2 className="line-clamp-2 text-[15px] font-bold text-slate-900 sm:text-base">
+            {product.name}{" "}
+            {product.productType && (
+              <span className="font-normal text-slate-500">
+                ({product.productType})
+              </span>
+            )}
+          </h2>
+        </Link>
+
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => Purchase(product.id)}
+            className="inline-flex min-h-9 items-center justify-center rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 text-xs font-semibold whitespace-nowrap text-indigo-700 transition hover:bg-indigo-100 active:scale-95"
+          >
+            ទិញចូល
+          </button>
+
+          <button
+            type="button"
+            onClick={() => Sale(product.id)}
+            disabled={isOut}
+            className="inline-flex min-h-9 items-center justify-center rounded-lg bg-indigo-600 px-3 text-xs font-semibold whitespace-nowrap text-white shadow-2xs transition hover:bg-indigo-700 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+          >
+            លក់
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onEdit(product.id)}
+            aria-label={`កែសម្រួល ${product.name}`}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-indigo-600 active:scale-95"
+          >
+            <FiEdit size={16} />
+          </button>
+        </div>
+      </div>
+
+      {/* Row 2: Stock & Price Metadata */}
       <Link
         to={`/products/${product.id}/history`}
-        className="block rounded-lg pr-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        className="mt-2.5 flex items-center justify-between gap-2 rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
         aria-label={`View sales history for ${product.name}`}
       >
-        <h2 className="mb-2.5 line-clamp-2 text-base font-bold text-slate-900">
-          {product.name}{" "}
-          <span className="font-normal text-slate-500">
-            ({product.productType})
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="shrink-0 text-xs font-semibold text-slate-600 sm:text-sm">
+            ចំនួនស្តុក:
           </span>
-        </h2>
-
-        <div className="space-y-1 text-sm text-slate-600">
-          <p className="flex items-center justify-between gap-2">
-            <span className="shrink-0 font-semibold text-slate-700">
-              ចំនួនស្តុក:
-            </span>
-            <span
-              className={`rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums ${getStockBadgeClass(
-                product.stock
-              )}`}
-            >
-              {product.stock}
-            </span>
-            <span className="ml-auto min-w-0 max-w-[45%] truncate text-right text-xs font-semibold text-slate-900 tabular-nums sm:text-sm">
-              {currencyFormatter.format(product.price)}
-            </span>
-          </p>
+          <span
+            className={`rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums ${getStockBadgeClass(
+              product.stock
+            )}`}
+          >
+            {product.stock}
+          </span>
         </div>
-      </Link>
 
-      {/* Action Buttons */}
-      <div className="mt-3.5 flex gap-2">
-        <button
-          type="button"
-          onClick={() => Purchase(product.id)}
-          className="flex-1 rounded-xl bg-indigo-500 py-2 text-sm font-medium text-white transition hover:bg-indigo-600 active:scale-[0.99]"
-        >
-          ទិញចូល
-        </button>
-        <button
-          type="button"
-          onClick={() => Sale(product.id)}
-          className="flex-1 rounded-xl bg-indigo-500 py-2 text-sm font-medium text-white transition hover:bg-indigo-600 active:scale-[0.99]"
-        >
-          លក់
-        </button>
-      </div>
+        <span className="shrink-0 text-sm font-bold text-slate-900 tabular-nums sm:text-base">
+          {currencyFormatter.format(product.price)}
+        </span>
+      </Link>
     </div>
   );
 });

@@ -71,6 +71,8 @@ export function getMessengerAppUrl(customer) {
 
   const host = url.hostname.toLowerCase();
   const isFacebook =
+    host === "fb.me" ||
+    host.endsWith(".fb.me") ||
     host === "fb.com" ||
     host.endsWith(".fb.com") ||
     host === "facebook.com" ||
@@ -102,6 +104,17 @@ export function getMessengerAppUrl(customer) {
 
   if (!profileId) return null;
   return messengerThreadUrl(profileId);
+}
+
+export function getMessengerProfileUrl(customer) {
+  const appUrl = getMessengerAppUrl(customer);
+  if (!appUrl) return null;
+  if (/^https:\/\/m\.me\//i.test(appUrl)) return appUrl;
+
+  const threadMatch = appUrl.match(
+    /^fb-messenger:\/\/user-thread\/([^/?#]+)/i
+  );
+  return threadMatch ? `https://m.me/${threadMatch[1]}` : null;
 }
 
 export function getMessengerUrl(customer) {

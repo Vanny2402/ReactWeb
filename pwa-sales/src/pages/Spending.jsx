@@ -195,7 +195,7 @@ export default function Spending() {
             >
               <div className="grid h-14 w-14 place-content-center rounded-full bg-white text-center">
                 <span className="text-sm font-bold text-slate-900">{businessShare}%</span>
-                <span className="text-[9px] text-slate-500">អាជីវកម្ម</span>
+                <span className="text-[9px] text-slate-500">ការលក់</span>
               </div>
             </div>
             <div className="min-w-0 flex-1 space-y-2.5">
@@ -203,7 +203,7 @@ export default function Spending() {
                 <div className="mb-1 flex items-center justify-between gap-2 text-xs">
                   <span className="flex items-center gap-1.5 text-slate-600">
                     <span className="h-2 w-2 rounded-full bg-teal-600" />
-                    អាជីវកម្ម
+                    ការលក់
                   </span>
                   <strong className="text-slate-800">{businessShare}%</strong>
                 </div>
